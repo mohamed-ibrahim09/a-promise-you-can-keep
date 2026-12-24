@@ -14,7 +14,7 @@ const T = {
 } as const;
 
 /** One plain picture per section: a door opening, a house, a clock, a raised hand. */
-const PICTURES: Record<Section, string> = {
+export const PICTURES: Record<Section, string> = {
   changes: "M22 88V14h46v74M22 14l30 10v74L22 88M44 56v6M12 88h76",
   stays: "M12 50 50 16l38 34M22 42v46h56V42M42 88V62h16v26",
   ends: "M50 12a38 38 0 1 1 0 76 38 38 0 0 1 0-76M50 28v22l16 10",

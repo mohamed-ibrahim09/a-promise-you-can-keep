@@ -10,7 +10,7 @@ import { fromEditable } from "@/core/saved";
 import type { Gender, Support, Voice } from "@/core/types";
 import { SUPPORT_QUESTIONS, swapSentence } from "@/core/wording";
 import { DRAFT_KEY } from "../check/checker";
-import { ChildCards, HEADS } from "../check/child-cards";
+import { ChildCards, HEADS, PICTURES } from "../check/child-cards";
 import { useLang } from "../shell";
 
 const MAX = 300;
@@ -20,12 +20,13 @@ const T = {
     try: "Or try one of these", parent: "I am the", mum: "mother", dad: "father", child: "My child is a", boy: "boy", girl: "girl",
     result: "Cards for this change",
     mode: { example: "Stored example. The AI was not used.", ai: "The AI picked the kind of change. The sentences are ours, except the one in your own words.", basic: "Basic check only. The AI is not available now, so this uses simple keyword rules and misses more." },
-    kinds: "Is this the right kind of change? Turn on what fits, and turn off what does not.", empty: "We could not tell what kind of change this is. Pick one above.",
+    kinds: "Kind of change", empty: "We could not tell what kind of change this is. Pick what fits.",
     ask: "Some cards promise something. We only show them if it is true this time:", yes: "Yes", no: "No, or not sure",
-    review: "Read every card before your child does. Change the words or take a card out.",
+    again: "Change what I wrote", fix: "Not right? Change it", waiting: (n: number) => `${n} more ${n === 1 ? "card is" : "cards are"} waiting for a yes above.`,
+    review: "Read every card before your child does. Press the words to change them.",
     own: "Your own words. We have not checked them.", notOwn: "We left your own words out, because they say something no plan can decide.", toCheck: "Check them as a promise",
     edited: "You changed this line, so it has not been checked.", out: "Take out", back: "Put back",
-    cards: "Show the cards", cardsHelp: "One at a time.", save: "Save for later", saveHelp: "Needs an account.",
+    cards: "Show the cards", save: "Save for later", saveHelp: "Needs an account.",
     error: "That did not go through. Look at your connection and press Make the cards again.",
   },
   ar: {
@@ -33,12 +34,13 @@ const T = {
     try: "أو جربي واحدة من دول", parent: "أنا", mum: "الأم", dad: "الأب", child: "عندي", boy: "ولد", girl: "بنت",
     result: "كروت التغيير ده",
     mode: { example: "مثال محفوظ. الذكاء الاصطناعي ما اشتغلش هنا.", ai: "الذكاء الاصطناعي اختار نوع التغيير. الجمل مكتوبة مننا، ما عدا الجملة اللي بكلامك.", basic: "مراجعة بسيطة بس. الذكاء الاصطناعي مش متاح دلوقتي، فبنستخدم قواعد كلمات بسيطة وبيفوتها حاجات أكتر." },
-    kinds: "هو ده نوع التغيير؟ اختاري اللي ينطبق، وشيلي اللي ما ينطبقش.", empty: "مش قادرين نحدد نوع التغيير. اختاري نوع من فوق.",
+    kinds: "نوع التغيير", empty: "مش قادرين نحدد نوع التغيير. اختاري اللي ينطبق.",
     ask: "فيه كروت بتوعد بحاجة. مش هنعرضها غير لو ده حقيقي المرة دي:", yes: "أيوه", no: "لأ، أو مش متأكدة",
-    review: "اقري كل كارت قبل طفلك. غيّري الكلام أو شيلي أي كارت.",
+    again: "غيّري اللي كتبتيه", fix: "مش مظبوط؟ غيّريه", waiting: (n: number) => `كروت لسه مستنية "أيوه" فوق: ${n}`,
+    review: "اقري كل كارت قبل طفلك. دوسي على الكلام لو عايزة تغيريه.",
     own: "ده كلامك إنتي. إحنا ما راجعناهوش.", notOwn: "ما حطيناش كلامك في كارت، لأن فيه حاجة مفيش خطة تقدر تحددها.", toCheck: "راجعيه كوعد",
     edited: "غيرتي الجملة، يعني دلوقتي ما اتراجعتش.", out: "شيلي الكارت", back: "رجّعي الكارت",
-    cards: "اعرضي الكروت", cardsHelp: "واحد واحد.", save: "احفظي لبعدين", saveHelp: "محتاجة حساب.",
+    cards: "اعرضي الكروت", save: "احفظي لبعدين", saveHelp: "محتاجة حساب.",
     error: "الطلب ما وصلش. شوفي الاتصال ودوسي اعملي الكروت تاني.",
   },
 } as const;
@@ -51,6 +53,7 @@ export function Change() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [found, setFound] = useState<{ text: string; mode: Mode } | null>(null);
+  const [fixing, setFixing] = useState(false);
   const [kinds, setKinds] = useState<readonly Situation[]>([]);
   const [parent, setParent] = useState<Gender>("f");
   const [child, setChild] = useState<Gender>("m");
@@ -66,6 +69,7 @@ export function Change() {
 
   function open(value: string, p: Picked) {
     setKinds(p.situations);
+    setFixing(p.situations.length === 0);
     setFound({ text: value, mode: p.mode });
   }
   async function make(value: string) {
@@ -113,64 +117,80 @@ export function Change() {
   );
 
   return (
-    <div className="check">
-      <h1>{t.title}</h1>
-      <form onSubmit={submit}>
-        <label htmlFor="change">{t.label}</label>
-        <textarea id="change" dir="auto" rows={3} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
-        {lang === "ar" && <div className="picks">{gender("parent", t.parent, parent, setParent, t.dad, t.mum)}{gender("child", t.child, child, setChild, t.boy, t.girl)}</div>}
-        <button className="main" disabled={busy || !text.trim()}>{busy ? t.busy : t.go}</button>
-      </form>
-      <h2 className="small">{t.try}</h2>
-      <ul className="examples">
-        {CHANGE_EXAMPLES.filter((e) => e.lang === lang).map((e) => (
-          <li key={e.text}><button type="button" onClick={() => void make(e.text)}>{e.text}</button></li>
-        ))}
-      </ul>
+    <div className="change">
+      {!found && <>
+        <h1>{t.title}</h1>
+        <form onSubmit={submit}>
+          <label htmlFor="change">{t.label}</label>
+          <textarea id="change" dir="auto" rows={3} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} />
+          {lang === "ar" && <div className="picks">{gender("parent", t.parent, parent, setParent, t.dad, t.mum)}{gender("child", t.child, child, setChild, t.boy, t.girl)}</div>}
+          <button className="main" disabled={busy || !text.trim()}>{busy ? t.busy : t.go}</button>
+        </form>
+        <h2 className="small">{t.try}</h2>
+        <ul className="examples">
+          {CHANGE_EXAMPLES.filter((e) => e.lang === lang).map((e) => (
+            <li key={e.text}><button type="button" onClick={() => void make(e.text)}>{e.text}</button></li>
+          ))}
+        </ul>
+      </>}
 
       <div aria-live="polite">{failed && <p className="problem">{t.error}</p>}</div>
-      {found && <section className="made">
-        <h2 ref={heading} tabIndex={-1}>{t.result}</h2>
-        <p className="said" dir="auto">{found.text}</p>
-        <p className={`mode ${found.mode}`}>{t.mode[found.mode]}</p>
-        <fieldset className="kinds"><legend>{t.kinds}</legend>
-          {SITUATIONS.map((s) => (
-            <button key={s} type="button" aria-pressed={kinds.includes(s)}
-              onClick={() => setKinds(kinds.includes(s) ? kinds.filter((k) => k !== s) : [...kinds, s])}>{SITUATION_NAMES[s][lang]}</button>
-          ))}
-        </fieldset>
-        {all.length === 0 ? <p>{t.empty}</p> : <>
-          <div className="questions">
+      {found && <>
+        <header className="told">
+          <h1 ref={heading} tabIndex={-1}>{t.result}</h1>
+          <blockquote dir="auto">{found.text}</blockquote>
+          <button type="button" className="quiet" onClick={() => setFound(null)}>{t.again}</button>
+        </header>
+
+        <section className="settle">
+          <fieldset className="kinds"><legend>{t.kinds}</legend>
+            {kinds.length === 0 && <p>{t.empty}</p>}
+            <div>
+              {SITUATIONS.filter((s) => fixing || kinds.includes(s)).map((s) => fixing
+                ? <button key={s} type="button" aria-pressed={kinds.includes(s)}
+                    onClick={() => setKinds(kinds.includes(s) ? kinds.filter((k) => k !== s) : [...kinds, s])}>{SITUATION_NAMES[s][lang]}</button>
+                : <span key={s} className="kind">{SITUATION_NAMES[s][lang]}</span>)}
+              {!fixing && <button type="button" className="quiet" onClick={() => setFixing(true)}>{t.fix}</button>}
+            </div>
+            <p className={`mode ${found.mode}`}>{t.mode[found.mode]}</p>
+          </fieldset>
+          {all.length > 0 && <div className="asks">
             <p>{t.ask}</p>
             {supportsAsked(all).map((s) => (
-              <fieldset key={s}><legend>{SUPPORT_QUESTIONS[s][lang]}</legend>
+              <fieldset key={s} aria-label={SUPPORT_QUESTIONS[s][lang]}>
+                <span>{SUPPORT_QUESTIONS[s][lang]}</span>
                 <button type="button" aria-pressed={confirmed.has(s)} onClick={() => setConfirmed(toggle(confirmed, s, true))}>{t.yes}</button>
                 <button type="button" aria-pressed={!confirmed.has(s)} onClick={() => setConfirmed(toggle(confirmed, s, false))}>{t.no}</button>
               </fieldset>
             ))}
-          </div>
-          {!quotable && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
+          </div>}
+        </section>
+
+        {all.length > 0 && <>
           <p className="who">{t.review}</p>
-          <ol className="found">
+          {!quotable && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
+          <ol className="deck">
             {rows.map((r) => {
               const gone = removed.has(r.from);
               return (
-                <li key={r.from} className={gone ? "not-checked" : "keep"}>
-                  <label className="offer"><span>{HEADS[lang][r.section]}</span>
-                    <textarea dir="auto" rows={2} disabled={gone} value={r.line} onChange={(e) => setEdits({ ...edits, [r.from]: e.target.value })} />
-                  </label>
+                <li key={r.from} className={`${r.section}${gone ? " gone" : ""}`}>
+                  <h2><svg viewBox="0 0 100 100" aria-hidden="true"><path d={PICTURES[r.section]} /></svg>{HEADS[lang][r.section]}</h2>
+                  <textarea dir="auto" rows={3} disabled={gone} value={r.line} aria-label={HEADS[lang][r.section]}
+                    onChange={(e) => setEdits({ ...edits, [r.from]: e.target.value })} />
                   {r.own ? <p>{t.own}</p> : r.line !== r.from && <p className="problem">{t.edited}</p>}
-                  <button type="button" onClick={() => setRemoved(toggle(removed, r.from, !gone))}>{gone ? t.back : t.out}</button>
+                  <button type="button" className="quiet" onClick={() => setRemoved(toggle(removed, r.from, !gone))}>{gone ? t.back : t.out}</button>
                 </li>
               );
             })}
           </ol>
-          {kept.length > 0 && <>
-            <p className="finish"><button type="button" className="main" onClick={show}>{t.cards}</button> {t.cardsHelp}</p>
-            <p className="finish"><button type="button" onClick={save}>{t.save}</button> {t.saveHelp}</p>
-          </>}
+          {all.length > rows.length && <p>{t.waiting(all.length - rows.length)}</p>}
+          {kept.length > 0 && <div className="ready">
+            <button type="button" className="main" onClick={show}>{t.cards} ({kept.length})</button>
+            <button type="button" onClick={save}>{t.save}</button>
+            <span>{t.saveHelp}</span>
+          </div>}
         </>}
-      </section>}
+      </>}
     </div>
   );
 }
