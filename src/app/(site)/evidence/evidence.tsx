@@ -17,7 +17,7 @@ const T = {
     notBlind: "This is not a blind test.", notBlindWhy: "The same AI wrote the sentences and the rules.",
     kinds: "How it did", picks: ["Every kind right", "Found nothing, so it asks the parent", "Missed one, or picked a wrong one"], nothing: "Sentences where it found nothing", wrongKind: "Sentences it got wrong",
     todo: "Not tested yet",
-    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app."],
+    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app.", "Medicine times, with a doctor or a pharmacist."],
   },
   ar: {
     title: "جربنا إيه، وفاتنا إيه",
@@ -33,7 +33,7 @@ const T = {
     notBlind: "دي مش تجربة محايدة.", notBlindWhy: "نفس الذكاء الاصطناعي كتب الجمل وكتب القواعد.",
     kinds: "النتيجة", picks: ["كل الأنواع صح", "ما لقاش حاجة، فبيسأل الأهل", "فاته نوع، أو اختار نوع غلط"], nothing: "جمل ما لقاش فيها حاجة", wrongKind: "جمل غلط فيها",
     todo: "لسه ما اتجربش",
-    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج."],
+    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج.", "مواعيد الدوا مع دكتور أو صيدلي."],
   },
 } as const;
 type Row = { changed: number; notChecked: number; passed: number };

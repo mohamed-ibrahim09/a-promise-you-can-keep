@@ -10,7 +10,7 @@ const T = {
     hint: `At least ${PASSWORD_MIN} characters.`, toUp: "New here? Create an account", toIn: "Already have an account? Sign in", busy: "One moment",
     send: "Email me a link", sent: "If that address has an account, a link to set a new password is on its way. Look in spam too.",
     set: "Save the new password", isSet: "Your new password is saved. Sign in with it now.",
-    keep: "We store your email, the card lines you save and guests' answers. Leave out names. You can delete everything at any time.",
+    keep: "We store your email, the card lines you save, guests' answers and the medicine times you record. Leave out names. You can delete everything at any time.",
     errors: {
       noEmail: "Type your email.", noPassword: "Type your password.",
       INVALID_EMAIL_OR_PASSWORD: "The email or password is not right. Try again, or ask for a new password.",
@@ -26,7 +26,7 @@ const T = {
     hint: `${PASSWORD_MIN} حروف على الأقل.`, toUp: "أول مرة هنا؟ حساب جديد", toIn: "عندك حساب؟ تسجيل الدخول", busy: "لحظة واحدة",
     send: "ابعتولي لينك", sent: "لو الإيميل ده له حساب، هيوصله لينك لكلمة سر جديدة. بصي في السبام كمان.",
     set: "احفظي كلمة السر الجديدة", isSet: "كلمة السر الجديدة اتحفظت. ادخلي بيها دلوقتي.",
-    keep: "بنحفظ إيميلك وجمل الكروت وردود الضيوف. بلاش أسامي. تقدري تمسحي كل حاجة في أي وقت.",
+    keep: "بنحفظ إيميلك وجمل الكروت وردود الضيوف ومواعيد الدوا اللي بتسجليها. بلاش أسامي. تقدري تمسحي كل حاجة في أي وقت.",
     errors: {
       noEmail: "اكتبي الإيميل.", noPassword: "اكتبي كلمة السر.",
       INVALID_EMAIL_OR_PASSWORD: "الإيميل أو كلمة السر مش صح. جربي تاني، أو اطلبي كلمة سر جديدة.",

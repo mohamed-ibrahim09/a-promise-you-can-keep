@@ -42,6 +42,15 @@ On **Explain a change**, a parent describes what will be different: *"We are not
 
 How often the AI picks the right kind has not been measured yet. Until it is available, simple keyword rules pick. On 60 sentences they were not written with, they got 24 exactly right, found nothing in 32, so the parent has to pick, found only part in 2 and picked a wrong kind in 2. The same AI wrote those sentences and the rules, so this is not a blind test. The sentences are in [`eval/changes-new-2.json`](eval/changes-new-2.json).
 
+## Medicine times
+
+Two people look after the same child, and neither knows whether the other already gave the evening dose. On **Medicine times**, each dose is recorded before it is given, so whoever comes next can look first.
+
+- **It is only a record.** It never says how much to give or whether to give it, and it reminds nobody. No doctor or pharmacist has reviewed it.
+- **One dose, one record.** If two phones record the same dose, the database keeps the first and the second is told to stop.
+- **"Not recorded" does not mean "not given",** and the page says so. After two minutes it also says that the list may be out of date.
+- **No AI here.** Nothing on this page is sent to a model.
+
 ## Run it
 
 Needs Node.js 22.12 or newer. No AWS account needed.
@@ -54,7 +63,7 @@ npm run eval       # keyword check on the test sentences
 npm run eval:changes   # the same for "Explain a change"
 ```
 
-Sign-in and saved cards need the backend: with Docker running and AWS CLI 2.43 or newer, use `aws amplifygen3 local run` in place of `npm run dev`.
+Sign-in, saved cards and medicine times need the backend: with Docker running and AWS CLI 2.43 or newer, use `aws amplifygen3 local run` in place of `npm run dev`.
 
 ## Saved cards
 
@@ -64,7 +73,7 @@ A parent can make an account and keep cards for another evening.
 - **A card the child has seen never changes.** An edit makes a new version, which opens with what is different. The database enforces this, not just the page.
 - **At least one choice stays.** An edit cannot remove the last line under "Your choice". The parent can still reword it.
 - **Lines of your own.** A parent can add what is sure ("Dinner is at the same time as every day"). Their own words are marked as not checked, and the app speaks up if a line sounds like something other people decide.
-- **One family never sees another's cards.** Row level security is on for every table. CI signs up two made-up families on Amplify's own local backend and checks it: [`scripts/check-families.mjs`](scripts/check-families.mjs).
+- **One family never sees another's cards or medicine records.** Row level security is on for every table. CI signs up two made-up families on Amplify's own local backend and checks it: [`scripts/check-families.mjs`](scripts/check-families.mjs).
 
 ## Asking a guest
 
@@ -138,7 +147,7 @@ The synced stack also holds production's settings, and CloudFormation does not w
 |---|---|---|
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
-| Pages | Almost no compute | All are static files; only a typed check, or opening saved cards, runs code |
+| Pages | Almost no compute | All are static files; only a typed check, or opening saved cards or medicine times, runs code |
 | AI | At most about $3.30 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.11 in and $0.55 out per million tokens (Claude Haiku 5.5, US profile, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
@@ -149,7 +158,7 @@ Our servers store and log nothing the parent typed into the check or into Explai
 
 When the AI is on, the text is sent to Amazon Bedrock to be labelled, and the page says so.
 
-An account holds an email, a password hash, sign-in sessions (which can include an IP address and browser type), the card lines the parent chose to save, which can include their own words, and any guest requests with their answers. The app asks for no names, no photos, no diagnosis and no age. **Delete my account** removes all of it from the live database at once.
+An account holds an email, a password hash, sign-in sessions (which can include an IP address and browser type), the card lines the parent chose to save, which can include their own words, any guest requests with their answers, and the medicine times: what the family calls each medicine, its times, and when each dose was given and by whom (mother, father or someone else). Dose records older than about a week are deleted the next time the family records one. The app asks for no names, no photos, no diagnosis and no age, and a medicine does not have to go by its real name. **Delete my account** removes all of it from the live database at once.
 
 Email addresses are not verified yet, so a mistyped address can open an account but cannot reset its password.
 

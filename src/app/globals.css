@@ -32,7 +32,9 @@ a { color: inherit; text-underline-offset: .3em; }
 .top nav a:hover { background: var(--sky); }
 .top nav a[aria-current] { background: var(--ink); color: #fff; font-weight: 500; }
 .lang { order: 2; margin-inline-start: auto; border-color: transparent; text-decoration: underline; text-underline-offset: .3em; padding-inline: .6rem; }
-@media (max-width: 40rem) { .lang { order: 1; } .top nav { order: 2; width: 100%; font-size: .92rem; } .top nav a { flex: 1 0 40%; justify-content: center; } }
+@media (max-width: 68rem) { .lang { order: 1; } .top nav { order: 2; width: 100%; } .top nav a { flex: 1 0 auto; justify-content: center; } }
+/* On a phone the name at the top already leads home, so the menu stays two rows. */
+@media (max-width: 40rem) { .top nav { font-size: .92rem; } .top nav a { flex-basis: 40%; } .top nav a[href="/"] { display: none; } }
 footer { padding-block: 2.5rem; font-size: .9rem; display: grid; gap: .6rem; }
 /* The child's screen holds the card and nothing else. */
 body:has(.card) :is(.skip, .top, footer) { display: none; }
@@ -249,6 +251,43 @@ input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; a
 .link input { font-size: .95rem; }
 .to { display: grid; gap: .3rem; width: 100%; font-weight: 500; }
 .account { border-top: 1px solid var(--line); margin-top: 1.4rem; padding-top: 1.4rem; }
+
+/* ---------- Medicine times ---------- */
+.medicine { padding-block: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+.medicine :is([role="status"], [role="alert"]):empty { display: none; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+.board > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.gate section > h2 { margin-bottom: .6rem; }
+.board h2 span { font-size: 1rem; font-weight: 400; margin-inline-start: .4rem; }
+.board.first { max-width: 34rem; }
+@media (min-width: 60rem) { .board:not(.first) { grid-template-columns: 3fr 2fr; gap: 2.5rem; } }
+.checked { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; }
+.checked.old { background: var(--paper); border: 2px solid var(--wrong); border-radius: 12px; padding: .8rem 1rem; font-weight: 500; }
+.doses { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.dose { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding-block: .9rem; }
+.dose.given { border-inline-start: 5px solid var(--hold); }
+.dose.refused { border: 2.5px solid var(--wrong); }
+.dose .clock { font-size: 1.35rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dose .on { min-height: 0; font-weight: 500; }
+.dose .on svg { flex: none; }
+.what { font-size: 1.15rem; font-weight: 500; overflow-wrap: anywhere; }
+.dose .more { grid-column: 1 / -1; }
+.dose .more:empty { display: none; }
+.dose form.more { border-top: 1px solid var(--line); padding-top: .9rem; }
+.at { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+.medicine input:is([type="time"], [type="text"]) { font: inherit; font-size: 1.1rem; color: inherit; background: #fff; border: 1.5px solid #5d7d96; border-radius: 10px; padding: .5rem .8rem; min-height: 2.9rem; }
+.medicine input[type="text"] { width: 100%; }
+.medicine input[aria-invalid="true"] { border-color: var(--wrong); border-width: 2.5px; }
+.shelf > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.shelf > ul > li { border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+.editor label, .editor legend { font-weight: 500; }
+.editor fieldset { display: grid; gap: .5rem; justify-items: start; }
+.editor fieldset p { display: flex; align-items: center; gap: .8rem; margin-top: .3rem; }
+.medicine details > .doses { margin-top: .4rem; }
+.past { margin-block: .6rem 1rem; }
+.past ul { list-style: none; margin: 0; padding: 0; }
+.past li { display: flex; flex-wrap: wrap; gap: .1rem .9rem; border-bottom: 1px solid var(--line); padding-block: .45rem; }
+@media (max-width: 40rem) { .dose { grid-template-columns: 6.4rem minmax(0, 1fr); } .dose > button { grid-column: 1 / -1; justify-self: start; } .dose > .main { width: 100%; } }
 
 /* ---------- A guest's page ---------- */
 .guest { max-width: 34rem; min-height: 100svh; display: grid; align-content: center; gap: 1.3rem; padding-block: 2rem; }

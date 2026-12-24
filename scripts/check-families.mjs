@@ -1,4 +1,4 @@
-// Signs up two made-up families and checks that neither can touch the other's cards.
+// Signs up two made-up families and checks that neither can touch the other's cards, guest links or medicine records.
 // It creates accounts, so it only runs against a backend on this computer.
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
@@ -70,6 +70,29 @@ refused(await a.b.from("guest_asks").select("token_hash"), "a parent read a link
 refused(await a.b.from("guest_asks").update({ answer: "yes" }).eq("request", "QUIET").select("id"), "a parent wrote an answer");
 refused(await visitor.rpc("guest_ask", { p_token: secret }), "a visitor called the server's function");
 step("a guest link takes one answer, a wrong link says nothing, and only A sees it");
+
+const medicine = ok(await a.b.from("medicines").insert({ name: "evening syrup", times: ["20:00"] }).select("id"))[0].id;
+const press = () => randomBytes(16).toString("hex"), first = press();
+const record = (x, p) => x.b.rpc("record_dose", { p_medicine: medicine, p_day: new Date().toISOString().slice(0, 10), p_slot: "20:00", p_given_at: new Date().toISOString(), p_given_by: "mother", p_press: p });
+ok(await record(a, first));
+ok(await record(a, first));
+assert.match((await record(a, press())).error?.message ?? "", /dose_recorded/);
+assert.match((await a.b.from("medicines").insert({ name: "Evening syrup", times: ["09:00"] }).select("id")).error?.message ?? "", /medicine_name_taken/);
+step("a dose is recorded once, and whoever comes second is told");
+
+const doses = (x) => x.b.from("doses").select("slot, given_by"), medicines = (x) => x.b.from("medicines").select("times");
+assert.deepEqual(ok(await doses(b)), []);
+assert.deepEqual(ok(await medicines(b)), []);
+refused(await record(b, press()), "B recorded A's dose");
+refused(await b.b.from("doses").delete().eq("medicine_id", medicine).select("day"), "B removed A's record");
+refused(await b.b.from("medicines").update({ times: ["09:00"] }).eq("id", medicine).select("id"), "B changed A's medicine");
+refused(await b.b.from("medicines").delete().eq("id", medicine).select("id"), "B deleted A's medicine");
+refused(await a.b.from("doses").update({ given_by: "father" }).eq("medicine_id", medicine).select("day"), "a parent rewrote a record");
+refused(await visitor.from("medicines").select("name"), "a visitor read medicines");
+refused(await visitor.from("doses").select("slot"), "a visitor read doses");
+assert.deepEqual(ok(await doses(a)), [{ slot: "20:00", given_by: "mother" }]);
+assert.deepEqual(ok(await medicines(a)), [{ times: ["20:00"] }]);
+step("B and a visitor cannot see or touch A's medicines, and no record can be rewritten");
 
 ok(await b.b.rpc("save_card", { p_lines: lines, p_needs: {}, p_shown: true }));
 const token = ok(await a.b.auth.getSession()).session.access_token;

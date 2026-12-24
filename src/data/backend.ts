@@ -1,6 +1,7 @@
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { allLines, openingOf, type Card, type CardLines } from "@/core/card";
 import { ANSWERS, REQUESTS, type GuestAnswer, type GuestRequest } from "@/core/guest";
+import { readDoses, readMedicines, type Dose, type Giver, type Medicine } from "@/core/medicine";
 import { parseLines, parseNeeds, type Draft, type Needs } from "@/core/saved";
 import type { Lang } from "@/core/types";
 
@@ -36,7 +37,7 @@ export function toCards(rows: readonly Row[]): SavedCard[] {
 }
 
 const must = <T>({ data, error }: { data: T; error: { message?: string; code?: string } | null }): T => {
-  if (error) throw new Error(/(?:card|ask)_\w+/.exec(error.message ?? "")?.[0] ?? error.code ?? "failed");
+  if (error) throw new Error(/(?:card|ask|medicine|dose)_\w+/.exec(error.message ?? "")?.[0] ?? error.code ?? "failed");
   return data;
 };
 
@@ -58,6 +59,7 @@ export async function deleteCard(b: Backend, id: string) {
 }
 
 export interface Ask { id: string; request: GuestRequest; answer: GuestAnswer | null; expiresAt: string; open: boolean }
+const hex = (bytes: Uint8Array) => [...bytes].map((n) => n.toString(16).padStart(2, "0")).join("");
 export async function loadAsks(b: Backend): Promise<Ask[]> {
   const rows = must(await b.from("guest_asks").select("id, request, answer, expires_at").order("created_at", { ascending: false })) as { id: string; request: string; answer: string | null; expires_at: string }[];
   return rows.filter((r) => (REQUESTS as readonly string[]).includes(r.request) && (r.answer === null || (ANSWERS as readonly string[]).includes(r.answer)))
@@ -67,11 +69,38 @@ export async function loadAsks(b: Backend): Promise<Ask[]> {
 export async function createAsk(b: Backend, request: GuestRequest, lang: Lang): Promise<string> {
   const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
-  must(await b.from("guest_asks").insert({ token_hash: [...digest].map((n) => n.toString(16).padStart(2, "0")).join(""), request, lang }).select("id"));
+  must(await b.from("guest_asks").insert({ token_hash: hex(digest), request, lang }).select("id"));
   return `${location.origin}/guest#${token}`;
 }
 export async function deleteAsk(b: Backend, id: string) {
   must(await b.from("guest_asks").delete().eq("id", id).select("id"));
+}
+/** Newest days first, so if the list were ever cut short, today's records would be the last to go. */
+export async function loadMedicines(b: Backend, from: string): Promise<{ medicines: Medicine[]; doses: Dose[] }> {
+  const [medicines, doses] = await Promise.all([
+    b.from("medicines").select("id, name, times, created_at").order("created_at"),
+    b.from("doses").select("medicine_id, day, slot, given_at, given_by, press").gte("day", from).order("day", { ascending: false }),
+  ]);
+  return { medicines: readMedicines(must(medicines)), doses: readDoses(must(doses)) };
+}
+export async function saveMedicine(b: Backend, id: string | null, name: string, times: readonly string[]) {
+  const row = { name, times };
+  const rows = must(await (id ? b.from("medicines").update(row).eq("id", id).select("id") : b.from("medicines").insert(row).select("id"))) as unknown[];
+  if (!rows.length) throw new Error("medicine_missing");
+}
+export async function deleteMedicine(b: Backend, id: string) {
+  must(await b.from("medicines").delete().eq("id", id).select("id"));
+}
+/** Made once for each press of the button. A browser can send the same press twice when the answer gets lost. */
+export const newPress = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+/** The database keeps one record per dose. If another press was first, this throws "dose_recorded". */
+export async function recordDose(b: Backend, d: { medicine: string; day: string; slot: string; at: Date; by: Giver; press: string }) {
+  must(await b.rpc("record_dose", { p_medicine: d.medicine, p_day: d.day, p_slot: d.slot, p_given_at: d.at.toISOString(), p_given_by: d.by, p_press: d.press }));
+}
+/** Removes only the record the parent was looking at. One that another phone made since then stays. */
+export async function removeDose(b: Backend, d: Dose) {
+  const rows = must(await b.from("doses").delete().eq("medicine_id", d.medicine).eq("day", d.day).eq("slot", d.slot).eq("press", d.press).select("day")) as unknown[];
+  if (!rows.length) throw new Error("dose_changed");
 }
 export async function deleteAccount(b: Backend) {
   const { data } = await b.auth.getSession();
