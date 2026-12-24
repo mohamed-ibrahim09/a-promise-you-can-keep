@@ -1,0 +1,10 @@
+# Sync from Git reads this file. A push to main that changes it, or the template, updates the stack by itself.
+template-file-path: infra/template.yaml
+parameters:
+  GitHubOwner: mohamed-ibrahim09
+  GitHubOwnerId: "143675803"
+  GitHubRepo: a-promise-you-can-keep
+  GitHubRepoId: "1510507361"
+  SyncFromGit: "true"
+tags:
+  project: promise-you-can-keep

@@ -1,13 +1,14 @@
 import { askBedrock } from "@/ai/bedrock";
 import { labelText, MAX_INPUT } from "@/ai/label";
 import { allowAiCall } from "@/ai/usage";
+import { fromThisSite } from "../same-site";
 
 const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(req: Request) {
   // Only this site's own pages. The real protection is the daily limit in the database.
-  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply({ error: "forbidden" }, 403);
+  if (!fromThisSite(req)) return reply({ error: "forbidden" }, 403);
 
   const body: unknown = await req.json().catch(() => null);
   const text = (body as { text?: unknown } | null)?.text;

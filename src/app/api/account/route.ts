@@ -1,13 +1,14 @@
 import { createServerAdmin } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
+import { fromThisSite } from "../same-site";
 
 const reply = (status: number, error?: string) =>
   new Response(error ? JSON.stringify({ error }) : null, { status, headers: { "Cache-Control": "no-store" } });
 
 /** Deletes the signed-in parent's account. The database deletes their cards with it. */
 export async function DELETE(req: Request) {
-  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply(403, "forbidden");
+  if (!fromThisSite(req)) return reply(403, "forbidden");
   const url = process.env.AMPLIFY_BACKEND_URL, key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
   if (!url || !key) return reply(503, "no_backend");
   const token = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(req.headers.get("authorization") ?? "")?.[1];

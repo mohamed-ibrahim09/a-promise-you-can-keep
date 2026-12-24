@@ -1,7 +1,7 @@
 // Signs up two made-up families and checks that neither can touch the other's cards.
 // It creates accounts, so it only runs against a backend on this computer.
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 
 const site = process.argv[2] ?? "http://localhost:3000";
@@ -51,6 +51,25 @@ assert.equal(ok(await change(a, 1, { ...lines, stays: ["I am here all evening."]
 assert.match((await change(a, 1, lines)).error?.message ?? "", /card_stale/);
 assert.deepEqual(ok(await mine(a))[0].lines, lines);
 step("a shown card is frozen and an edit makes version 2");
+
+const secret = randomBytes(32).toString("base64url");
+const askRow = { token_hash: createHash("sha256").update(secret).digest("hex"), request: "QUIET", lang: "en" };
+ok(await a.b.from("guest_asks").insert(askRow).select("id"));
+const guest = async (body) => { const r = await fetch(`${site}/api/guest`, { method: "POST", headers: { "Content-Type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) }); return [r.status, await r.json()]; };
+assert.deepEqual(await guest({ token: secret }), [200, { request: "QUIET", lang: "en", answer: null }]);
+assert.deepEqual(await guest({ token: secret, answer: "try" }), [200, { request: "QUIET", lang: "en", answer: "try" }]);
+assert.deepEqual(await guest({ token: secret, answer: "yes" }), [200, { request: "QUIET", lang: "en", answer: "try" }]);
+const wrong = await guest({ token: randomBytes(32).toString("base64url"), answer: "yes" });
+assert.deepEqual(wrong, await guest({ token: "not-a-link" }));
+assert.equal(wrong[0], 404);
+const asks = (x) => x.b.from("guest_asks").select("answer");
+assert.deepEqual(ok(await asks(a)), [{ answer: "try" }]);
+assert.deepEqual(ok(await asks(b)), []);
+refused(await visitor.from("guest_asks").select("answer"), "a visitor read guest answers");
+refused(await a.b.from("guest_asks").select("token_hash"), "a parent read a link's hash");
+refused(await a.b.from("guest_asks").update({ answer: "yes" }).eq("request", "QUIET").select("id"), "a parent wrote an answer");
+refused(await visitor.rpc("guest_ask", { p_token: secret }), "a visitor called the server's function");
+step("a guest link takes one answer, a wrong link says nothing, and only A sees it");
 
 ok(await b.b.rpc("save_card", { p_lines: lines, p_needs: {}, p_shown: true }));
 const token = ok(await a.b.auth.getSession()).session.access_token;

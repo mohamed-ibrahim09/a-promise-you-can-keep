@@ -10,7 +10,8 @@ const limit = (name: string, fallback: number) => {
 /** Counts this call against today's limits, in one database step. */
 export async function allowAiCall(visitor: string): Promise<boolean> {
   const url = process.env.AMPLIFY_BACKEND_URL;
-  if (!url || !process.env.BEDROCK_MODEL_ID) return false;
+  const total = limit("AI_DAILY_LIMIT", 200);
+  if (!url || !process.env.BEDROCK_MODEL_ID || total === 0) return false; // off: do not even wake the database
   const db = createClient(url, { awsCredentialsProvider: fromNodeProviderChain() });
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("usage timeout")), WAKE_MS); });
@@ -18,7 +19,7 @@ export async function allowAiCall(visitor: string): Promise<boolean> {
     const { data, error } = await Promise.race([db.rpc("claim_ai_call", {
       p_visitor: visitor,
       p_visitor_limit: limit("AI_VISITOR_DAILY_LIMIT", 20),
-      p_total_limit: limit("AI_DAILY_LIMIT", 200),
+      p_total_limit: total,
     }), late]);
     if (error) throw new Error("usage counter failed");
     return data === true;

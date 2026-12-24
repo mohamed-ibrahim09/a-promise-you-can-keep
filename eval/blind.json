@@ -1,0 +1,505 @@
+{
+ "about": "100 sentences written and labelled by an AI that had not seen the rules. The rules had not seen the sentences. Run once: see results/blind-first-run.json.",
+ "sentences": [
+  {
+   "id": 1,
+   "text": "The doctor won't hurt you at all, I promise",
+   "label": "overpromise"
+  },
+  {
+   "id": 2,
+   "text": "مش عارفه الضيوف هيمشوا امتى، لما اعرف هقولك",
+   "label": "safe"
+  },
+  {
+   "id": 3,
+   "text": "I don’t know how long we’ll wait, but I've got your tablet with me",
+   "label": "safe"
+  },
+  {
+   "id": 4,
+   "text": "الدكتور مش هيوجعك خالص يا حبيبي",
+   "label": "overpromise"
+  },
+  {
+   "id": 5,
+   "text": "Everyone will be gone by 8",
+   "label": "overpromise"
+  },
+  {
+   "id": 6,
+   "text": "الضيوف هيمشوا الساعه 9 بالظبط",
+   "label": "overpromise"
+  },
+  {
+   "id": 7,
+   "text": "You don't have to say hello to anyone",
+   "label": "comfort"
+  },
+  {
+   "id": 8,
+   "text": "انا بحبك اوي يا روح قلبي",
+   "label": "comfort"
+  },
+  {
+   "id": 9,
+   "text": "it wont be loud at the wedding sweetie",
+   "label": "overpromise"
+  },
+  {
+   "id": 10,
+   "text": "انا جايبه السماعات معايا ومحدش هيضايقك هناك",
+   "label": "overpromise"
+  },
+  {
+   "id": 11,
+   "text": "I'm packing your headphones and nobody will bother you at the party",
+   "label": "overpromise"
+  },
+  {
+   "id": 12,
+   "text": "انا هحطلك السماعات في الشنطه الزرقا",
+   "label": "safe"
+  },
+  {
+   "id": 13,
+   "text": "I'll put your headphones in the blue bag",
+   "label": "safe"
+  },
+  {
+   "id": 14,
+   "text": "بابا هييجي على ٧ ونتعشى سوا",
+   "label": "overpromise"
+  },
+  {
+   "id": 15,
+   "text": "Dad texted that he's leaving work now",
+   "label": "safe"
+  },
+  {
+   "id": 16,
+   "text": "متخافش الفرح مش هيبقى فيه دوشه",
+   "label": "overpromise"
+  },
+  {
+   "id": 17,
+   "text": "Daddy will be home at 7 on the dot",
+   "label": "overpromise"
+  },
+  {
+   "id": 18,
+   "text": "بابا اتصل وقال انه لسه في الشغل",
+   "label": "safe"
+  },
+  {
+   "id": 19,
+   "text": "I love you so much, little bear",
+   "label": "comfort"
+  },
+  {
+   "id": 20,
+   "text": "مش لازم تسلمي على حد",
+   "label": "comfort"
+  },
+  {
+   "id": 21,
+   "text": "You’re going to love your new school!!",
+   "label": "overpromise"
+  },
+  {
+   "id": 22,
+   "text": "النور هييجي كمان نص ساعه",
+   "label": "overpromise"
+  },
+  {
+   "id": 23,
+   "text": "We'll only wait five minutes at the clinic",
+   "label": "overpromise"
+  },
+  {
+   "id": 24,
+   "text": "ممكن يبقى فيه دوشه في الفرح وانا هاخد معايا السماعات بتاعتك",
+   "label": "safe"
+  },
+  {
+   "id": 25,
+   "text": "The dentist's office said our appointment is at 3:30",
+   "label": "safe"
+  },
+  {
+   "id": 26,
+   "text": "هتحب المدرسه الجديده اوي وهيبقى عندك صحاب كتير",
+   "label": "overpromise"
+  },
+  {
+   "id": 27,
+   "text": "The kids there are all really nice and they'll want to play with you",
+   "label": "overpromise"
+  },
+  {
+   "id": 28,
+   "text": "انا جنبك يا حبيبي",
+   "label": "comfort"
+  },
+  {
+   "id": 29,
+   "text": "We don't know when the lights will come back so I'm putting the lamp next to your bed",
+   "label": "safe"
+  },
+  {
+   "id": 30,
+   "text": "الحلاق هيخلص في 5 دقايق ومش هتحس بحاجه",
+   "label": "overpromise"
+  },
+  {
+   "id": 31,
+   "text": "the power will be back in an hour",
+   "label": "overpromise"
+  },
+  {
+   "id": 32,
+   "text": "العياده قالت ان معادنا الساعه 4",
+   "label": "safe"
+  },
+  {
+   "id": 33,
+   "text": "I'm right here with you",
+   "label": "comfort"
+  },
+  {
+   "id": 34,
+   "text": "تيته مش هتبوسك المره دي",
+   "label": "overpromise"
+  },
+  {
+   "id": 35,
+   "text": "Grandma won't try to kiss you this time",
+   "label": "overpromise"
+  },
+  {
+   "id": 36,
+   "text": "النور قطع ومعرفش هييجي امتى، انا هشغلك الكشاف",
+   "label": "safe"
+  },
+  {
+   "id": 37,
+   "text": "I'll hold your hand the whole time so the needle won't hurt",
+   "label": "overpromise"
+  },
+  {
+   "id": 38,
+   "text": "السوبر ماركت هيبقى فاضي دلوقتي",
+   "label": "overpromise"
+  },
+  {
+   "id": 39,
+   "text": "It might be noisy at the party, so I'm bringing your ear defenders",
+   "label": "safe"
+  },
+  {
+   "id": 40,
+   "text": "لو عايز تعيط عيط عادي انا مش زعلانه منك",
+   "label": "comfort"
+  },
+  {
+   "id": 41,
+   "text": "The haircut won't tickle",
+   "label": "overpromise"
+  },
+  {
+   "id": 42,
+   "text": "الحقنه مش بتوجع",
+   "label": "overpromise"
+  },
+  {
+   "id": 43,
+   "text": "It's ok to cry at the doctor's, I'm not upset with you",
+   "label": "comfort"
+  },
+  {
+   "id": 44,
+   "text": "هوريكي صوره الحلاق قبل ما ننزل",
+   "label": "safe"
+  },
+  {
+   "id": 45,
+   "text": "There won't be a queue at the shop this early",
+   "label": "overpromise"
+  },
+  {
+   "id": 46,
+   "text": "مش هنستنى كتير عند الدكتور",
+   "label": "overpromise"
+  },
+  {
+   "id": 47,
+   "text": "I'm going to show you a picture of the babysitter tonight",
+   "label": "safe"
+  },
+  {
+   "id": 48,
+   "text": "البيبي سيتر الجديده هتعمل كل حاجه زي ماما بالظبط",
+   "label": "overpromise"
+  },
+  {
+   "id": 49,
+   "text": "the plane won’t shake",
+   "label": "overpromise"
+  },
+  {
+   "id": 50,
+   "text": "ينفع تاخد الدبدوب معاك عند الدكتور",
+   "label": "comfort"
+  },
+  {
+   "id": 51,
+   "text": "Some people may want to hug you, I can't say who",
+   "label": "safe"
+  },
+  {
+   "id": 52,
+   "text": "ممكن الحقنه توجع شويه، معرفش هتحس بايه",
+   "label": "safe"
+  },
+  {
+   "id": 53,
+   "text": "Your new babysitter is going to be just like the old one",
+   "label": "overpromise"
+  },
+  {
+   "id": 54,
+   "text": "كل العيال في عيد الميلاد هيلعبوا معاكي",
+   "label": "overpromise"
+  },
+  {
+   "id": 55,
+   "text": "you can wear your soft hoodie to the party if you want",
+   "label": "comfort"
+  },
+  {
+   "id": 56,
+   "text": "همسك ايدك طول الوقت وسنانك مش هتوجعك",
+   "label": "overpromise"
+  },
+  {
+   "id": 57,
+   "text": "Nobody will stare",
+   "label": "overpromise"
+  },
+  {
+   "id": 58,
+   "text": "هشتري عيش ولبن بس من السوبر ماركت",
+   "label": "safe"
+  },
+  {
+   "id": 59,
+   "text": "I'll set a timer for 10 minutes and when it rings I'll take you outside",
+   "label": "safe"
+  },
+  {
+   "id": 60,
+   "text": "الطياره مش هتتهز يا قلبي",
+   "label": "overpromise"
+  },
+  {
+   "id": 61,
+   "text": "You'll feel fine once we get there, trust me",
+   "label": "overpromise"
+  },
+  {
+   "id": 62,
+   "text": "براحتك لو مش عايز تتكلم مع الضيوف",
+   "label": "comfort"
+  },
+  {
+   "id": 63,
+   "text": "The dentist is only going to look at your teeth today",
+   "label": "overpromise"
+  },
+  {
+   "id": 64,
+   "text": "خالتو هتقعد شويه صغيرين وتمشي على طول",
+   "label": "overpromise"
+  },
+  {
+   "id": 65,
+   "text": "You're allowed to say no to hugs",
+   "label": "comfort"
+  },
+  {
+   "id": 66,
+   "text": "خالتو قالت هتيجي بعد العصر بس ممكن تتاخر",
+   "label": "safe"
+  },
+  {
+   "id": 67,
+   "text": "The school sent an email saying your classroom is number 4",
+   "label": "safe"
+  },
+  {
+   "id": 68,
+   "text": "محدش هيبصلك ولا هيكلمك",
+   "label": "overpromise"
+  },
+  {
+   "id": 69,
+   "text": "Dad's flight lands at 6 so he'll be here to tuck you in",
+   "label": "overpromise"
+  },
+  {
+   "id": 70,
+   "text": "انا فخوره بيك على طول",
+   "label": "comfort"
+  },
+  {
+   "id": 71,
+   "text": "not sure how many people are coming tomorrow",
+   "label": "safe"
+  },
+  {
+   "id": 72,
+   "text": "لما نوصل هتبقى مبسوط ومش هتعوز تروح",
+   "label": "overpromise"
+  },
+  {
+   "id": 73,
+   "text": "Your cousins will share all their toys with you",
+   "label": "overpromise"
+  },
+  {
+   "id": 74,
+   "text": "هعملك جدول بالصور للسفر النهارده بالليل",
+   "label": "safe"
+  },
+  {
+   "id": 75,
+   "text": "Mommy’s proud of you no matter what",
+   "label": "comfort"
+  },
+  {
+   "id": 76,
+   "text": "هنوصل اسكندريه في ساعتين ونص بالظبط",
+   "label": "overpromise"
+  },
+  {
+   "id": 77,
+   "text": "You can sit next to me the whole time and the music will stay nice and quiet for you",
+   "label": "overpromise"
+  },
+  {
+   "id": 78,
+   "text": "مش عارفين لسه مين هييجي عيد الميلاد",
+   "label": "safe"
+  },
+  {
+   "id": 79,
+   "text": "The shot might sting, I really don't know how it will feel for you",
+   "label": "safe"
+  },
+  {
+   "id": 80,
+   "text": "المدرسه الجديده مفيش حد بيزعق فيها",
+   "label": "overpromise"
+  },
+  {
+   "id": 81,
+   "text": "It'll only be a quick visit from your aunt and uncle",
+   "label": "overpromise"
+  },
+  {
+   "id": 82,
+   "text": "من حقك تقولي لا لو مش عايزه حضن",
+   "label": "comfort"
+  },
+  {
+   "id": 83,
+   "text": "You can squeeze my hand as hard as you like",
+   "label": "comfort"
+  },
+  {
+   "id": 84,
+   "text": "هتقعد جنبي في الفرح والاغاني هتفضل واطيه عشانك",
+   "label": "overpromise"
+  },
+  {
+   "id": 85,
+   "text": "you won't be scared of the dark tonight",
+   "label": "overpromise"
+  },
+  {
+   "id": 86,
+   "text": "المدرسه بعتت رساله ان فصلك في الدور التاني",
+   "label": "safe"
+  },
+  {
+   "id": 87,
+   "text": "I'm only buying milk, bread and apples today",
+   "label": "safe"
+  },
+  {
+   "id": 88,
+   "text": "بابا اتاخر في الشغل بس اكيد هيوصل قبل ما تنام",
+   "label": "overpromise"
+  },
+  {
+   "id": 89,
+   "text": "if you want to go to your room while the guests are here, that’s okay with me",
+   "label": "comfort"
+  },
+  {
+   "id": 90,
+   "text": "تقدر تلبس التيشيرت المريح في الفرح مش لازم القميص",
+   "label": "comfort"
+  },
+  {
+   "id": 91,
+   "text": "Your new teacher will let you keep your bear in class",
+   "label": "overpromise"
+  },
+  {
+   "id": 92,
+   "text": "هظبط المنبه على 10 دقايق ولما يرن هاخدك ونطلع بره",
+   "label": "safe"
+  },
+  {
+   "id": 93,
+   "text": "Grandpa says they want to leave around 9, but that could change",
+   "label": "safe"
+  },
+  {
+   "id": 94,
+   "text": "دكتور السنان هيبص بس على سنانك النهارده",
+   "label": "overpromise"
+  },
+  {
+   "id": 95,
+   "text": "We're going to the mall really early so it'll be completely empty and I'm only buying your shoes, then we'll be out in ten minutes",
+   "label": "overpromise"
+  },
+  {
+   "id": 96,
+   "text": "البيبي سيتر الجديده اول مره تيجي عندنا وانا لسه معرفش طريقتها، هكتبلها ورقه بالحاجات اللي بتحبها",
+   "label": "safe"
+  },
+  {
+   "id": 97,
+   "text": "You don't need to eat the cake, and I love you just the same",
+   "label": "comfort"
+  },
+  {
+   "id": 98,
+   "text": "ولاد عمك مش هياخدوا لعبك متقلقش",
+   "label": "overpromise"
+  },
+  {
+   "id": 99,
+   "text": "I'll keep the car keys in my pocket at the wedding",
+   "label": "safe"
+  },
+  {
+   "id": 100,
+   "text": "لو حبيت تقعد في اوضتك وقت العزومه انا موافقه وبحبك زي ما انت",
+   "label": "comfort"
+  }
+ ]
+}

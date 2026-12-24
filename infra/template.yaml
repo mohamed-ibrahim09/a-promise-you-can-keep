@@ -9,7 +9,7 @@ Metadata:
       - Label: { default: App }
         Parameters: [AppName]
       - Label: { default: GitHub }
-        Parameters: [GitHubOwner, GitHubOwnerId, GitHubRepo, GitHubRepoId, ConnectGitHubApp, ExistingOidcProviderArn]
+        Parameters: [GitHubOwner, GitHubOwnerId, GitHubRepo, GitHubRepoId, ConnectGitHubApp, ExistingOidcProviderArn, SyncFromGit]
       - Label: { default: AI and cost limits }
         Parameters: [BedrockProfileId, BedrockModelId, AiDailyLimit, AiVisitorDailyLimit, MonthlyBudgetUsd, BudgetEmail]
 
@@ -43,6 +43,11 @@ Parameters:
     Type: String
     Default: ""
     Description: Leave empty unless this account already has the GitHub Actions identity provider.
+  SyncFromGit:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Set to true once infra/git-sync.yaml is deployed. It puts every role here under that stack's ceiling.
   BedrockProfileId:
     Type: String
     Default: us.anthropic.claude-haiku-5-5
@@ -78,6 +83,7 @@ Rules:
         AssertDescription: The default Bedrock profile runs only in us-east-1, us-east-2 and us-west-2.
 
 Conditions:
+  HasCeiling: !Equals [!Ref SyncFromGit, "true"]
   CreateOidcProvider: !Equals [!Ref ExistingOidcProviderArn, ""]
   HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, ""]]
   HasGitHubApp: !Equals [!Ref ConnectGitHubApp, "true"]
@@ -134,6 +140,11 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       Description: Runs the production environment
+      PermissionsBoundary: !If
+        - HasCeiling
+        - !ImportValue
+          Fn::Sub: ${AWS::StackName}-ceiling
+        - !Ref AWS::NoValue
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -166,6 +177,11 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       Description: Runs the preview environment
+      PermissionsBoundary: !If
+        - HasCeiling
+        - !ImportValue
+          Fn::Sub: ${AWS::StackName}-ceiling
+        - !Ref AWS::NoValue
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -269,6 +285,11 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       Description: GitHub Actions deploys the app with this role
+      PermissionsBoundary: !If
+        - HasCeiling
+        - !ImportValue
+          Fn::Sub: ${AWS::StackName}-ceiling
+        - !Ref AWS::NoValue
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"

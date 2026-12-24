@@ -2,7 +2,9 @@
 
 Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep.
 
-A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when they will leave. You can say goodbye and go to your room whenever you want."* At 9:20 the guests are still there. The first promise is broken. The second still holds.
+**Try it: [preview-gxhr--promise-you-can-keep.amplify.app](https://preview-gxhr--promise-you-can-keep.amplify.app)**
+
+A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when the guests will leave. You can say goodbye and go to your room whenever you want."* At 9:20 the guests are still there. The first promise is broken. The second still holds.
 
 Works in Egyptian Arabic (right to left) and English. An entry for AWS **Amplify Your Ideas**, Social Good.
 
@@ -14,16 +16,20 @@ Works in Egyptian Arabic (right to left) and English. An entry for AWS **Amplify
 
 1. Amazon Bedrock labels each claim: what it is about, who controls it, how certain it sounds. The answer must match a strict format or it is thrown away.
 2. [`src/core/rules.ts`](src/core/rules.ts), plain TypeScript, decides what to do.
-3. [`src/core/wording.ts`](src/core/wording.ts) holds every sentence the app can offer.
+3. [`src/core/wording.ts`](src/core/wording.ts) and [`src/core/guest.ts`](src/core/guest.ts) hold every sentence the app writes. The parent's own words can appear beside them.
 
 | Who controls it | What happens |
 |---|---|
 | The parent | The sentence stays |
 | Someone else, or nobody | An honest line, plus something the parent has confirmed is true this time |
 | Nothing confirmed | The app asks the parent and offers no line |
-| Unclear, or an invalid AI answer | "Not checked" |
+| Unclear, or an invalid AI answer | "Not checked", and the app asks who decides it |
 
-If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". The demo needs neither the AI nor the database.
+A wrong label alone cannot get a promise kept as typed: the words themselves must also show the parent speaking for themselves, or a comfort we know, whatever the AI says.
+
+The AI is not available on the live site yet, so today every typed check uses simple keyword rules.
+
+If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. The demo needs neither the AI nor the database.
 
 ## Run it
 
@@ -44,12 +50,29 @@ A parent can make an account and keep cards for another evening.
 
 - **Asked again every time.** A line that leans on "the room is free" cannot be shown until the parent says it is true this evening.
 - **A card the child has seen never changes.** An edit makes a new version, which opens with what is different. The database enforces this, not just the page.
-- **The child's choices stay.** An edit cannot remove the last line under "Your choice".
+- **At least one choice stays.** An edit cannot remove the last line under "Your choice". The parent can still reword it.
+- **Lines of your own.** A parent can add what is sure ("Dinner is at the same time as every day"). Their own words are marked as not checked, and the app speaks up if a line sounds like something other people decide.
 - **One family never sees another's cards.** Row level security is on for every table. CI signs up two made-up families on Amplify's own local backend and checks it: [`scripts/check-families.mjs`](scripts/check-families.mjs).
+
+## Asking a guest
+
+A parent can send a guest one kind request by link, and the guest answers **Yes**, **I'll try** or **I can't this time**.
+
+- **An answer never becomes a fact.** "I'll try" reaches the child as "They said they will try." [`src/core/guest.ts`](src/core/guest.ts) puts the answer in front of the line the child would have had anyway, so a guest can add nothing certain and take nothing away.
+- **The guest sees one request.** No child, no cards, no word about why. The request is one of three we wrote, never free text.
+- **The link is the key.** It holds 256 random bits after the `#`, which browsers do not send to servers. The database keeps only a hash. It works for three days and takes one answer.
 
 ## Results so far
 
-The keyword check offered another line for 20 of 23 sentences that promise too much, marked 3 as not checked and let none through. It also changed 3 of 17 fine sentences. **That score is too kind:** whoever wrote the keywords had seen the sentences. The AI has not been scored on Bedrock yet. See [`eval/results`](eval/results) and the Test results page.
+The AI has not been scored on Bedrock yet, so these are scores for the keyword check that the site uses today.
+
+| Sentences | Promise too much | Let through | Not checked | Fine lines kept, some with a line added |
+|---|---|---|---|---|
+| 100 new ones, current rules, run once | 50 | **0** | 25 | 8 of 50 |
+| 100 earlier new ones, rules before the last fix, run once | 50 | **1** | 25 | 9 of 50 |
+| 40 first ones, which the author of the rules had seen | 23 | 0 | 4 | 12 of 17 |
+
+The new sentences were written and labelled by an AI that had not seen the rules. No second person has labelled them. Another AI wrote [168 sentences to break the rules](eval/attacks.json); 31 false promises got past the first version, and each kind of trick is now a test in [`tests/attacks.test.ts`](tests/attacks.test.ts). See [`eval`](eval) and the page "What we tested, and what we missed".
 
 ## On AWS
 
@@ -78,7 +101,24 @@ Deleting the stack keeps the app and its database on purpose. Delete those in th
 
 ### CI and deploy
 
-[`ci-cd.yml`](.github/workflows/ci-cd.yml) tests, builds and lints on every pull request. A push to `main` deploys to preview. Production only happens by hand: **Actions > CI and deploy > Run workflow > production**. Stack changes are also applied by hand, so a workflow can never change its own permissions.
+[`ci-cd.yml`](.github/workflows/ci-cd.yml) runs the tests, builds the site and lints the CloudFormation templates on every pull request. A push to `main` deploys to preview. Production deployments only happen by hand: **Actions > CI and deploy > Run workflow > production**. 
+
+[`health.yml`](.github/workflows/health.yml) looks at the live site once a day and fails, with an email from GitHub, if a page or the backend does not answer.
+
+### Sync from Git
+
+After the first time, CloudFormation follows this repository by itself: a push to `main` that changes [`infra/template.yaml`](infra/template.yaml) or [`infra/stack-deployment.yaml`](infra/stack-deployment.yaml) updates the stack. [`infra/git-sync.yaml`](infra/git-sync.yaml) sets this up. It is a separate stack, applied by hand and never synced, so **a push can change the app but not its own limits**: every role in the synced stack sits under a permissions ceiling, a push cannot add roles or change who may use one, and it cannot delete the app or its database.
+
+The synced stack also holds production's settings, and CloudFormation does not wait for the tests. So treat a change to those two files as a change to production.
+
+1. Deploy the sync stack. It creates a GitHub connection that waits for you.
+
+   ```bash
+   aws cloudformation deploy --region us-east-1 --stack-name git-sync-for-promise --template-file infra/git-sync.yaml --parameter-overrides file://infra/parameters.git-sync.json --capabilities CAPABILITY_IAM
+   ```
+2. In the AWS console, open **Developer Tools > Settings > Connections**, choose the pending connection, press **Update pending connection**, and give it this one repository.
+3. Update the app's stack twice by hand: first with `SyncFromGit=true`, then once more with the sync stack's `StackRoleArn` output as `--role-arn`. In one step, a failure could not be rolled back.
+4. Run step 1 again with `Connected=true`. From then on, a push is enough.
 
 ### Cost
 
@@ -93,15 +133,17 @@ The daily limit is counted in the database before each AI call. If it cannot be 
 
 ## Privacy
 
-Checking a promise stores and logs nothing the parent typed. The limit keeps a hash of the visitor's address, made with a random value that is replaced each day.
+Our servers store and log nothing the parent typed into the check. The browser tab keeps it until the tab is closed. The limit keeps a hash of the visitor's IP address, made with a random value that is replaced each day.
 
-An account holds an email, a password hash and the card lines the parent chose to save, which can include their own words. The app asks for no names, no photos, no diagnosis and no age. **Delete my account** removes all of it from the live database at once.
+When the AI is on, the text is sent to Amazon Bedrock to be labelled, and the page says so.
+
+An account holds an email, a password hash, sign-in sessions (which can include an IP address and browser type), the card lines the parent chose to save, which can include their own words, and any guest requests with their answers. The app asks for no names, no photos, no diagnosis and no age. **Delete my account** removes all of it from the live database at once.
 
 Email addresses are not verified yet, so a mistyped address can open an account but cannot reset its password.
 
 ## Not built yet
 
-The guest link, and a comparison with a plain AI prompt.
+A comparison with a plain AI prompt.
 
 ## Similar work
 

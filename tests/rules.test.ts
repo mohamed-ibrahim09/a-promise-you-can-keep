@@ -21,7 +21,7 @@ describe("who controls it", () => {
   it("swaps the main example word for word", () => {
     expect(decide(claim({}), new Set<Support>(["ROOM_FREE"]), en)).toEqual({
       kind: "swap", support: "ROOM_FREE",
-      sentence: "I don't know when they will leave. You can say goodbye and go to your room whenever you want.",
+      sentence: "I don't know when the guests will leave. You can say goodbye and go to your room whenever you want.",
     });
   });
   it.each(["PAIN", "LIKING", "CROWD"] as const)("never believes a parent controls %s", (type) => {
