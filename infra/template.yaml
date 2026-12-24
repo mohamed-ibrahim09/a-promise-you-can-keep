@@ -358,3 +358,6 @@ Outputs:
   DeployRegion:
     Description: Save as the GitHub Actions variable AWS_REGION
     Value: !Ref AWS::Region
+  FollowsGit:
+    Description: Whether Sync from Git keeps this stack in step with the repository
+    Value: !Ref SyncFromGit
