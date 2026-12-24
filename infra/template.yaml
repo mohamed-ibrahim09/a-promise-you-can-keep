@@ -359,5 +359,5 @@ Outputs:
     Description: Save as the GitHub Actions variable AWS_REGION
     Value: !Ref AWS::Region
   FollowsGit:
-    Description: Whether Sync from Git keeps this stack in step with the repository
+    Description: True when Sync from Git keeps this stack in step with the main branch
     Value: !Ref SyncFromGit
