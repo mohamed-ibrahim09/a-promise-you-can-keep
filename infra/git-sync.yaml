@@ -232,11 +232,11 @@ Resources:
     Properties:
       SyncType: CFN_STACK_SYNC
       ResourceName: !Ref StackName
-      RepositoryLinkId: !Ref Repository
+      RepositoryLinkId: !GetAtt Repository.RepositoryLinkId
       Branch: main
       ConfigFile: infra/stack-deployment.yaml
       RoleArn: !GetAtt SyncRole.Arn
-      PublishDeploymentStatus: ENABLED
+      PublishDeploymentStatus: DISABLED # it would write the account number on public commits
       TriggerResourceUpdateOn: FILE_CHANGE
 
 Outputs:

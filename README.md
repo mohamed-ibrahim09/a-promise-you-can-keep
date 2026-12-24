@@ -105,7 +105,7 @@ The new sentences were written and labelled by an AI that had not seen the rules
    aws cloudformation deploy --region us-east-1 --stack-name promise-you-can-keep --template-file infra/template.yaml --parameter-overrides file://infra/parameters.json --capabilities CAPABILITY_IAM
    ```
    In an account that has never used Amplify Gen 3, the first try can fail with "Unable to assume the role 'AmplifyGen3ServiceRole'". Amplify has just made that role and it is not ready yet. Delete the rolled-back stack and run the command again.
-4. Save the stack's `DeployRoleArn` and `DeployRegion` outputs as the GitHub Actions variables `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION`.
+4. Save the stack's `DeployRoleArn` and `DeployRegion` outputs in GitHub Actions: the role as the secret `AWS_DEPLOY_ROLE_ARN`, because it holds your account number and logs are public, and the region as the variable `AWS_REGION`.
 5. Check that your account may use the model. Anthropic models are refused for accounts in countries Anthropic does not support, and the app then stays on "basic check only". To use another model, change `BedrockProfileId` and `BedrockModelId`.
 
 Deleting the stack keeps the app and its database on purpose. Delete those in the Amplify console.
