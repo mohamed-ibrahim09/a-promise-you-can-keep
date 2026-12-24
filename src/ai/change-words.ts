@@ -1,5 +1,8 @@
 import { MAX_SITUATIONS, SITUATIONS, type Situation } from "../core/changes";
+import { isAdded } from "../core/langs";
 import { plain } from "../core/rules";
+import type { Lang } from "../core/types";
+import { situationsByWords } from "../core/words";
 
 /** "Basic check only" for a described change: used when the AI is off, down, or over its daily limit. The parent can correct the answer. */
 
@@ -61,9 +64,10 @@ const WORDS: Record<Situation, RegExp> = {
 /** One statement at a time, so what is cancelled in the first does not touch the second. */
 const NEXT = /[.!?؟,،;؛:\n]+|\s+(?:and|but|so|because|then|بس|لكن|علشان|عشان|وبعدين)\s+|\s+(?=و(?:مش|فيه|مفيش|ه[نيت]|جاي|راي)\p{L}*)/iu;
 
-export function basicSituations(text: string): Situation[] {
+export function basicSituations(text: string, lang: Lang = "en"): Situation[] {
+  if (isAdded(lang)) return inOrder(situationsByWords(text, lang));
   // The mark is all that tells a teacher from a school, so it is read before plain() takes it off.
   const parts = plain(text.replace(/مدرّس/gu, "معلم")).split(NEXT);
-  const found = new Set(parts.flatMap((p) => (WORDS.CANCELLED.test(p) ? (["CANCELLED"] as const) : SITUATIONS.filter((s) => WORDS[s].test(p)))));
-  return SITUATIONS.filter((s) => found.has(s)).slice(0, MAX_SITUATIONS);
+  return inOrder(parts.flatMap((p) => (WORDS.CANCELLED.test(p) ? (["CANCELLED"] as const) : SITUATIONS.filter((s) => WORDS[s].test(p)))));
 }
+const inOrder = (found: readonly Situation[]) => SITUATIONS.filter((s) => found.includes(s)).slice(0, MAX_SITUATIONS);

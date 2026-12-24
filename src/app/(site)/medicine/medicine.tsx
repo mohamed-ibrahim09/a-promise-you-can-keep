@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { dayOf, daysBefore, FRESH_MS, givenAt, GIVERS, momentOf, NAME_MAX, parseTimes, slotsOn, timeOf, TIMES_MAX, tooEarly, type Dose, type Giver, type Medicine, type Slot } from "@/core/medicine";
-import type { Lang } from "@/core/types";
+import { HOUR12, LOCALES, type Lang } from "@/core/langs";
 import { backend, deleteMedicine, loadMedicines, newPress, recordDose, removeDose, saveMedicine, type Backend } from "@/data/backend";
+import { medicine as others } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { lastGiver, rememberGiver } from "../../draft";
 import { langOf, useLang } from "../../lang";
 import { SignIn } from "../cards/sign-in";
 
-const T = {
+const OURS = {
   en: {
     title: "Medicine times", lede: "Record each dose here first, then give it. If someone already recorded it, you will see that here.",
     limits: "This is only a record. It does not remind you, and it never says how much to give or whether to give it. Ask your doctor or pharmacist about that. None of them has reviewed this page yet.",
@@ -54,7 +56,9 @@ const T = {
     busy: "لحظة واحدة", account: "تسجيل الخروج ومسح الحساب من", cards: "كروتي",
   },
 } as const;
-type Texts = (typeof T)["en" | "ar"];
+export type MedicineTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, MedicineTexts>> = { ...OURS, ...others };
+type Texts = MedicineTexts;
 type Problem = keyof Texts["problems"];
 type Note = keyof Texts["notes"];
 interface Data { medicines: Medicine[]; doses: Dose[]; at: Date }
@@ -63,8 +67,9 @@ const problemOf = (e: unknown): Problem => {
   const code = e instanceof Error ? e.message : "";
   return code === "dose_day" ? "dose_time" : Object.hasOwn(T.en.problems, code) ? (code as Problem) : "other";
 };
-const clock = (d: Date, lang: Lang) => d.toLocaleTimeString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
-const date = (day: string, lang: Lang) => momentOf(day, "12:00").toLocaleDateString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+const localeOf = (lang: Lang) => (lang === "ar" ? "ar-EG-u-nu-latn" : LOCALES[lang]);
+const clock = (d: Date, lang: Lang) => d.toLocaleTimeString(localeOf(lang), { hour: "numeric", minute: "2-digit", hour12: HOUR12.has(lang) });
+const date = (day: string, lang: Lang) => momentOf(day, "12:00").toLocaleDateString(localeOf(lang), { weekday: "long", day: "numeric", month: "long" });
 /** The day is said only when it is not the day of the dose: the 23:30 dose given after midnight. */
 const when = (d: Dose, lang: Lang) => { const at = new Date(d.givenAt), day = dayOf(at); return (day === d.day ? "" : `${date(day, lang)} `) + clock(at, lang); };
 const keyOf = (s: Slot) => `${s.medicine.id}/${s.day}/${s.time}`;
@@ -249,7 +254,7 @@ function Row({ slot, t, now, problem, record, remove }: { slot: Slot; t: Texts; 
     <li className={`slip dose${dose ? " given" : ""}${refused ? " refused" : ""}`}>
       <p className="clock">{clock(momentOf(day, time), lang)}</p>
       <div>
-        <p className="what" id={id} lang={langOf(medicine.name)}><bdi>{medicine.name}</bdi></p>
+        <p className="what" id={id} lang={langOf(medicine.name, lang)}><bdi>{medicine.name}</bdi></p>
         {dose ? <p className="on"><Tick />{t.given(t.givers[dose.givenBy], when(dose, lang))}</p> : !refused && <p>{momentOf(day, time) > now ? t.coming : t.missing}</p>}
         {!medicine.times.includes(time) && <p className="fine">{t.moved}</p>}
       </div>
@@ -280,8 +285,8 @@ function Owned({ medicine, t, lang, save, drop }: { medicine: Medicine; t: Texts
   if (doing === "change") return <li><Editor t={t} medicine={medicine} save={async (name, times) => { const ok = await save(name, times); if (ok) setDoing(""); return ok; }} cancel={() => setDoing("")} /></li>;
   return (
     <li>
-      <p className="what" id={id} lang={langOf(medicine.name)}><bdi>{medicine.name}</bdi></p>
-      <p>{medicine.times.map((x) => clock(momentOf("2026-01-01", x), lang)).join(lang === "ar" ? "، " : ", ")}</p>
+      <p className="what" id={id} lang={langOf(medicine.name, lang)}><bdi>{medicine.name}</bdi></p>
+      <p>{medicine.times.map((x) => clock(momentOf("2026-01-01", x), lang)).join(lang === "ar" ? "، " : lang === "zh" ? "、" : ", ")}</p>
       {doing === "drop"
         ? <div className="sure"><p>{t.dropSure}</p>
           <button type="button" className="danger" onClick={async () => { if (busy) return; setBusy(true); await drop(); setBusy(false); }}>{busy ? t.busy : t.dropYes}</button>

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { linesFor, SITUATIONS } from "../src/core/changes";
+import { isAdded, LANGS } from "../src/core/langs";
 import { fromEditable } from "../src/core/saved";
 import type { Voice } from "../src/core/types";
 
@@ -104,7 +105,8 @@ describe("a card nobody has seen", () => {
 
 describe("cards that explain a change", () => {
   const cards = (kinds: Parameters<typeof linesFor>[0], v: Voice) => fromEditable(linesFor(kinds).map((l) => ({ section: l.section, line: l.say(v), need: l.need })));
-  const voices: Voice[] = [{ lang: "en", parent: "f", child: "m" }, { lang: "ar", parent: "f", child: "f" }, { lang: "ar", parent: "m", child: "m" }];
+  const voices: Voice[] = [{ lang: "en", parent: "f", child: "m" }, { lang: "ar", parent: "f", child: "f" }, { lang: "ar", parent: "m", child: "m" },
+    ...LANGS.filter(isAdded).map((lang): Voice => ({ lang, parent: "f", child: "f" }))];
   it.each(voices.map((v) => [v.lang, v.parent, v.child, v] as const))("are accepted for every kind of change, and for all of them at once (%s, %s, %s)", async (_l, _p, _c, v) => {
     for (const kinds of [...SITUATIONS.map((s) => [s]), [...SITUATIONS]]) {
       const c = cards(kinds, v);

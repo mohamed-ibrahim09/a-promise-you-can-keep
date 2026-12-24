@@ -5,10 +5,13 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { basicSituations, canQuoteAsPlan, CHANGE_EXAMPLES, storedChange, type Picked } from "@/ai/change";
 import { allLines, createCard, markShown, openingOf, SECTIONS, type Card, type Section } from "@/core/card";
 import { linesFor, newChange, parseChangeWork, SITUATION_NAMES, SITUATIONS, supportsAsked, type ChangeLine, type ChangeWork } from "@/core/changes";
+import { GENDERED } from "@/core/langs";
 import { fromEditable } from "@/core/saved";
-import type { Support, Voice } from "@/core/types";
+import type { Lang, Support, Voice } from "@/core/types";
 import { langOf, yes } from "@/core/work";
 import { STARTERS, swapSentence } from "@/core/wording";
+import { change as others } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { CHANGE_WORK, lastSaved, putDraft, tab } from "../../draft";
 import { PeoplePicker, useSettings } from "../../lang";
 import { useOverlay } from "../../overlay";
@@ -17,7 +20,7 @@ import { AddLine } from "../check/add-line";
 import { ChildCards, HEADS, Picture, Sentences } from "../check/child-cards";
 
 const MAX = 300, WAIT_MS = 15_000;
-const T = {
+const OURS = {
   en: {
     title: "What is going to change?", label: "Describe the change in your own words", go: "Make the cards", busy: "Working", empty: "Describe the change first.",
     left: (n: number) => (n >= 0 ? `${n} characters left` : `Too long by ${-n} characters. Try one change at a time.`),
@@ -45,7 +48,9 @@ const T = {
     cards: "عرض الكارت", save: "حفظ لبعدين", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
   },
 } as const;
-type Texts = (typeof T)["en" | "ar"];
+export type ChangeTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, ChangeTexts>> = { ...OURS, ...others };
+type Texts = ChangeTexts;
 interface Row { from: string; line: string; section: Section; need: Support | null; own: boolean }
 
 export function Change() {
@@ -75,7 +80,7 @@ export function Change() {
   /** `other`: a different change. The child's last card was not about it, so nothing on it "changed". */
   function open(value: string, p: Picked, other = false) {
     setFixing(!p.situations.length); setState("");
-    setFound((f) => ({ ...newChange(value, p.mode, p.situations), shown: other ? null : f?.shown ?? null }));
+    setFound((f) => ({ ...newChange(value, p.mode, p.situations, langOf(value, lang)), shown: other ? null : f?.shown ?? null }));
     toCards();
   }
   function toCards() { latest.current++; setState(""); setWriting(false); setJump((n) => n + 1); }
@@ -86,12 +91,12 @@ export function Change() {
     if (stored) return open(value, { mode: "example", situations: stored.situations }, true);
     setState("busy");
     try {
-      const res = await fetch("/api/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value }), signal: AbortSignal.timeout(WAIT_MS) });
+      const res = await fetch("/api/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value, lang: langOf(value, lang) }), signal: AbortSignal.timeout(WAIT_MS) });
       if (!res.ok) throw new Error();
       const picked = (await res.json()) as Picked;
       if (mine === latest.current) open(value, picked);
     } catch {
-      if (mine === latest.current) open(value, { mode: "basic", situations: basicSituations(value) }); // the same simple rules run right here
+      if (mine === latest.current) open(value, { mode: "basic", situations: basicSituations(value, langOf(value, lang)) }); // the same simple rules run right here
     }
   }
   function submit(e: FormEvent) {
@@ -103,9 +108,9 @@ export function Change() {
   function again() { setWriting(true); setTimeout(() => { window.scrollTo(0, 0); box.current?.focus(); }); }
   function startOver() { setFound(null); tab.drop(CHANGE_WORK); setText(""); again(); }
 
-  const { text: said, kinds, answers, edits, removed, own, shown } = found ?? newChange("", "basic", []);
-  const voice: Voice = { lang: langOf(said), ...people }, confirmed = yes(answers);
-  const quotable = canQuoteAsPlan(said);
+  const { text: said, lang: saidIn, kinds, answers, edits, removed, own, shown } = found ?? newChange("", "basic", []);
+  const voice: Voice = { lang: saidIn, ...people }, confirmed = yes(answers);
+  const quotable = canQuoteAsPlan(said, saidIn);
   const picked = linesFor(SITUATIONS.filter((s) => kinds.includes(s)));
   const quote: ChangeLine = { section: "changes", need: "TELL_CHANGES", say: (v) => swapSentence("PLAN", "TELL_CHANGES", v, said) };
   const all = quotable && picked.length ? [quote, ...picked] : picked;
@@ -147,9 +152,9 @@ export function Change() {
         <h1>{t.title}</h1>
         <form onSubmit={submit} noValidate>
           <label htmlFor="change">{t.label}</label>
-          <textarea ref={box} id="change" dir="auto" lang={langOf(text)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "empty" ? "" : s)); }} />
+          <textarea ref={box} id="change" dir="auto" lang={langOf(text, lang)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "empty" ? "" : s)); }} />
           <p id="limit" className={left < 0 ? "problem" : left > 60 ? "unseen" : ""}>{t.left(left)}</p>
-          {(lang === "ar" || langOf(text) === "ar") && <PeoplePicker />}
+          {(GENDERED.has(lang) || GENDERED.has(langOf(text, lang))) && <PeoplePicker />}
           <button className="main" aria-disabled={state === "busy" || left < 0}>{state === "busy" ? t.busy : t.go}</button>
           {found && <button type="button" className="quiet" onClick={() => { setText(found.text); toCards(); }}>{t.toCards}</button>}
           <div role="status">{state === "empty" && <p className="problem">{t.empty}</p>}{state === "busy" && <p className="unseen">{t.busy}</p>}</div>
@@ -164,7 +169,7 @@ export function Change() {
       {found && !writing && <>
         <div className="told">
           <h1 ref={heading} tabIndex={-1}>{t.result}</h1>
-          <p className="said" dir="auto" lang={langOf(said)}>{said}</p>
+          <p className="said" dir="auto" lang={saidIn}>{said}</p>
           <p className="other"><button type="button" className="quiet" onClick={again}>{t.again}</button><button type="button" className="quiet" onClick={startOver}>{t.fresh}</button></p>
         </div>
 
@@ -189,7 +194,7 @@ export function Change() {
           <p className="who">{t.review}</p>
           {!quotable && all.length > 0 && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
           <ol className="deck">
-            {rows.map((r) => <Slip key={r.from} row={r} head={HEADS[lang][r.section]} t={t} gone={removed.includes(r.from)}
+            {rows.map((r) => <Slip key={r.from} row={r} lang={langOf(r.from, saidIn)} head={HEADS[lang][r.section]} t={t} gone={removed.includes(r.from)}
               edit={(words) => edit(r.from, words)} setOut={(out) => setOut(r.from, out)} />)}
           </ol>
           <div role="status">{all.length > offered.length && <p>{t.waiting(all.length - offered.length)}</p>}</div>
@@ -204,15 +209,15 @@ export function Change() {
   </>;
 }
 
-function Slip({ row, head, t, gone, edit, setOut }: { row: Row; head: string; t: Texts; gone: boolean; edit: (words: string | null) => void; setOut: (out: boolean) => void }) {
+function Slip({ row, lang, head, t, gone, edit, setOut }: { row: Row; lang: Lang; head: string; t: Texts; gone: boolean; edit: (words: string | null) => void; setOut: (out: boolean) => void }) {
   const [editing, setEditing] = useState(false);
   const { from, line } = row, changed = line !== from;
   return (
     <li className={gone ? "slip gone" : "slip"}>
       <h2><Picture of={row.section} />{head}</h2>
       {editing && !gone
-        ? <textarea className="grow" autoFocus dir="auto" lang={langOf(from)} rows={3} maxLength={600} aria-label={t.editLabel} value={line} onChange={(e) => edit(e.target.value === from ? null : e.target.value)} />
-        : <p className="line" dir="auto" lang={langOf(from)}><Sentences line={line} /></p>}
+        ? <textarea className="grow" autoFocus dir="auto" lang={lang} rows={3} maxLength={600} aria-label={t.editLabel} value={line} onChange={(e) => edit(e.target.value === from ? null : e.target.value)} />
+        : <p className="line" dir="auto" lang={lang}><Sentences line={line} /></p>}
       {row.own ? <p className="fine">{t.own}</p> : changed && <p className="problem fine">{t.edited}</p>}
       <div className="other">
         {!gone && !editing && <button type="button" className="quiet" onClick={() => setEditing(true)}>{t.edit}</button>}

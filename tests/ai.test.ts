@@ -57,11 +57,11 @@ describe("limits and outages", () => {
     const r = await labelText(input, { allow: async () => true, ask: async () => "oops" });
     expect(checkCoverage(input, r.claims)).toEqual([{ kind: "unchecked", text: input }]);
   });
-  it.each(EXAMPLES)("answers the stored example without AI or database: $text", async ({ text, claims }) => {
+  it.each(EXAMPLES)("answers the stored example without AI or database: $text", async ({ text, claims, lang }) => {
     const allow = vi.fn(async () => true);
     expect(await labelText(text, { allow, ask: ask() })).toEqual({ mode: "example", claims });
     expect(allow).not.toHaveBeenCalled();
-    expect(checkCoverage(text, claims).every((s) => s.kind === "claim")).toBe(true);
+    expect(checkCoverage(text, claims, lang).every((s) => s.kind === "claim")).toBe(true);
   });
 });
 

@@ -5,6 +5,8 @@ import { EXAMPLES } from "@/ai/examples";
 import { ANSWERS, guestLine, type GuestAnswer } from "@/core/guest";
 import { decide } from "@/core/rules";
 import type { Lang, Support } from "@/core/types";
+import { evenings } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { useLang } from "../lang";
 import { Picture, Sentences } from "./check/child-cards";
 import { House } from "./house";
@@ -13,7 +15,7 @@ const TIMES = ["7:00", "9:00", "9:20"] as const;
 const ROOM = new Set<Support>(["ROOM_FREE"]);
 const MOTHER_AND_SON = { parent: "f", child: "m" } as const;
 
-const T = {
+const OURS = {
   en: {
     title: "The guests arrive at seven. What do you tell your child?",
     lede: "Before your child hears a promise, check who can really keep it.",
@@ -51,6 +53,8 @@ const T = {
     why: "يوسف طفل من الخيال. لما الذكاء الاصطناعي يكون شغال، بيصنف كلامك بس، ومش بيكتب أي جملة. الجمل بتاعتنا كلها مكتوبة من قبل كده. ممكن تختاري جملة، أو تغيريها، أو تكتبي من عندك.",
   },
 } as const;
+export type EveningsTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, EveningsTexts>> = { ...OURS, ...evenings };
 
 /** The same rules the checker uses, so the demo cannot drift from the product. */
 function keptLine(lang: Lang) {

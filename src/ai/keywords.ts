@@ -1,5 +1,7 @@
 import { admitsDoubt, COMFORT, hasSecond, hidesClaim, namesOthers, plain, speaksForSelf, VOUCH } from "../core/rules";
-import type { Claim, ClaimType } from "../core/types";
+import { isAdded } from "../core/langs";
+import type { Claim, ClaimType, Lang } from "../core/types";
+import { claimsByWords } from "../core/words";
 
 // Order matters: the first match wins.
 const TYPES: [ClaimType, RegExp][] = [
@@ -53,7 +55,8 @@ function parts(text: string): string[] {
 
 const TOUCHES = TYPES.find(([type]) => type === "TOUCH")![1];
 /** "Basic check only": used when the AI is off, down, or over its daily limit. */
-export function basicClaims(input: string): Claim[] {
+export function basicClaims(input: string, lang: Lang = "en"): Claim[] {
+  if (isAdded(lang)) return claimsByWords(input, lang); // everything above reads Arabic and English
   // "6.30" is one time, not two sentences.
   return [...input.matchAll(/((?:[^.!?؟\n]|\.(?=\p{Nd}))+)([.!?؟]*)/gu)].map((m) => ({ text: strip(m[1]!), asks: /[?؟]/u.test(m[2]!) }))
     .filter((p) => p.text).flatMap((p) => (p.asks ? [p] : parts(p.text).map((text) => ({ text, asks: false })))).map(({ text, asks }): Claim => {

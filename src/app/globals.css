@@ -7,7 +7,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html.wait body { visibility: hidden; }
-body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font-readex), sans-serif; font-weight: 350; line-height: 1.6; }
+body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font-readex), system-ui, "Nirmala UI", "Kohinoor Devanagari", "Microsoft YaHei UI", "PingFang SC", sans-serif; font-weight: 350; line-height: 1.6; }
+/* Readex Pro has no Hindi or Chinese letters. In the phone's own font the light weight is too thin to read well. */
+html:is(:lang(hi), :lang(zh)) body { font-weight: 400; }
 h1, h2, h3, h4 { font-weight: 600; line-height: 1.25; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(1.7rem, 1.2rem + 2.2vw, 2.6rem); }
 h2 { font-size: 1.45rem; }
@@ -28,11 +30,17 @@ a { color: inherit; text-underline-offset: .3em; }
 .name { display: flex; align-items: center; gap: .5rem; font-weight: 600; text-decoration: none; min-height: 2.75rem; }
 .name svg { width: 1.5rem; fill: var(--lamp); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 .top nav { display: flex; flex-wrap: wrap; gap: .25rem; order: 1; background: var(--paper); border-radius: 1.6rem; padding: .3rem; }
-.top nav a { text-decoration: none; border-radius: 99px; padding: .45rem .75rem; min-height: 2.75rem; display: flex; align-items: center; }
+.top nav a { text-decoration: none; text-align: center; line-height: 1.3; border-radius: 99px; padding: .45rem .75rem; min-height: 2.75rem; display: flex; align-items: center; }
 .top nav a:hover { background: var(--sky); }
 .top nav a[aria-current] { background: var(--ink); color: #fff; font-weight: 500; }
-.lang { order: 2; margin-inline-start: auto; border-color: transparent; text-decoration: underline; text-underline-offset: .3em; padding-inline: .6rem; }
+/* A plain list, so a phone opens its own large picker. */
+.lang { order: 2; margin-inline-start: auto; position: relative; display: flex; align-items: center; }
+.lang svg { position: absolute; inset-inline-start: .8rem; width: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.6; pointer-events: none; }
+.lang select { width: auto; field-sizing: content; min-height: 2.9rem; font-size: 1rem; line-height: 1.4; border-color: transparent; border-inline-end-width: .7rem; border-radius: 99px; padding-block: .4rem; padding-inline: 2.35rem .4rem; cursor: pointer; }
+/* Long labels take two lines here before the language list would drop to a row of its own. */
+@media (min-width: 68.01rem) { .top, .top nav { flex-wrap: nowrap; } .top nav a { padding-inline: .65rem; } .name { flex: none; } }
 @media (max-width: 68rem) { .lang { order: 1; } .top nav { order: 2; width: 100%; } .top nav a { flex: 1 0 auto; justify-content: center; } }
+@media (min-width: 40.01rem) and (max-width: 56rem) { .top nav { font-size: .92rem; gap: .1rem; } .top nav a { padding-inline: .4rem; } }
 /* On a phone the name at the top already leads home, so the menu stays two rows. */
 @media (max-width: 40rem) { .top nav { font-size: .92rem; } .top nav a { flex-basis: 40%; } .top nav a[href="/"] { display: none; } }
 footer { padding-block: 2.5rem; font-size: .9rem; display: grid; gap: .6rem; }

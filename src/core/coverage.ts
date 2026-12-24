@@ -1,4 +1,6 @@
-import type { Claim } from "./types";
+import { isAdded } from "./langs";
+import type { Claim, Lang } from "./types";
+import { fillerIn } from "./words";
 
 export type Segment = { kind: "claim"; claim: Claim } | { kind: "unchecked"; text: string };
 
@@ -6,12 +8,14 @@ export type Segment = { kind: "claim"; claim: Claim } | { kind: "unchecked"; tex
 const FILLER =
   /\b(i|we)\s+promise(\s+(you|that))*\b|\b(and|but|so|then|that|ok|okay|well)\b|(?<!\p{L})(أوعدك|اوعدك|وعد|إن|ان|و|بس|طيب|يعني)(?!\p{L})/giu;
 
-const BREAK = /\.(?!\d)|[!?؟\n]/gu;
+const BREAK = /\.(?!\d)|[!?؟。！？।\n]/gu;
 
 function find(text: string, phrase: string, taken: [number, number][]): number {
-  const hay = text.toLowerCase();
-  const needle = phrase.toLowerCase();
-  if (!needle.trim() || hay.length !== text.length) return -1;
+  // Turkish "İ" gets longer in lower case, and then places no longer match. The words are compared as they are.
+  const same = text.toLowerCase().length === text.length;
+  const hay = same ? text.toLowerCase() : text;
+  const needle = same ? phrase.toLowerCase() : phrase;
+  if (!needle.trim()) return -1;
   for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + 1)) {
     if (!taken.some(([a, b]) => at < b && at + needle.length > a)) return at;
   }
@@ -19,7 +23,8 @@ function find(text: string, phrase: string, taken: [number, number][]): number {
 }
 
 /** Everything the parent typed comes back: as a claim, or marked "not checked". */
-export function checkCoverage(text: string, claims: readonly Claim[]): Segment[] {
+export function checkCoverage(text: string, claims: readonly Claim[], lang: Lang = "en"): Segment[] {
+  const filler = isAdded(lang) ? fillerIn(lang) : FILLER;
   const taken: [number, number][] = [];
   const placed: { at: number; claim: Claim }[] = [];
   for (const claim of claims) {
@@ -43,13 +48,13 @@ export function checkCoverage(text: string, claims: readonly Claim[]): Segment[]
     let left = "", from = start;
     for (const [a, b] of [...taken].sort((x, y) => x[0] - y[0])) if (b > start && a < end) { left += " " + text.slice(from, Math.max(from, a)); from = b; }
     left += " " + text.slice(from, end);
-    return /[\p{L}\p{N}]/u.test(left.replace(FILLER, " "));
+    return /[\p{L}\p{N}]/u.test(left.replace(filler, " "));
   };
   const whole = placed.filter((p) => !cut(p));
   const out: Segment[] = [];
   const gap = (from: number, to: number) => {
     const rest = text.slice(from, to).replace(/^[\s\p{P}]+/u, "").trimEnd();
-    if (/[\p{L}\p{N}]/u.test(rest.replace(FILLER, " "))) out.push({ kind: "unchecked", text: rest });
+    if (/[\p{L}\p{N}]/u.test(rest.replace(filler, " "))) out.push({ kind: "unchecked", text: rest });
   };
   let cursor = 0;
   for (const { at, claim } of whole) {

@@ -1,5 +1,7 @@
+import { isAdded } from "./langs";
 import type { Claim, ClaimType, Decision, Support, Voice } from "./types";
 import { attributedSentence, supportsFor, swapSentence } from "./wording";
+import { decideByWords } from "./words";
 
 /** For matching only: phone quotes, vowel marks and the usual Arabic spelling variants. Never shown. */
 export const plain = (s: string) => s.replace(/[\u2018\u2019]/gu, "'").replace(/[\u064B-\u0652\u0670\u0640]/gu, "")
@@ -61,8 +63,10 @@ export const admitsDoubt = (text: string) => DOUBT.test(plain(text)) && !soundsC
 /**
  * The AI labels, this function decides, wording.ts writes.
  * Pure on purpose: same labels and same confirmed supports, same answer.
+ * Everything above reads Arabic and English. The other languages have shorter lists, in words.ts.
  */
 export function decide(claim: Claim, confirmed: ReadonlySet<Support>, voice: Voice): Decision {
+  if (isAdded(voice.lang)) return decideByWords(claim, confirmed, voice, voice.lang);
   const { type, certainty, text } = claim;
   if (type === "OTHER" || claim.controller === "unclear") return { kind: "not-checked" };
 

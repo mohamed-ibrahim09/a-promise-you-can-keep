@@ -8,9 +8,13 @@ import { parseClaims } from "@/ai/parse";
 import { allLines, createCard, markShown, openingOf, SECTIONS, type Card } from "@/core/card";
 import { NEVER_PARENT } from "@/core/rules";
 import { fromEditable } from "@/core/saved";
-import type { Claim, Decision, Support } from "@/core/types";
+import { GENDERED, isAdded, isLang } from "@/core/langs";
+import type { Claim, Decision, Lang, Support } from "@/core/types";
 import { itemsOf, langOf, linesOf, newWork, type Item, type Who, type Work } from "@/core/work";
 import { supportsFor } from "@/core/wording";
+import { soundsUnsure } from "@/core/words";
+import { checker } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { CHECK_WORK as KEEP, lastSaved, putDraft } from "../../draft";
 import { PeoplePicker, useSettings } from "../../lang";
 import { useOverlay } from "../../overlay";
@@ -19,7 +23,7 @@ import { AddLine } from "./add-line";
 import { ChildCards, HEADS, Picture, Sentences } from "./child-cards";
 
 const MAX = 300, WAIT_MS = 15_000;
-const T = {
+const OURS = {
   en: {
     title: "What do you want to promise?", label: "Type it the way you would say it", go: "Check it", busy: "Checking", empty: "Type a promise first.",
     left: (n: number) => (n >= 0 ? `${n} characters left` : `Too long by ${-n} characters. Try one or two promises.`),
@@ -53,7 +57,9 @@ const T = {
     tray: "كارت طفلك", trayEmpty: "لسه مفيش حاجة هنا. ممكن استخدام جملة من فوق، أو إضافة حاجة أكيدة.", cards: "عرض الكارت", save: "حفظ لبعدين", fresh: "كارت جديد فاضي", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
   },
 } as const;
-type Texts = (typeof T)["en" | "ar"];
+export type CheckerTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, CheckerTexts>> = { ...OURS, ...checker };
+type Texts = CheckerTexts;
 interface Kept { mode: Mode; work: Work; /** What the child saw last. */ shown: Card | null }
 
 /** Read back from this tab's own storage, so it is checked like any outside input. */
@@ -62,7 +68,7 @@ function restore(): Kept | null {
     const v = JSON.parse(sessionStorage.getItem(KEEP) ?? "null") as Kept | null;
     const claims = v && parseClaims(JSON.stringify({ claims: v.work.claims }), v.work.text);
     if (!v || !claims || !["example", "ai", "basic"].includes(v.mode)) return null;
-    const kept = { ...v, work: { ...v.work, claims } };
+    const kept = { ...v, work: { ...v.work, lang: isLang(v.work.lang) ? v.work.lang : langOf(v.work.text), claims } };
     const who = { parent: "f", child: "m" } as const;
     linesOf(kept.work, itemsOf(kept.work, who), who);
     if (kept.shown) allLines(kept.shown.lines); // throws if anything else is wrong
@@ -88,7 +94,7 @@ export function Checker() {
   // On a phone the answer would start below the screen, so go to it.
   useEffect(() => { if (jump) { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: "start" }); } }, [jump]);
 
-  const show = (value: string, mode: Mode, claims: Claim[]) => { setFound((f) => ({ mode, work: { ...newWork(value, claims), kept: f ? linesOf(f.work, itemsOf(f.work, people), people) : [] }, shown: f?.shown ?? null })); setState(""); setJump((n) => n + 1); };
+  const show = (value: string, mode: Mode, claims: Claim[]) => { setFound((f) => ({ mode, work: { ...newWork(value, claims, langOf(value, lang)), kept: f ? linesOf(f.work, itemsOf(f.work, people), people) : [] }, shown: f?.shown ?? null })); setState(""); setJump((n) => n + 1); };
   async function check(value: string) {
     const mine = ++latest.current;
     setText(value);
@@ -96,12 +102,12 @@ export function Checker() {
     if (stored) return show(value, "example", stored.claims);
     setState("busy");
     try {
-      const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value }), signal: AbortSignal.timeout(WAIT_MS) });
+      const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value, lang: langOf(value, lang) }), signal: AbortSignal.timeout(WAIT_MS) });
       if (!res.ok) throw new Error();
       const { mode, claims } = (await res.json()) as Labelled;
       if (mine === latest.current) show(value, mode, claims);
     } catch {
-      if (mine === latest.current) show(value, "basic", basicClaims(value)); // the same simple rules run right here, so no connection is needed
+      if (mine === latest.current) show(value, "basic", basicClaims(value, langOf(value, lang))); // the same simple rules run right here, so no connection is needed
     }
   }
   function submit(e: FormEvent) {
@@ -157,9 +163,9 @@ export function Checker() {
         <h1>{t.title}</h1>
         <form onSubmit={submit} noValidate>
           <label htmlFor="promise">{t.label}</label>
-          <textarea ref={box} id="promise" dir="auto" lang={langOf(text)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "empty" ? "" : s)); }} />
+          <textarea ref={box} id="promise" dir="auto" lang={langOf(text, lang)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "empty" ? "" : s)); }} />
           <p id="limit" className={left < 0 ? "problem" : left > 60 ? "unseen" : ""}>{t.left(left)}</p>
-          {(lang === "ar" || langOf(text) === "ar") && <PeoplePicker />}
+          {(GENDERED.has(lang) || GENDERED.has(langOf(text, lang))) && <PeoplePicker />}
           <button className="main" aria-disabled={state === "busy" || left < 0}>{state === "busy" ? t.busy : t.go}</button>
           <div role="status">{state === "empty" && <p className="problem">{t.empty}</p>}{state === "busy" && <p className="unseen">{t.busy}</p>}</div>
           <p id="sent" className="fine">{t.sent}</p>
@@ -189,10 +195,10 @@ export function Checker() {
           <h2 id="tray">{t.tray}</h2>
           {!count && <p>{t.trayEmpty}</p>}
           <ul>{SECTIONS.flatMap((s) => lines[s].map((l) => (
-            <li key={s + l} className="slip"><Picture of={s} /><div><p className="head">{HEADS[lang][s]}</p><p lang={langOf(l)} dir="auto" id={`tray-${s}${lines[s].indexOf(l)}`}><Sentences line={l} /></p></div>
+            <li key={s + l} className="slip"><Picture of={s} /><div><p className="head">{HEADS[lang][s]}</p><p lang={langOf(l, work.lang)} dir="auto" id={`tray-${s}${lines[s].indexOf(l)}`}><Sentences line={l} /></p></div>
               <button type="button" className="quiet" aria-describedby={`tray-${s}${lines[s].indexOf(l)}`} onClick={() => takeOut(l)}>{t.out}</button></li>
           )))}</ul>
-          <AddLine lineLang={langOf(work.text)} has={SECTIONS.flatMap((s) => lines[s])} onAdd={(section, line, starter) => change({ own: [...work.own, { section, line, starter }] })} />
+          <AddLine lineLang={work.lang} has={SECTIONS.flatMap((s) => lines[s])} onAdd={(section, line, starter) => change({ own: [...work.own, { section, line, starter }] })} />
           {count > 0 && <div className="finish">
             <button ref={showButton} type="button" className="main" onClick={showCard}>{t.cards}</button>
             {saved === now ? <p role="status">{t.kept}</p> : <><button type="button" onClick={save}>{t.save}</button><p>{t.saveHelp}</p></>}
@@ -209,9 +215,9 @@ function Found({ n, item, t, ask, work, change, only }: { n: number; item: Item;
   const [editing, setEditing] = useState(false);
   const own = decision.kind === "not-checked", edited = chosen && work.picks[n]!.words !== null;
   const line = item.line ?? offered ?? "";
-  const lang = langOf(said);
+  const lang = langOf(said, work.lang);
   const why = segment.kind === "unchecked" || own ? t.unchecked : decision.kind === "comfort" ? t.comfort : decision.kind === "keep" ? t.who.parent
-    : (decision.kind === "attributed" || (decision.kind === "needs-support" && segment.claim.certainty !== "flat")) ? t.maybe
+    : (decision.kind === "attributed" || (segment.claim.certainty !== "flat" && (decision.kind === "needs-support" || (isAdded(work.lang) && soundsUnsure(said, work.lang))))) ? t.maybe
     : t.who[segment.claim.controller === "nobody" || NEVER_PARENT.has(segment.claim.type) ? "nobody" : "other"];
   const pick = (words: string | null) => change({ picks: { ...work.picks, [n]: { words, need: "support" in decision ? decision.support : null } } });
   const drop = () => { const picks = { ...work.picks }; delete picks[n]; change({ picks }); setEditing(false); };
@@ -236,7 +242,7 @@ function Found({ n, item, t, ask, work, change, only }: { n: number; item: Item;
         <p>{own ? t.ownOffer : t.offer}</p>
         {editing
           ? <textarea className="grow" autoFocus dir="auto" lang={lang} rows={3} maxLength={600} aria-label={t.editLabel} aria-describedby={`said-${n} edited-${n}`} value={line} onChange={(e) => pick(e.target.value === offered ? null : e.target.value)} />
-          : <p className="line" dir="auto" lang={langOf(line)}><Sentences line={line} /></p>}
+          : <p className="line" dir="auto" lang={langOf(line, work.lang)}><Sentences line={line} /></p>}
         <div id={`edited-${n}`}>{edited && !own && <p className="problem">{t.edited}</p>}</div>
         <div className="other">
           {chosen ? <><p className="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 5 5 9-11" /></svg>{t.used}</p><button type="button" className="quiet" aria-describedby={`said-${n}`} onClick={drop}>{t.out}</button></>

@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Backend } from "@/data/backend";
+import { PASSWORD_MIN } from "@/core/limits";
 import type { Lang } from "@/core/types";
+import { signIn } from "@/texts";
+import type { Same } from "@/texts/shape";
 
-export const PASSWORD_MIN = 10;
-const T = {
+const OURS = {
   en: {
     in: "Sign in", up: "Create an account", forgot: "Forgot your password?", email: "Email", password: "Password", newPassword: "New password",
     hint: `At least ${PASSWORD_MIN} characters.`, toUp: "New here? Create an account", toIn: "Already have an account? Sign in", busy: "One moment",
@@ -38,6 +40,8 @@ const T = {
     },
   },
 } as const;
+export type SignInTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, SignInTexts>> = { ...OURS, ...signIn };
 type Mode = "in" | "up" | "forgot" | "reset";
 
 export function SignIn({ api, lang, resetToken, isNew, onDone }: { api: Backend; lang: Lang; resetToken: string | null; isNew: boolean; onDone: () => void }) {
@@ -46,7 +50,7 @@ export function SignIn({ api, lang, resetToken, isNew, onDone }: { api: Backend;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<keyof (typeof T)["en"]["errors"] | null>(null);
+  const [problem, setProblem] = useState<keyof SignInTexts["errors"] | null>(null);
   const [note, setNote] = useState<"sent" | "isSet" | null>(null);
 
   const form = useRef<HTMLFormElement>(null), title = useRef<HTMLHeadingElement>(null);

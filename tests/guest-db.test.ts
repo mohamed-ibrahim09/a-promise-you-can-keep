@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { LANGS } from "../src/core/langs";
 
 const db = new PGlite();
 const token = () => randomBytes(32).toString("base64url");
@@ -11,8 +12,8 @@ async function as(role: string, user = "") {
   await db.query("select set_config('test.user', $1, false)", [user]);
   await db.exec(`set role ${role}`);
 }
-const ask = (t: string, request = "QUIET") =>
-  db.query("insert into public.guest_asks (token_hash, request, lang) values ($1, $2, 'ar')", [hash(t), request]);
+const ask = (t: string, request = "QUIET", lang = "ar") =>
+  db.query("insert into public.guest_asks (token_hash, request, lang) values ($1, $2, $3)", [hash(t), request, lang]);
 /** What our own server calls for the guest. */
 async function guest(t: string, answer: string | null = null) {
   await as("service_role");
@@ -41,6 +42,14 @@ describe("the guest link", () => {
     expect(await guest(t, "try")).toEqual([{ request: "QUIET", lang: "ar", answer: "try" }]);
     expect(await guest(t, "yes")).toEqual([{ request: "QUIET", lang: "ar", answer: "try" }]);
     expect((await db.query("select answer from public.guest_asks")).rows).toEqual([{ answer: "try" }]);
+  });
+  it.each(LANGS)("keeps the language the parent chose (%s)", async (lang) => {
+    const t = token();
+    await ask(t, "QUIET", lang);
+    expect(await guest(t)).toEqual([{ request: "QUIET", lang, answer: null }]);
+  });
+  it.each(["", "d", "deu", "DE", "d1", "deutsch", "de\n"])("does not take %j as a language", async (lang) => {
+    await expect(ask(token(), "QUIET", lang)).rejects.toThrow(/guest_asks_lang_check/);
   });
   it("a wrong link and an expired link look the same, and neither can answer", async () => {
     const t = token();

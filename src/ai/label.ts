@@ -1,4 +1,4 @@
-import type { Claim } from "../core/types";
+import type { Claim, Lang } from "../core/types";
 import { storedExample } from "./examples";
 import { basicClaims } from "./keywords";
 import { parseClaims } from "./parse";
@@ -42,11 +42,12 @@ export async function askWithinLimit(text: string, deps: Deps, now = Date.now())
   return null;
 }
 
-export async function labelText(text: string, deps: Deps, now = Date.now()): Promise<Labelled> {
+/** `lang` is only for the simple rules. The AI reads the language from the text. */
+export async function labelText(text: string, deps: Deps, now = Date.now(), lang: Lang = "en"): Promise<Labelled> {
   const stored = storedExample(text);
   if (stored) return { mode: "example", claims: stored.claims };
   const raw = await askWithinLimit(text, deps, now);
-  if (raw === null) return { mode: "basic", claims: basicClaims(text) };
+  if (raw === null) return { mode: "basic", claims: basicClaims(text, lang) };
   // Invalid output becomes no claims, which the coverage check shows as "not checked".
   return { mode: "ai", claims: parseClaims(raw, text) ?? [] };
 }

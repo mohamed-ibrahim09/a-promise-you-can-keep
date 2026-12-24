@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ANSWERS, REQUEST_TEXT, type GuestAnswer, type GuestRequest } from "@/core/guest";
-import type { Lang } from "@/core/types";
+import { isLang, type Lang } from "@/core/langs";
+import { guest } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { KeepFocus } from "../keep-focus";
 import { useSettings } from "../lang";
 
-const T = {
+const OURS = {
   en: {
     title: "A small request before the visit", wait: "Opening the request", any: "Any answer is fine.",
     answers: { yes: "Yes", try: "I'll try", cant: "I can't this time" }, thanks: "Thank you. Your answer:", sent: "You can close this page.",
@@ -19,6 +21,8 @@ const T = {
     keep: "بنحفظ الرد بس. اللي بعت اللينك هو اللي هيشوفه.",
   },
 } as const;
+export type GuestTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, GuestTexts>> = { ...OURS, ...guest };
 interface Ask { request: GuestRequest; lang: Lang; answer: GuestAnswer | null }
 
 /** What a guest sees: one request and three answers. Nothing about the child, and no way to the cards. */
@@ -39,7 +43,7 @@ export function Guest() {
       if (res.status === 404) return setState("gone");
       if (!res.ok) return setState("failed");
       const next = (await res.json()) as Ask;
-      if (!answer) showIn(next.lang);
+      if (!answer) showIn(isLang(next.lang) ? next.lang : "en");
       setAsk(next); setState("ready");
     } catch { setState("failed"); } finally { setBusy(false); }
   }

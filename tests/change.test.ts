@@ -40,17 +40,17 @@ describe("limits and outages", () => {
     expect((await pickSituations(input, { allow: async () => true, ask: async () => { throw new Error(input); } })).mode).toBe("basic");
     expect(JSON.stringify(log.mock.calls)).not.toContain("Sami");
   });
-  it.each(CHANGE_EXAMPLES)("answers the stored example alone: $text", async ({ text, situations }) => {
+  it.each(CHANGE_EXAMPLES)("answers the stored example alone: $text", async ({ text, situations, lang }) => {
     const allow = vi.fn(async () => true);
     expect(await pickSituations(text, { allow, ask: async () => "" })).toEqual({ mode: "example", situations });
     expect(allow).not.toHaveBeenCalled();
-    expect(canQuoteAsPlan(text)).toBe(true);
+    expect(canQuoteAsPlan(text, lang)).toBe(true);
+    expect(basicSituations(text, lang)).toEqual(situations);
   });
 });
 
 describe("basic check", () => {
   it.each<[string, Situation[]]>([
-    ...CHANGE_EXAMPLES.map((e): [string, Situation[]] => [e.text, e.situations]),
     ["The trip is cancelled", ["CANCELLED"]],
     ["The trip is cancelled, so we are going to Grandma's", ["NEW_PLACE", "CANCELLED"]],
     ["المدرّسة الجديدة هتيجي بكرة", ["NEW_PERSON"]],

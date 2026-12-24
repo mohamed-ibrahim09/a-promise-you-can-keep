@@ -1,4 +1,7 @@
 /** Labels only. Nothing in this folder knows about AWS or React. */
+import type { Lang } from "./langs";
+export type { Lang };
+
 export const CLAIM_TYPES = [
   "NOISE", "TOUCH", "END", "WAIT", "PAIN", "RETURN", "CROWD", "LIKING",
   "PLAN", // something scheduled: "The guests come at 7"
@@ -25,9 +28,8 @@ export interface Claim {
 export const SUPPORTS = ["ROOM_FREE", "PARENT_THERE", "TELL_CHANGES", "STEP_OUT"] as const;
 export type Support = (typeof SUPPORTS)[number];
 
-export type Lang = "en" | "ar";
 export type Gender = "m" | "f";
-/** Arabic needs both genders; English ignores them. */
+/** Arabic and Hindi need both genders; the others ignore them. */
 export interface Voice { lang: Lang; parent: Gender; child: Gender }
 
 export type Decision =

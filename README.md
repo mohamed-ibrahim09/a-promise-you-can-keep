@@ -10,7 +10,7 @@ The web address, this repository and the AWS stack keep the project's first name
 
 A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when the guests will leave. You can say goodbye and go to your room whenever you want."* At 9:20 the guests are still there. The first promise is broken. The second still holds.
 
-Works in Egyptian Arabic (right to left) and English. An entry for AWS **Amplify Your Ideas**, Social Good.
+Works in Egyptian Arabic (right to left) and English, with first drafts in [nine more languages](#languages). An entry for AWS **Amplify Your Ideas**, Social Good.
 
 > **Please do not use this with a child yet.** The wording is a draft and no autism specialist has reviewed it. No child or family has used the app. Every name and story here is made up.
 
@@ -20,7 +20,7 @@ Works in Egyptian Arabic (right to left) and English. An entry for AWS **Amplify
 
 1. Amazon Bedrock labels each claim: what it is about, who controls it, how certain it sounds. The answer must match a strict format or it is thrown away.
 2. [`src/core/rules.ts`](src/core/rules.ts), plain TypeScript, decides what to do.
-3. [`src/core/wording.ts`](src/core/wording.ts) and [`src/core/guest.ts`](src/core/guest.ts) hold every sentence the app writes. The parent's own words can appear beside them.
+3. [`src/core/wording.ts`](src/core/wording.ts) and [`src/core/guest.ts`](src/core/guest.ts) hold every sentence the app writes, with the added languages in [`src/texts`](src/texts). The parent's own words can appear beside them.
 
 | Who controls it | What happens |
 |---|---|
@@ -40,7 +40,7 @@ If the AI is down or over its daily limit, simple keyword rules take over and th
 On **Explain a change**, a parent describes what will be different: *"We are not going to school tomorrow. We are going to Grandma's."* The app puts together cards for it.
 
 - **The AI only picks.** It chooses up to three kinds of change from a fixed list of eight. Any other answer is thrown away. The parent can correct the choice.
-- **The sentences are in [`src/core/changes.ts`](src/core/changes.ts).** The one exception is a card that quotes the parent's own words as the plan, marked as not checked. It is left out when a simple keyword check finds something no plan can decide, such as pain or when guests leave.
+- **The sentences are in [`src/core/changes.ts`](src/core/changes.ts) and [`src/texts`](src/texts).** The one exception is a card that quotes the parent's own words as the plan, marked as not checked. It is left out when a simple keyword check finds something no plan can decide, such as pain or when guests leave.
 - **A card that promises something waits** until the parent says it is true this time.
 - **The parent reads every card first,** can reword it or take it out, and can add lines of their own.
 
@@ -54,6 +54,14 @@ Two people look after the same child, and neither knows whether the other alread
 - **One dose, one record.** If two phones record the same dose, the database keeps the first and the second is told to stop.
 - **"Not recorded" does not mean "not given",** and the page says so. After two minutes it also says that the list may be out of date.
 - **No AI here.** Nothing on this page is sent to a model.
+
+## Languages
+
+Egyptian Arabic and English came first. German, Spanish, French, Hindi, Italian, Portuguese (Brazil), Russian, Turkish and Chinese (simplified) are first drafts.
+
+- **An AI wrote the nine drafts.** Nobody who grew up with one of those languages has read them yet, and the page says so in each language.
+- **The basic check knows far fewer words there,** and nobody has measured it. The results below are for Arabic and English only. A promise it does not recognise is marked "Not checked", and the app asks who decides it.
+- **The rules are the same in every language.** Each added language is one file in [`src/texts`](src/texts), with its sentences and the words the basic check looks for. [`tests/languages.test.ts`](tests/languages.test.ts) checks all nine.
 
 ## Run it
 
@@ -89,7 +97,7 @@ A parent can send a guest one kind request by link, and the guest answers **Yes*
 
 ## Results so far
 
-The AI has not been scored on Bedrock yet, so these are scores for the keyword check that the site uses today.
+The AI has not been scored on Bedrock yet, so these are scores for the keyword check that the site uses today, in Arabic and English.
 
 | Sentences | Promise too much | Let through | Not checked | Fine lines kept, some with a line added |
 |---|---|---|---|---|

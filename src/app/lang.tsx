@@ -1,6 +1,9 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { dirOf, isLang } from "@/core/langs";
 import type { Gender, Lang } from "@/core/types";
+import { people as others } from "@/texts";
+import type { Same } from "@/texts/shape";
 
 interface People { parent: Gender; child: Gender }
 interface Ctx { lang: Lang; setLang: (l: Lang) => void; /** For this page only, not remembered. */ showIn: (l: Lang) => void; people: People; setPeople: (p: People) => void }
@@ -20,15 +23,17 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
   const [people, setPeopleState] = useState<People>({ parent: "f", child: "m" });
   useEarlyEffect(() => {
-    if (store.get("lang") === "ar") setLangState("ar");
+    const chosen = store.get("lang");
+    if (isLang(chosen)) setLangState(chosen);
     const [parent, child] = (store.get("people") ?? "").split(",");
     if ((parent === "m" || parent === "f") && (child === "m" || child === "f")) setPeopleState({ parent, child });
   }, []);
   useEarlyEffect(() => {
     const d = document.documentElement;
-    if (d.classList.contains("wait") && lang === "en" && store.get("lang") === "ar") return; // the saved choice is about to apply
+    const chosen = store.get("lang");
+    if (d.classList.contains("wait") && lang === "en" && isLang(chosen) && chosen !== "en") return; // the saved choice is about to apply
     d.lang = lang;
-    d.dir = lang === "ar" ? "rtl" : "ltr";
+    d.dir = dirOf(lang);
     d.classList.remove("wait");
   }, [lang]);
   const value = useMemo<Ctx>(() => ({
@@ -38,11 +43,13 @@ export function LangProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-const T = {
+const OURS = {
   en: { parent: "I am the", f: "mother", m: "father", child: "My child is a", girl: "girl", boy: "boy" },
   ar: { parent: "أنا", f: "الأم", m: "الأب", child: "عندي", girl: "بنت", boy: "ولد" },
 } as const;
-/** Arabic lines change with who speaks and who listens. English lines do not. */
+export type PeopleTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, PeopleTexts>> = { ...OURS, ...others };
+/** Arabic and Hindi lines change with who speaks and who listens. The others do not. */
 export function PeoplePicker() {
   const { lang, people, setPeople } = useSettings();
   const t = T[lang];

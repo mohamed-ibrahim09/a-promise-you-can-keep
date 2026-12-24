@@ -1,13 +1,14 @@
 import { basicClaims } from "../ai/keywords";
 import type { Section } from "./card";
 import { checkCoverage, type Segment } from "./coverage";
+import { isAdded, langOf } from "./langs";
 import { decide, plain } from "./rules";
 import type { EditableLine } from "./saved";
 import type { Claim, Decision, Gender, Lang, Support, Voice } from "./types";
 import { STARTERS } from "./wording";
+import { isRight } from "./words";
 
-/** The language of a line, whatever language the page is in. */
-export const langOf = (s: string): Lang => (/[\u0600-\u06FF]/.test(s) ? "ar" : "en");
+export { langOf };
 
 export type Answers = Partial<Record<Support, boolean>>;
 export type Who = "me" | "other" | "nobody";
@@ -15,6 +16,8 @@ export type Who = "me" | "other" | "nobody";
 export interface Pick { words: string | null; need: Support | null }
 export interface Work {
   text: string;
+  /** The language of the text, and so of the card. */
+  lang: Lang;
   claims: Claim[];
   answers: Answers;
   /** Chosen offers by position. `words` is the parent's own wording, or null for ours. It belongs to the support it was chosen with. */
@@ -26,21 +29,21 @@ export interface Work {
   /** Lines already on the card when the parent checked something else. */
   kept: EditableLine[];
 }
-export const newWork = (text: string, claims: Claim[]): Work => ({ text, claims, answers: {}, picks: {}, who: {}, own: [], kept: [] });
+export const newWork = (text: string, claims: Claim[], lang: Lang = langOf(text)): Work => ({ text, lang, claims, answers: {}, picks: {}, who: {}, own: [], kept: [] });
 export const yes = (a: Answers): ReadonlySet<Support> => new Set((Object.keys(a) as Support[]).filter((s) => a[s]));
 
 const PERMISSION = /^(you (can|don't (have|need) to)|you're allowed to|it's (ok|okay|fine|all right) to|تقدري? |مش لازم|من حقك|براحتك|ينفع )/iu;
 /** Only what the parent keeps can be under "What stays", and only a permission is "Your choice". */
-export function sectionOf(c: Claim, d: Decision): Section {
-  if (c.type === "COMFORT") return PERMISSION.test(plain(c.text)) ? "choice" : "stays";
+export function sectionOf(c: Claim, d: Decision, lang: Lang): Section {
+  if (c.type === "COMFORT") return (isAdded(lang) ? isRight(c.text, lang) : PERMISSION.test(plain(c.text))) ? "choice" : "stays";
   return c.type === "END" && d.kind !== "attributed" ? "ends" : "changes";
 }
 
 type People = { parent: Gender; child: Gender };
 export interface Item { segment: Segment; said: string; decision: Decision; offered: string | null; line: string | null; chosen: boolean; /** Chosen before, but what it needed is no longer true. */ dropped: boolean }
 export function itemsOf(w: Work, people: People): Item[] {
-  const voice: Voice = { lang: langOf(w.text), ...people }, confirmed = yes(w.answers);
-  return checkCoverage(w.text, w.claims).map((segment, i): Item => {
+  const voice: Voice = { lang: w.lang, ...people }, confirmed = yes(w.answers);
+  return checkCoverage(w.text, w.claims, w.lang).map((segment, i): Item => {
     const said = segment.kind === "claim" ? segment.claim.text : segment.text;
     const pick = w.picks[i], holds = !pick?.need || confirmed.has(pick.need);
     // A line in use keeps its support while that is still true, whatever else becomes true.
@@ -56,12 +59,12 @@ export function itemsOf(w: Work, people: People): Item[] {
 export function linesOf(w: Work, items: readonly Item[], people: People): EditableLine[] {
   const picked = items.flatMap((it): EditableLine[] => !it.line?.trim() ? [] : [{
     line: it.line, need: "support" in it.decision ? it.decision.support : null,
-    section: it.segment.kind === "claim" && it.decision.kind !== "not-checked" ? sectionOf(it.segment.claim, it.decision) : "changes",
+    section: it.segment.kind === "claim" && it.decision.kind !== "not-checked" ? sectionOf(it.segment.claim, it.decision, w.lang) : "changes",
   }]);
-  const own = w.own.map((o) => ({ section: o.section, need: null, line: STARTERS[o.starter ?? -1]?.line({ lang: langOf(o.line), ...people }) ?? o.line }));
+  const own = w.own.map((o) => ({ section: o.section, need: null, line: STARTERS[o.starter ?? -1]?.line({ lang: w.lang, ...people }) ?? o.line }));
   return [...w.kept, ...picked, ...own];
 }
 
 /** A line of the parent's own is not checked, but it is not waved through either. */
-export const soundsLikeSomeoneElses = (line: string) =>
-  checkCoverage(line, basicClaims(line)).some((s) => s.kind === "claim" && decide(s.claim, new Set(), { lang: "en", parent: "f", child: "m" }).kind === "needs-support");
+export const soundsLikeSomeoneElses = (line: string, lang: Lang = langOf(line)) =>
+  checkCoverage(line, basicClaims(line, lang), lang).some((s) => s.kind === "claim" && decide(s.claim, new Set(), { lang, parent: "f", child: "m" }).kind === "needs-support");

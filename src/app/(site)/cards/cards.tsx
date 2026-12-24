@@ -2,12 +2,15 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { allLines, SECTIONS, type CardLines } from "@/core/card";
+import { dirOf, LOCALES, type Lang } from "@/core/langs";
 import { fromEditable, supportsNeeded, toEditable, type Draft, type EditableLine } from "@/core/saved";
 import { langOf, type Answers } from "@/core/work";
 import { supportQuestion } from "@/core/wording";
 import { backend, changeCard, deleteAccount, deleteCard, loadCards, markCardShown, saveDraft, type Backend, type SavedCard } from "@/data/backend";
+import { cards as others } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { askedToSave, dropDraft, forgetEverything, markSaved, putDraft, readDraft } from "../../draft";
-import { useSettings } from "../../lang";
+import { useLang, useSettings } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
 import { AddLine } from "../check/add-line";
@@ -15,7 +18,7 @@ import { ChildCards, HEADS, Picture, Sentences } from "../check/child-cards";
 import { Asks } from "./asks";
 import { SignIn } from "./sign-in";
 
-const T = {
+const OURS = {
   en: {
     title: "My cards", wait: "Checking sign-in", loading: "Getting your cards", waiting: "These lines will be saved:", dontSave: "Don't save these", unsaved: "These lines are not saved yet:", saveThese: "Save these",
     down: "Saved cards cannot be reached right now. You can still check a promise.", again: "Try again",
@@ -43,16 +46,18 @@ const T = {
     problems: { card_stale: "الكارت ده اتغير من شاشة تانية. دي أحدث نسخة.", card_limit: "عندك 40 كارت، وده أقصى عدد. امسحي واحد الأول.", card_full: "الكارت ده اتغير 25 مرة، وده أقصى عدد. اعملي كارت جديد.", card_big: "الجمل دي أطول من كارت واحد. ممكن تتقصر، أو تبقى كارتين.", other: "حصلت مشكلة. اتأكدي من النت وجربي تاني." },
   },
 } as const;
-type Texts = (typeof T)["en" | "ar"];
+export type CardsTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, CardsTexts>> = { ...OURS, ...others };
+type Texts = CardsTexts;
 type Problem = keyof Texts["problems"];
 type Note = keyof Texts["notes"];
 const problemOf = (e: unknown): Problem => (e instanceof Error && e.message in T.en.problems ? (e.message as Problem) : "other");
 
 /** A card as the parent sees it: the same pictures, headings and lines the child gets. */
 const Lines = ({ lines }: { lines: CardLines }) => {
-  const heads = HEADS[langOf(allLines(lines).join(" "))];
+  const lang = langOf(allLines(lines).join(" "), useLang()), heads = HEADS[lang];
   return <ul className="lines">{SECTIONS.flatMap((s) => lines[s].map((l) => (
-    <li key={s + l} lang={langOf(l)} dir={langOf(l) === "ar" ? "rtl" : "ltr"}><Picture of={s} /><div><p className="head">{heads[s]}</p><p><Sentences line={l} /></p></div></li>
+    <li key={s + l} lang={langOf(l, lang)} dir={dirOf(langOf(l, lang))}><Picture of={s} /><div><p className="head">{heads[s]}</p><p><Sentences line={l} /></p></div></li>
   )))}</ul>;
 };
 
@@ -189,7 +194,7 @@ function Saved({ saved, t, answers, setAnswers, show, change, remove }: {
 
   const questions = supportsNeeded(card.lines, needs);
   const ready = questions.every((s) => answers[s] === true), blocked = questions.some((s) => answers[s] === false);
-  const date = new Date(saved.savedAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const date = new Date(saved.savedAt).toLocaleDateString(LOCALES[lang], { weekday: "long", day: "numeric", month: "long" });
 
   if (rows) {
     const kept = rows.filter((r) => r.line.trim());
@@ -205,14 +210,14 @@ function Saved({ saved, t, answers, setAnswers, show, change, remove }: {
           return (
             <div className="row" key={i}>
               <label htmlFor={`${id}${i}`}>{HEADS[lang][r.section]}</label>
-              <textarea className="grow" id={`${id}${i}`} autoFocus={i === 0} dir="auto" lang={langOf(r.line)} rows={2} maxLength={600} value={r.line} onChange={(e) => set(i, { line: e.target.value, need: e.target.value.trim() === r.was ? need : r.need })} />
+              <textarea className="grow" id={`${id}${i}`} autoFocus={i === 0} dir="auto" lang={langOf(r.line, lang)} rows={2} maxLength={600} value={r.line} onChange={(e) => set(i, { line: e.target.value, need: e.target.value.trim() === r.was ? need : r.need })} />
               {/* Our own line always needs its support. Only the parent can say whether their new wording does. */}
               {need && r.line.trim() !== r.was && <label className="tick"><input type="checkbox" checked={r.need !== null} onChange={(e) => set(i, { need: e.target.checked ? need : null })} /><span>{t.keepAsking} {supportQuestion(need, lang, people.parent)}</span></label>}
               <button type="button" className="quiet" aria-describedby={`${id}${i}`} onClick={() => { setRows(rows.filter((_, j) => j !== i)); setTimeout(() => list.current?.querySelector("textarea")?.focus()); }}>{t.drop}</button>
             </div>
           );
         })}
-        <AddLine lineLang={langOf(allLines(card.lines).join(" "))} onPending={(p) => { setPending(p); setHeld(false); }} has={rows.map((r) => r.line)} onAdd={(section, line) => setRows([...rows, { section, line, need: null, was: null }])} />
+        <AddLine lineLang={langOf(allLines(card.lines).join(" "), lang)} onPending={(p) => { setPending(p); setHeld(false); }} has={rows.map((r) => r.line)} onAdd={(section, line) => setRows([...rows, { section, line, need: null, was: null }])} />
         <div role="status">{why && <p className="problem">{why}</p>}{held && <p className="problem">{t.pending}</p>}</div>
         <div className="other">
           <button type="button" className="main" disabled={!!why || (same && !pending)} onClick={() => pending ? setHeld(true) : void once(async () => { if (await change(rows)) setRows(null); })}>{t.save}</button>

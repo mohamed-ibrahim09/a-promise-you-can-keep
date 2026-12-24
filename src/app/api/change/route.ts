@@ -5,5 +5,5 @@ import { readText, reply } from "../request";
 export async function POST(req: Request) {
   const input = await readText(req);
   if (input instanceof Response) return input;
-  return reply(await pickSituations(input.text, { allow: input.allow, ask: (text) => askBedrock(text, CHANGE_SYSTEM) }));
+  return reply(await pickSituations(input.text, { allow: input.allow, ask: (text) => askBedrock(text, CHANGE_SYSTEM) }, Date.now(), input.lang));
 }

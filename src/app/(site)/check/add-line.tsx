@@ -4,15 +4,19 @@ import { SECTIONS, type Section } from "@/core/card";
 import { langOf, soundsLikeSomeoneElses } from "@/core/work";
 import type { Lang } from "@/core/types";
 import { STARTERS } from "@/core/wording";
+import { addLine } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { useSettings } from "../../lang";
 import { HEADS } from "./child-cards";
 
-const T = {
+const OURS = {
   en: { title: "Add what is sure this time", starters: "Tap only what is true. These come from you, so they depend on nobody else.", write: "Write a line of your own", where: "Where does it go?", line: "Your line", note: "Your own words are not checked.",
     add: "Add this line", warn: "This sounds like something other people decide. Check it as a promise first, or reword it.", anyway: "Add it anyway", cancel: "Cancel" },
   ar: { title: "إضافة اللي أكيد المرة دي", starters: "المهم الجملة تبقى حقيقية. الجمل دي منك، فمش متوقفة على حد تاني.", write: "كتابة جملة من عندك", where: "مكانها فين؟", line: "الجملة", note: "الكلام اللي من عندك ما بنراجعوش.",
     add: "إضافة الجملة", warn: "الجملة دي شكلها حاجة ناس تانية بتقررها. الأحسن تتراجع كوعد الأول، أو الكلام يتغير.", anyway: "إضافتها برضه", cancel: "إلغاء" },
 } as const;
+export type AddLineTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, AddLineTexts>> = { ...OURS, ...addLine };
 
 /** Lines only the parent can give: what stays, and what the child may choose. */
 export function AddLine({ has, onAdd, lineLang, onPending }: { has: readonly string[]; onAdd: (section: Section, line: string, starter?: number) => void; /** The language of the card, so one card is in one language. */ lineLang: Lang; onPending?: (typed: boolean) => void }) {
@@ -27,7 +31,7 @@ export function AddLine({ has, onAdd, lineLang, onPending }: { has: readonly str
   function add(e: FormEvent) {
     e.preventDefault();
     if (!line.trim()) return;
-    if (!warned && soundsLikeSomeoneElses(line)) return setWarned(true);
+    if (!warned && soundsLikeSomeoneElses(line, langOf(line, lineLang))) return setWarned(true);
     onAdd(section, line.trim()); shut();
   }
   function shut() { setLine(""); setWarned(false); setOpen(false); onPending?.(false); }
@@ -39,7 +43,7 @@ export function AddLine({ has, onAdd, lineLang, onPending }: { has: readonly str
       {!open ? <button type="button" className="quiet" onClick={() => setOpen(true)}>{t.write}</button> : (
         <form onSubmit={add} className="own">
           <label htmlFor={`${id}l`}>{t.line}</label>
-          <textarea id={`${id}l`} rows={2} maxLength={300} dir="auto" lang={langOf(line || (lang === "ar" ? "ا" : "a"))} autoFocus value={line} aria-describedby={`${id}n`} onChange={(e) => { setLine(e.target.value); setWarned(false); onPending?.(!!e.target.value.trim()); }} />
+          <textarea id={`${id}l`} rows={2} maxLength={300} dir="auto" lang={line ? langOf(line, lineLang) : lang} autoFocus value={line} aria-describedby={`${id}n`} onChange={(e) => { setLine(e.target.value); setWarned(false); onPending?.(!!e.target.value.trim()); }} />
           <p id={`${id}n`}>{t.note}</p>
           <fieldset className="where"><legend>{t.where}</legend>
             {SECTIONS.map((s) => <label key={s}><input type="radio" name={`${id}s`} checked={section === s} onChange={() => setSection(s)} />{HEADS[lang][s]}</label>)}

@@ -5,7 +5,7 @@ import { EARLY } from "./early";
 import { LangProvider } from "./lang";
 import "./globals.css";
 
-// One family for both scripts, drawn to make reading easier in Arabic and Latin.
+// One family for both scripts, drawn to make reading easier in Arabic and Latin. Other scripts use the phone's own font.
 const readex = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-readex", display: "swap" });
 
 export const metadata: Metadata = { description: "Before your child hears a promise, check who can really keep it." };

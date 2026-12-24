@@ -1,7 +1,9 @@
-import type { Claim } from "../core/types";
+import type { Added } from "../core/langs";
+import type { Claim, Lang } from "../core/types";
+import { examples } from "../texts";
 
 /** Labels written by hand and stored, so the examples never need the AI. */
-export const EXAMPLES: readonly { lang: "en" | "ar"; text: string; claims: Claim[] }[] = [
+export const EXAMPLES: readonly { lang: Lang; text: string; claims: Claim[] }[] = [
   { lang: "en", text: "I promise the guests leave at nine.",
     claims: [{ text: "the guests leave at nine", type: "END", controller: "other", certainty: "flat" }] },
   { lang: "en", text: "The haircut won't hurt.",
@@ -18,6 +20,7 @@ export const EXAMPLES: readonly { lang: "en" | "ar"; text: string; claims: Claim
     claims: [
       { text: "خالتو قالت هتحاول تتكلم بصوت واطي", type: "NOISE", controller: "other", certainty: "hedged" },
       { text: "مش لازم تسلم على حد", type: "COMFORT", controller: "parent", certainty: "flat" }] },
+  ...(Object.keys(examples) as Added[]).flatMap((lang) => examples[lang].map((e) => ({ lang, ...e }))),
 ];
 
 export const storedExample = (text: string) => EXAMPLES.find((e) => e.text === text.trim());

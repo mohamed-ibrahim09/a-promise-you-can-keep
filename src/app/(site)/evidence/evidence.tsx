@@ -1,8 +1,11 @@
 "use client";
 import type firstResults from "../../../../eval/results/keywords.json";
+import type { Lang } from "@/core/types";
+import { evidence } from "@/texts";
+import type { Same } from "@/texts/shape";
 import { langOf, useLang } from "../../lang";
 
-const T = {
+const OURS = {
   en: {
     title: "What we tested, and what we missed",
     intro: "Today the site uses a basic check that looks for certain words, because the AI is not available yet. So this is how the site you see really does.",
@@ -17,7 +20,7 @@ const T = {
     notBlind: "This is not a blind test.", notBlindWhy: "The same AI wrote the sentences and the rules.",
     kinds: "How it did", picks: ["Every kind right", "Found nothing, so it asks the parent", "Missed one, or picked a wrong one"], nothing: "Sentences where it found nothing", wrongKind: "Sentences it got wrong",
     todo: "Not tested yet",
-    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app.", "Medicine times, with a doctor or a pharmacist."],
+    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app.", "Medicine times, with a doctor or a pharmacist.", "The other nine languages, with people who grew up with them. An AI translated the site, and its basic check knows far fewer words there."],
   },
   ar: {
     title: "جربنا إيه، وفاتنا إيه",
@@ -33,9 +36,11 @@ const T = {
     notBlind: "دي مش تجربة محايدة.", notBlindWhy: "نفس الذكاء الاصطناعي كتب الجمل وكتب القواعد.",
     kinds: "النتيجة", picks: ["كل الأنواع صح", "ما لقاش حاجة، فبيسأل الأهل", "فاته نوع، أو اختار نوع غلط"], nothing: "جمل ما لقاش فيها حاجة", wrongKind: "جمل غلط فيها",
     todo: "لسه ما اتجربش",
-    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج.", "مواعيد الدوا مع دكتور أو صيدلي."],
+    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج.", "مواعيد الدوا مع دكتور أو صيدلي.", "التسع لغات التانية مع ناس اتربوا عليها. ذكاء اصطناعي هو اللي ترجم الموقع، والمراجعة البسيطة تعرف فيها كلمات أقل بكتير."],
   },
 } as const;
+export type EvidenceTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, EvidenceTexts>> = { ...OURS, ...evidence };
 type Row = { changed: number; notChecked: number; passed: number };
 type Result = { unsafe: Row; safe: Row; sentences: { id: number; text: string; label: string; result: string }[] };
 interface ChangeRow { id: number; text: string; got: string[]; missed: string[]; extra: string[] }
@@ -60,7 +65,7 @@ export function Evidence({ blind, first, changes }: { blind: Result; first: type
   const list = <S extends { id: number; text: string }>(title: string, all: readonly S[], keep: (s: S) => boolean) => {
     const rows = all.filter(keep);
     return <><h4>{title}</h4>{rows.length ? (["en", "ar"] as const).map((l) => {
-      const mine = rows.filter((s) => langOf(s.text) === l);
+      const mine = rows.filter((s) => (langOf(s.text) === "ar") === (l === "ar"));
       return mine.length > 0 && <ul key={l} lang={l} dir={l === "ar" ? "rtl" : "ltr"}>{mine.map((s) => <li key={s.id}>{s.text}</li>)}</ul>;
     }) : <p>{t.none}</p>}</>;
   };

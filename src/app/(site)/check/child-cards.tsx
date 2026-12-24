@@ -1,18 +1,25 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Card, type Section } from "@/core/card";
+import { dirOf, isAdded, LOCALES } from "@/core/langs";
 import type { Lang } from "@/core/types";
-import { langOf } from "../../lang";
+import { childCards, heads } from "@/texts";
+import type { Same } from "@/texts/shape";
+import { langOf, useLang } from "../../lang";
 
-export const HEADS: Record<Lang, Record<Section, string>> = {
+export type Heads = Readonly<Record<Section, string>>;
+export const HEADS: Record<Lang, Heads> = {
   en: { changes: "What changes", stays: "What stays", ends: "When it ends", choice: "Your choice" },
   // "في الآخر" and not "هتخلص إمتى": to a boy that also means "when will you finish?"
   ar: { changes: "إيه اللي ممكن يتغير", stays: "إيه اللي زي ما هو", ends: "في الآخر", choice: "اختيارك" },
+  ...heads,
 };
-const T = {
+const OURS = {
   en: { changed: "This changed", old: "What I said before", now: "What I say now", same: "Still the same", read: "Listen", stop: "Stop", noVoice: "This device cannot read aloud. Read it together.", back: "Back", next: "Next", done: "Finished", close: "Close the card", of: "of", draft: "Draft wording. Adults only for now." },
   ar: { changed: "ده اتغير", old: "اللي قلته قبل كده", now: "اللي بقوله دلوقتي", same: "لسه زي ما هو", read: "تشغيل الصوت", stop: "إيقاف", noVoice: "الجهاز ده مفيهوش صوت عربي. اقروها سوا.", back: "اللي قبلها", next: "اللي بعدها", done: "خلصنا", close: "قفل الكارت", of: "من", draft: "الكلام مسودة. للكبار بس دلوقتي." },
 } as const;
+export type ChildCardsTexts = Same<(typeof OURS)["en"]>;
+const T: Readonly<Record<Lang, ChildCardsTexts>> = { ...OURS, ...childCards };
 
 /** One plain picture per section. The clock has no hands on purpose: a child could read them as the answer. */
 export function Picture({ of }: { of: Section }) {
@@ -27,7 +34,7 @@ export function Picture({ of }: { of: Section }) {
 }
 
 /** Each sentence on its own row, but on one page: "I don't know" is never left alone without what the child can do. */
-export const Sentences = ({ line }: { line: string }) => line.split(/(?<=[.!?؟])\s+/).map((s, i) => <span key={i}>{s}</span>);
+export const Sentences = ({ line }: { line: string }) => line.split(/(?<=[.!?؟।])\s+|(?<=[。！？])\s*(?=.)/u).map((s, i) => <span key={i}>{s}</span>);
 
 /** Only a voice in the line's own language. An English voice reading Arabic is noise, and Edge gives no error for it. */
 function useVoice(lang: Lang) {
@@ -35,7 +42,9 @@ function useVoice(lang: Lang) {
   useEffect(() => {
     const synth = window.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === "undefined") return setVoice(null);
-    const look = () => setVoice(synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null);
+    const speaks = (tag: string) => synth.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith(tag.toLowerCase()));
+    // Cantonese is "zh" too, so the voice that fits our text best is looked for first.
+    const look = () => setVoice((isAdded(lang) ? speaks(LOCALES[lang]) : undefined) ?? speaks(lang) ?? null);
     look();
     synth.addEventListener?.("voiceschanged", look);
     return () => synth.removeEventListener?.("voiceschanged", look);
@@ -46,7 +55,7 @@ function useVoice(lang: Lang) {
 type Page = { head: string; picture: Section; line: string; old?: readonly string[] };
 
 export function ChildCards({ card, onClose }: { card: Card; onClose: () => void }) {
-  const lang = langOf(SECTIONS.flatMap((s) => card.lines[s]).join(" "));
+  const lang = langOf(SECTIONS.flatMap((s) => card.lines[s]).join(" "), useLang());
   const t = T[lang];
   const { opening } = card;
   // A new version opens with what is different, then what is not. Together they are the whole card.
@@ -85,14 +94,14 @@ export function ChildCards({ card, onClose }: { card: Card; onClose: () => void 
     window.speechSynthesis.speak(u);
   }
   return (
-    <div className="card" lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
+    <div className="card" lang={lang} dir={dirOf(lang)}>
       <p className="draft">{t.draft}</p>
       <div className="face">
         <h1 ref={heading} tabIndex={-1} aria-describedby="card-line card-count">{page.head}</h1>
         <Picture of={page.picture} />
         {!!page.old?.length && <div className="old"><p>{t.old}</p>{page.old.map((l) => <s key={l}>{l}</s>)}</div>}
         {page.old && page.line && <p>{t.now}</p>}
-        <p className="sentence" id="card-line" lang={langOf(page.line || "a")} dir="auto"><Sentences line={page.line} /></p>
+        <p className="sentence" id="card-line" lang={langOf(page.line, lang)} dir="auto"><Sentences line={page.line} /></p>
         {page.line && (voice === null ? <p className="draft">{t.noVoice}</p>
           : <button type="button" className="listen" onClick={read}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={speaking ? "M7 7h10v10H7Z" : "M4 9v6h4l5 4V5L8 9ZM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"} /></svg>
