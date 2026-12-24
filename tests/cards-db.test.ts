@@ -102,11 +102,16 @@ describe("a card nobody has seen", () => {
 describe("limits and deletion", () => {
   it.each([[{}], [[]], [null], [{ ...lines, ends: "x" }], [{ changes: [], stays: [], ends: [], choice: [] }], [{ ...lines, stays: ["x".repeat(17000)] }]])(
     "refuses lines that are not a card", async (bad) => { await expect(save(false, bad)).rejects.toThrow(); expect(await count("cards")).toBe(0); });
-  it("stops at 100 cards for one family", async () => {
-    for (let i = 0; i < 100; i++) await save();
+  it("stops at 40 cards for one family", async () => {
+    for (let i = 0; i < 40; i++) await save();
     await expect(save()).rejects.toThrow(/card_limit/);
     await as("authenticated", "family-b");
     await save();
+  });
+  it("stops at 25 versions of one card", async () => {
+    const id = await save(true);
+    for (let v = 1; v < 25; v++) { await change(id, v, { ...lines, stays: [`v${v}`] }); await db.query("update public.card_versions set shown_at = now() where card_id = $1 and shown_at is null", [id]); }
+    await expect(change(id, 25, lines)).rejects.toThrow(/card_full/);
   });
   it("deleting a card deletes every version", async () => {
     const id = await save(true);

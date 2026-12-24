@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { basicSituations, canQuoteAsPlan, CHANGE_EXAMPLES, parseSituations, pickSituations } from "../src/ai/change";
+import { wake } from "../src/ai/label";
 import { CHANGE_LINES, linesFor, SITUATIONS, supportsAsked, type Situation } from "../src/core/changes";
 
+beforeEach(wake);
 const json = (situations: unknown) => JSON.stringify({ situations });
 const input = "Uncle Sami moved the party.";
 
@@ -72,7 +74,7 @@ describe("the lines", () => {
   it("never leaves an unknown without a next step", () => {
     for (const s of SITUATIONS) for (const l of CHANGE_LINES[s]) {
       const en = l.say({ lang: "en", parent: "f", child: "m" });
-      if (en.includes("I don't know")) expect(en).toMatch(/I will (tell you|stay with you)/);
+      if (en.includes("I don't know")) expect(en).toMatch(/I will (tell you|stay with you|be next to you)/);
     }
   });
   it("has Arabic for every line, in all four gender mixes", () => {
@@ -83,6 +85,6 @@ describe("the lines", () => {
 });
 
 describe("the parent's own words", () => {
-  it.each(["The needle won't hurt", "I promise we are going to the park", "الحقنة مش هتوجع", "هتحب المكان الجديد", ""])(
+  it.each(["The needle won't hurt", "I promise we are going to the park", "الحقنة مش هتوجع", "هتحب المكان الجديد", "The guests leave at nine", "الضيوف هيمشوا الساعة تسعة", ""])(
     "are not offered as a plan: %s", (text) => expect(canQuoteAsPlan(text)).toBe(false));
 });

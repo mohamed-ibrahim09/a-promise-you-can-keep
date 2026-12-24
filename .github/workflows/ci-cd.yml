@@ -1,7 +1,7 @@
 name: CI and deploy
 
 # Pull requests and pushes: test and build. A push to main also deploys to preview.
-# Production: Actions > CI and deploy > Run workflow > production. Nothing reaches production by itself.
+# Production: Actions > CI and deploy > Run workflow > production. No deployment reaches production by itself.
 on:
   pull_request:
   push:
@@ -86,7 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - run: pipx run cfn-lint==1.64.0 infra/template.yaml
+      - run: pipx run cfn-lint==1.64.0 infra/template.yaml infra/git-sync.yaml
 
   deploy:
     needs: [test, build, families, template]

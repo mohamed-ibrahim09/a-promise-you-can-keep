@@ -1,0 +1,33 @@
+name: Is the site up
+
+# Once a day is enough. The free backend sleeps when nobody uses it, and asking often would use up its hours.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  look:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: ${{ vars.SITE_URL }}
+    steps:
+      - name: Pages and backend answer
+        run: |
+          get() { curl -fsS --retry 4 --retry-all-errors --retry-delay 10 --max-time 40 "$1"; }
+          get "$SITE/" | grep -q "The guests arrive at seven"
+          for page in check cards evidence guest; do get "$SITE/$page" > /dev/null; done
+          backend=$(get "$SITE/api/backend")
+          url=$(jq -er .url <<<"$backend"); key=$(jq -er .key <<<"$backend")
+          case "$url" in https://*.backend.amplify.app) ;; *) echo "unexpected backend host"; exit 1 ;; esac
+          # A visitor may read nothing: 401 from the database means it is awake and still says no.
+          for _ in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 40 -H "apikey: $key" "$url/rest/cards?select=id" || true)
+            [ "$code" = 401 ] && echo "backend awake" && exit 0
+            sleep 15
+          done
+          echo "the backend answered $code"; exit 1

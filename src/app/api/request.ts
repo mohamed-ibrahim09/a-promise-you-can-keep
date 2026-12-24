@@ -1,5 +1,6 @@
 import { MAX_INPUT } from "@/ai/label";
 import { allowAiCall } from "@/ai/usage";
+import { fromThisSite } from "./same-site";
 
 export const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -7,7 +8,7 @@ export const reply = (body: unknown, status = 200) =>
 /** The parent's text and this visitor's limit, or the refusal to send back. */
 export async function readText(req: Request): Promise<{ text: string; allow: () => Promise<boolean> } | Response> {
   // Only this site's own pages. The real protection is the daily limit in the database.
-  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply({ error: "forbidden" }, 403);
+  if (!fromThisSite(req)) return reply({ error: "forbidden" }, 403);
 
   const body: unknown = await req.json().catch(() => null);
   const text = (body as { text?: unknown } | null)?.text;

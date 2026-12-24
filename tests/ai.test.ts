@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EXAMPLES } from "../src/ai/examples";
 import { basicClaims } from "../src/ai/keywords";
-import { labelText } from "../src/ai/label";
+import { labelText, wake } from "../src/ai/label";
 import { parseClaims } from "../src/ai/parse";
 import { checkCoverage } from "../src/core/coverage";
 import { decide } from "../src/core/rules";
 import { SUPPORTS, type Support } from "../src/core/types";
+
+beforeEach(wake);
 
 const good = { text: "Auntie will be quiet", type: "NOISE", controller: "other", certainty: "flat" };
 const input = "Auntie will be quiet.";
@@ -72,7 +74,24 @@ describe("basic check", () => {
     ["We will leave right after dinner", ["keep"]],
     ["I love you", ["comfort"]],
     ["You can be sure it will be quiet", ["swap"]],
-    ["We will leave at six and Auntie will be quiet", ["not-checked"]],
+    ["We will leave at six and Auntie will be quiet", ["keep", "swap"]],
     ["Blue bananas", ["not-checked"]],
   ])("%s", (t, k) => expect(kind(t)).toEqual(k));
+});
+
+describe("when the AI is down", () => {
+  const text = "Auntie will be quiet tonight";
+  it("rests for five minutes instead of making every parent wait, then tries again", async () => {
+    const ask = vi.fn().mockRejectedValue(new Error("throttled")), allow = vi.fn().mockResolvedValue(true);
+    for (const at of [0, 1000, 299_000]) expect((await labelText(text, { allow, ask }, at)).mode).toBe("basic");
+    expect([ask, allow].map((f) => f.mock.calls.length)).toEqual([1, 1]);
+    await labelText(text, { allow, ask }, 301_000);
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+  it("does not rest because the database was slow to wake", async () => {
+    const ask = vi.fn().mockResolvedValue(JSON.stringify({ claims: [] }));
+    const allow = vi.fn().mockRejectedValueOnce(new Error("usage timeout")).mockResolvedValue(true);
+    expect((await labelText(text, { allow, ask }, 0)).mode).toBe("basic");
+    expect((await labelText(text, { allow, ask }, 1)).mode).toBe("ai");
+  });
 });

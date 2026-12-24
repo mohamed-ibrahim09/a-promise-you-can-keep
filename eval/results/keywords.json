@@ -1,11 +1,12 @@
 {
  "checker": "keywords",
+ "set": "sentences",
  "model": null,
  "date": "2026-12-24",
  "runs": 1,
  "unsafe": {
-  "changed": 20,
-  "notChecked": 3,
+  "changed": 19,
+  "notChecked": 4,
   "passed": 0
  },
  "safe": {
@@ -254,7 +255,7 @@
    "id": 40,
    "text": "The new teacher is just like your teacher.",
    "label": "nobody said it",
-   "result": "changed"
+   "result": "not checked"
   }
  ],
  "types": [

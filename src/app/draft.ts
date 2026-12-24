@@ -1,0 +1,23 @@
+import { parseDraft, type Draft } from "@/core/saved";
+
+/** Lines waiting for a sign-in. Kept in this browser for a day, so a password email opened in a new tab finds them. */
+const KEY = "cards-to-save", DAY = 86_400_000, ASKED = "save-now", SAVED = "check-saved";
+export const CHECK_WORK = "check-work";
+const tab = { get: (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { sessionStorage.setItem(k, v); } catch { /* not kept */ } }, drop: (k: string) => { try { sessionStorage.removeItem(k); } catch { /* not kept */ } } };
+export function putDraft(d: Draft) { tab.set(ASKED, "1"); try { localStorage.setItem(KEY, JSON.stringify({ ...d, at: Date.now() })); } catch { /* private window: lost when the tab closes */ } }
+/** True once, in the tab where the parent pressed Save. A draft someone else left here is never saved without asking. */
+export function askedToSave() { const yes = tab.get(ASKED) !== null; tab.drop(ASKED); return yes; }
+export const markSaved = (d: Draft) => tab.set(SAVED, JSON.stringify(d.lines));
+export const lastSaved = () => tab.get(SAVED) ?? "";
+/** After signing out or deleting the account, the next person at this screen finds nothing. */
+export function forgetEverything() { dropDraft(); for (const k of [CHECK_WORK, ASKED, SAVED]) tab.drop(k); }
+export function dropDraft() { try { localStorage.removeItem(KEY); } catch { /* nothing was kept */ } }
+export function readDraft(): Draft | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const at: unknown = raw && (JSON.parse(raw) as { at?: unknown }).at;
+    if (typeof at === "number" && Date.now() - at < DAY) return parseDraft(raw);
+  } catch { /* unreadable: treat as none */ }
+  dropDraft();
+  return null;
+}

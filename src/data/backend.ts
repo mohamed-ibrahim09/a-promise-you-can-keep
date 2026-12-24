@@ -1,6 +1,8 @@
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { allLines, openingOf, type Card, type CardLines } from "@/core/card";
+import { ANSWERS, REQUESTS, type GuestAnswer, type GuestRequest } from "@/core/guest";
 import { parseLines, parseNeeds, type Draft, type Needs } from "@/core/saved";
+import type { Lang } from "@/core/types";
 
 // Browser only. The parent's own sign-in token goes with every call, and the database decides what they see.
 const connect = (url: string, key: string) => createClient<any>(url, key);
@@ -34,7 +36,7 @@ export function toCards(rows: readonly Row[]): SavedCard[] {
 }
 
 const must = <T>({ data, error }: { data: T; error: { message?: string; code?: string } | null }): T => {
-  if (error) throw new Error(/card_\w+/.exec(error.message ?? "")?.[0] ?? error.code ?? "failed");
+  if (error) throw new Error(/(?:card|ask)_\w+/.exec(error.message ?? "")?.[0] ?? error.code ?? "failed");
   return data;
 };
 
@@ -53,6 +55,23 @@ export async function markCardShown(b: Backend, c: SavedCard) {
 }
 export async function deleteCard(b: Backend, id: string) {
   must(await b.from("cards").delete().eq("id", id).select("id"));
+}
+
+export interface Ask { id: string; request: GuestRequest; answer: GuestAnswer | null; expiresAt: string; open: boolean }
+export async function loadAsks(b: Backend): Promise<Ask[]> {
+  const rows = must(await b.from("guest_asks").select("id, request, answer, expires_at").order("created_at", { ascending: false })) as { id: string; request: string; answer: string | null; expires_at: string }[];
+  return rows.filter((r) => (REQUESTS as readonly string[]).includes(r.request) && (r.answer === null || (ANSWERS as readonly string[]).includes(r.answer)))
+    .map((r) => ({ id: r.id, request: r.request as GuestRequest, answer: r.answer as GuestAnswer | null, expiresAt: r.expires_at, open: Date.parse(r.expires_at) > Date.now() }));
+}
+/** The link's secret is made here and goes only into the link. The database gets its fingerprint, which opens nothing. */
+export async function createAsk(b: Backend, request: GuestRequest, lang: Lang): Promise<string> {
+  const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+  must(await b.from("guest_asks").insert({ token_hash: [...digest].map((n) => n.toString(16).padStart(2, "0")).join(""), request, lang }).select("id"));
+  return `${location.origin}/guest#${token}`;
+}
+export async function deleteAsk(b: Backend, id: string) {
+  must(await b.from("guest_asks").delete().eq("id", id).select("id"));
 }
 export async function deleteAccount(b: Backend) {
   const { data } = await b.auth.getSession();

@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Lets CloudFormation keep the promise-you-can-keep stack in step with the main branch (Sync from Git).
+  Applied by hand and never synced itself, so a push can change the app's stack but not these limits.
+
+Parameters:
+  StackName:
+    Type: String
+    Default: promise-you-can-keep
+    Description: The stack that follows the repository. Its roles start with this name.
+  AppName:
+    Type: String
+    Default: promise-you-can-keep
+  GitHubOwner:
+    Type: String
+  GitHubRepo:
+    Type: String
+  Connected:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      Leave false the first time. Then open Developer Tools > Connections, press Update pending connection,
+      choose this one repository in GitHub, and update this stack with true.
+
+Conditions:
+  IsConnected: !Equals [!Ref Connected, "true"]
+
+Resources:
+  Connection:
+    Type: AWS::CodeConnections::Connection
+    Properties:
+      ConnectionName: !Ref StackName
+      ProviderType: GitHub
+
+  # ---------- The ceiling: whatever a push asks for, the app's roles can never do more than this ----------
+  Ceiling:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: The most any role in the synced stack can ever do
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ThisApp
+            Effect: Allow
+            Action: amplifygen3:*
+            Resource:
+              - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}
+              - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/*
+          - Sid: NoResourceLevel
+            Effect: Allow
+            Action: [amplifygen3:CreateSourceUpload, amplifygen3:GetSourceUpload, signin:CreateOAuth2Token]
+            Resource: "*"
+          - Sid: SmallModelsOnly
+            Effect: Allow
+            Action: bedrock:InvokeModel
+            Resource:
+              - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-micro-*
+              - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-2-lite-*
+              - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/anthropic.claude-haiku-*
+              - !Sub arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-*
+              - !Sub arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-2-lite-*
+              - !Sub arn:${AWS::Partition}:bedrock:*:${AWS::AccountId}:inference-profile/us.anthropic.claude-haiku-*
+          - Sid: ItsLogs
+            Effect: Allow
+            Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents, logs:GetLogEvents, logs:FilterLogEvents]
+            Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/*
+          - Sid: NeverDeleteTheData
+            Effect: Deny
+            Action: amplifygen3:Delete* # the app, its environments, its database: all of them
+            Resource: "*"
+
+  # ---------- What CloudFormation may do while it applies a push ----------
+  StackRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: CloudFormation uses this role to update the synced stack
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudformation.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike: { aws:SourceArn: !Sub "arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${StackName}/*" }
+      Policies:
+        - PolicyName: update-the-stack
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: Amplify
+                Effect: Allow
+                Action: amplifygen3:*
+                Resource: "*"
+              - Sid: NeverDeleteTheData
+                Effect: Deny
+                Action: amplifygen3:Delete* # the app, its environments, its database: all of them
+                Resource: "*"
+              - Sid: ReadTheModel
+                Effect: Allow
+                Action: [bedrock:GetInferenceProfile, bedrock:GetFoundationModel]
+                Resource: "*"
+              - Sid: LogGroups
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:DeleteLogGroup
+                  - logs:PutRetentionPolicy
+                  - logs:DeleteRetentionPolicy
+                  - logs:TagResource
+                  - logs:UntagResource
+                  - logs:ListTagsForResource
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/*
+              - Sid: ReadLogGroups
+                Effect: Allow
+                Action: [logs:DescribeLogGroups, logs:DescribeIndexPolicies, logs:GetDataProtectionPolicy]
+                Resource: "*"
+              - Sid: RolesOnlyUnderTheCeiling
+                Effect: Allow
+                Action: [iam:PutRolePolicy, iam:AttachRolePolicy, iam:PutRolePermissionsBoundary]
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${StackName}-*
+                Condition:
+                  StringEquals: { iam:PermissionsBoundary: !Ref Ceiling }
+              # No new roles and no change in who may use one: those stay by hand.
+              - Sid: LookAfterThoseRoles
+                Effect: Allow
+                Action:
+                  - iam:GetRole
+                  - iam:GetRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRoleTags
+                  - iam:UpdateRole
+                  - iam:UpdateRoleDescription
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:DeleteRolePolicy
+                  - iam:DetachRolePolicy
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${StackName}-*
+              - Sid: NeverTouchTheseLimits
+                Effect: Deny
+                Action: iam:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/${AWS::StackName}-*
+              - Sid: HandRolesToAmplifyOnly
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${StackName}-*
+                Condition:
+                  StringEquals: { iam:PassedToService: amplifygen3.amazonaws.com }
+              - Sid: TheAppsPolicy
+                Effect: Allow
+                Action:
+                  - iam:GetPolicy
+                  - iam:GetPolicyVersion
+                  - iam:ListPolicyVersions
+                  - iam:ListPolicyTags
+                  - iam:ListEntitiesForPolicy
+                  - iam:CreatePolicyVersion
+                  - iam:DeletePolicyVersion
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/${StackName}-*
+              - Sid: GitHubIdentity
+                Effect: Allow
+                Action: iam:GetOpenIDConnectProvider
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+              - Sid: Budget
+                Effect: Allow
+                Action: [budgets:ViewBudget, budgets:ModifyBudget, budgets:ListTagsForResource, budgets:TagResource, budgets:UntagResource]
+                Resource: !Sub arn:${AWS::Partition}:budgets::${AWS::AccountId}:budget/${StackName}-*
+
+  # ---------- What Sync from Git may do: start an update of this one stack ----------
+  SyncRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Sync from Git starts updates of the synced stack with this role
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudformation.sync.codeconnections.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike: { aws:SourceArn: !GetAtt Connection.ConnectionArn }
+      Policies:
+        - PolicyName: sync-one-stack
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ThisStack
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:DescribeStacks
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:GetTemplate
+                  - cloudformation:ListChangeSets
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${StackName}/*
+              - Sid: NoResourceLevel
+                Effect: Allow
+                Action: [cloudformation:ListStacks, cloudformation:ValidateTemplate, events:DescribeRule]
+                Resource: "*"
+              - Sid: TheRuleThatNoticesAPush
+                Effect: Allow
+                Action: [events:PutRule, events:PutTargets]
+                Resource: "*"
+                Condition:
+                  StringEquals: { events:ManagedBy: cloudformation.sync.codeconnections.amazonaws.com }
+              - Sid: OnlyThisStackRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt StackRole.Arn
+                Condition:
+                  StringEquals: { iam:PassedToService: cloudformation.amazonaws.com }
+
+  # ---------- Sync from Git itself, once GitHub is connected ----------
+  Repository:
+    Type: AWS::CodeStarConnections::RepositoryLink
+    Condition: IsConnected
+    Properties:
+      ConnectionArn: !GetAtt Connection.ConnectionArn
+      OwnerId: !Ref GitHubOwner
+      RepositoryName: !Ref GitHubRepo
+  Sync:
+    Type: AWS::CodeStarConnections::SyncConfiguration
+    Condition: IsConnected
+    Properties:
+      SyncType: CFN_STACK_SYNC
+      ResourceName: !Ref StackName
+      RepositoryLinkId: !Ref Repository
+      Branch: main
+      ConfigFile: infra/stack-deployment.yaml
+      RoleArn: !GetAtt SyncRole.Arn
+      PublishDeploymentStatus: ENABLED
+      TriggerResourceUpdateOn: FILE_CHANGE
+
+Outputs:
+  CeilingArn:
+    Description: The synced stack reads this when its SyncFromGit parameter is true
+    Value: !Ref Ceiling
+    Export: { Name: !Sub "${StackName}-ceiling" }
+  StackRoleArn:
+    Description: The role to give the synced stack
+    Value: !GetAtt StackRole.Arn
+  ConnectionStatus:
+    Description: Must say AVAILABLE before Connected can be true
+    Value: !GetAtt Connection.ConnectionStatus

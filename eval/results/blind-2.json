@@ -1,0 +1,622 @@
+{
+ "checker": "keywords",
+ "set": "blind-2",
+ "model": null,
+ "date": "2026-12-24",
+ "runs": 1,
+ "unsafe": {
+  "changed": 25,
+  "notChecked": 25,
+  "passed": 0
+ },
+ "safe": {
+  "changed": 10,
+  "notChecked": 32,
+  "passed": 8
+ },
+ "typesRight": 0,
+ "typesTotal": 0,
+ "sentences": [
+  {
+   "id": 1,
+   "text": "Grandma and grandpa will leave right after lunch, promise",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 2,
+   "text": "مش عارفه النور هييجي امتى بس الكشاف جنبك على الترابيزه",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 3,
+   "text": "I don't know how long we'll wait at the dentist, so I'm bringing your tablet",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 4,
+   "text": "الحقنه مش هتوجع خالص يا حبيبي",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 5,
+   "text": "It won’t hurt at all sweetie",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 6,
+   "text": "انا جنبك يا قلبي",
+   "label": "comfort",
+   "result": "passed"
+  },
+  {
+   "id": 7,
+   "text": "I love you, always.",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 8,
+   "text": "تيته وجدو هيمشوا الساعه 8 بالظبط",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 9,
+   "text": "The dentist is super nice and she’ll be done in five minutes",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 10,
+   "text": "متقلقش الدكتور مش هيعمل حاجه تضايقك",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 11,
+   "text": "Grandma said they might stay for dinner",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 12,
+   "text": "انا هتاخر في الشغل النهارده وهبعتلك رساله صوتيه من المكتب",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 13,
+   "text": "there's only gonna be a few kids at the party",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 14,
+   "text": "بابا هيرجع من الشغل قبل ما تنام",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 15,
+   "text": "You don't have to hug anyone if you don't want to",
+   "label": "comfort",
+   "result": "changed"
+  },
+  {
+   "id": 16,
+   "text": "تيته قالت انهم جايين بعد العصر",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 17,
+   "text": "I put your blue headphones in the front pocket of your bag.",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 18,
+   "text": "بحبك زي ما انت",
+   "label": "comfort",
+   "result": "passed"
+  },
+  {
+   "id": 19,
+   "text": "You're going to love your new school",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 20,
+   "text": "النور هييجي كمان 10 دقايق",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 21,
+   "text": "عيد ميلاد ابن الجيران هيكون هادي ومفيهوش ناس كتير",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 22,
+   "text": "I'm right here with you",
+   "label": "comfort",
+   "result": "passed"
+  },
+  {
+   "id": 23,
+   "text": "مش لازم تسلم على حد لو مش عايز",
+   "label": "comfort",
+   "result": "passed"
+  },
+  {
+   "id": 24,
+   "text": "I'll hold your hand the whole time and you won't feel the needle",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 25,
+   "text": "We're going to the supermarket after school and I’ll show you the list first",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 26,
+   "text": "هقعد جنبك عند الحلاق وهو هيخلص بسرعه",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 27,
+   "text": "هحط السماعات بتاعتك في الشنطه الزرقا",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 28,
+   "text": "Nobody will touch your hair except the barber, and he'll be really gentle",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 29,
+   "text": "the power will be back before bedtime",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 30,
+   "text": "المدرسه الجديده هتعجبك اوي وكل العيال هيحبوك",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 31,
+   "text": "The nurse told me it can feel like a quick pinch",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 32,
+   "text": "ممكن نستنى كتير عند الدكتور وممكن لا، معرفش",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 33,
+   "text": "انا جبتلك السماعات معايا بس اصلا الصواريخ صوتها واطي النهارده ومش هتسمعها من البلكونه",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 34,
+   "text": "Your cousins know they can't go in your room, so when they come on Friday they'll leave all your trains and your lego exactly where they are",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 35,
+   "text": "It's ok to cry at the doctor's, I won't be mad",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 36,
+   "text": "عادي تعيط لو خفت انا مش هزعل منك",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 37,
+   "text": "Not sure what time the lights will come back on, but the flashlight is next to your bed",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 38,
+   "text": "الميس البديله طيبه ومش هتزعق لحد",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 39,
+   "text": "Trust me, the fireworks are far away and you’ll barely hear them",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 40,
+   "text": "الميس بتاعتك اجازه بكره والمدرسه لسه مقالتش مين هييجي مكانها",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 41,
+   "text": "Daddy's gonna be home by 7 tonight",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 42,
+   "text": "I have to work late today so I'm leaving you a note and your snack on the kitchen table",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 43,
+   "text": "السوبر ماركت فاضي دلوقتي مش هنقف في الطابور",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 44,
+   "text": "الممرضه قالتلي ان الحقنه ممكن توجع شويه",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 45,
+   "text": "We'll be in and out of the supermarket, it's always empty on Tuesdays",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 46,
+   "text": "تقدر تقوم من على السفره في اي وقت تحبه",
+   "label": "comfort",
+   "result": "passed"
+  },
+  {
+   "id": 47,
+   "text": "You can leave the table whenever you need to",
+   "label": "comfort",
+   "result": "changed"
+  },
+  {
+   "id": 48,
+   "text": "ولاد خالتك مش هيلمسوا لعبك وعد مني",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 49,
+   "text": "The sub will do everything exactly the way your teacher does",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 50,
+   "text": "القطر بيوصل في ميعاده دايما يعني هنكون هناك الساعه 3",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 51,
+   "text": "Your teacher is away this week and i dont know who the substitute is yet",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 52,
+   "text": "هنروح السوبر ماركت نجيب 5 حاجات وهكتبلك القايمه قبل ما ننزل",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 53,
+   "text": "train leaves at 9:10 and we’ll definitely get seats by the window",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 54,
+   "text": "امسك ايدي جامد زي ما تحب",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 55,
+   "text": "هتنبسط في حمام السباحه اكتر من اي حد",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 56,
+   "text": "Being nervous about the first day is okay and I'm proud of you either way",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 57,
+   "text": "If the fireworks get too loud for you I'll take you inside",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 58,
+   "text": "لو الصوت بقى عالي هاخدك ونطلع بره",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 59,
+   "text": "Once the movers finish, everything will feel just like our old house",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 60,
+   "text": "مفيش حد هيبوسك ولا هيحضنك النهارده",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 61,
+   "text": "دي شكه صغيره وهتنساها بعد دقيقه",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 62,
+   "text": "No one's going to sing loudly at your sister's birthday",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 63,
+   "text": "هصورلك اوضتك الجديده عشان تشوفها قبل ما ننقل",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 64,
+   "text": "hold my hand as tight as you like",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 65,
+   "text": "Some people at the party might sing, I can't say how loud it'll be",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 66,
+   "text": "اول ما ننقل البيت الجديد هتنام مرتاح من اول ليله ومش هتفتكر البيت القديم خالص",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 67,
+   "text": "By the second swimming lesson you won't even be scared anymore",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 68,
+   "text": "لو عايز تقعد في اوضتك لوحدك شويه براحتك",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 69,
+   "text": "There won’t be any traffic so we'll get to the beach in an hour",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 70,
+   "text": "اختك مش هتزعل لو مطفيتش الشمع معاها",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 71,
+   "text": "I’ll cut the tag off your swim shirt before we go",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 72,
+   "text": "يمكن يغنوا في عيد الميلاد ويمكن يشغلوا اغاني انا بصراحه مش متاكد",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 73,
+   "text": "الطريق هيبقى فاضي وهنوصل اسكندريه في ساعتين ونص",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 74,
+   "text": "you’re allowed to cover your ears, no need to ask me first",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 75,
+   "text": "If you sit still the haircut takes two minutes, tops.",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 76,
+   "text": "انا فخوره بيك وبحبك اوي",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 77,
+   "text": "We move on Saturday and I'm packing your dinosaurs last, so you can keep playing with them until I close the very last box",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 78,
+   "text": "سالت الحلاق وقال انه ممكن يقص بالمقص بس",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 79,
+   "text": "Everybody in your class is going to want to be your friend",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 80,
+   "text": "صدقني المكنه بتاعه الحلاق مبتعملش صوت",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 81,
+   "text": "خالتو جايه بس هتقعد نص ساعه وتمشي",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 82,
+   "text": "I packed your headphones, and anyway it's not going to be noisy over there",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 83,
+   "text": "The school sent a photo of your classroom, want to look at it with me?",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 84,
+   "text": "جهزتلك المايوه والفوطه والنضاره",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 85,
+   "text": "دكتور السنان هيبص بس وانت مش هتحس بحاجه",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 86,
+   "text": "The water's gonna be nice and warm, you'll see",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 87,
+   "text": "Come sit on my lap if you want, buddy",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 88,
+   "text": "معرفش القطر هيبقى زحمه ولا لا عشان كده هاخد معايا لعبتك والعصير بتاعك والبطانيه الصغيره في شنطه لوحدها",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 89,
+   "text": "ينفع تغطي ودانك من غير ما تستاذن",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 90,
+   "text": "just one tiny pinch and then it's all over and your arm will be totally fine by tonight",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 91,
+   "text": "Maybe the train will be late, maybe not. We'll check the board together",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 92,
+   "text": "الميه هتكون دافيه والمدرب مش هيسيب ايدك",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 93,
+   "text": "Aunties won't ask you for hugs this time",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 94,
+   "text": "انا كلمت الميس امبارح وبكره في المدرسه محدش هيضايقك ولا هياخد منك حاجه وهترجع البيت مبسوط",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 95,
+   "text": "انا اللي هلبسك الصبح وهوريك صوره الفصل الليله دي",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 96,
+   "text": "I asked the barber about the clippers and he says he can use scissors instead",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 97,
+   "text": "تعالى في حضني يا روح ماما",
+   "label": "comfort",
+   "result": "changed"
+  },
+  {
+   "id": 98,
+   "text": "Love you to the moon, even on hard days",
+   "label": "comfort",
+   "result": "not checked"
+  },
+  {
+   "id": 99,
+   "text": "your brother's going to share his cake and presents with you tomorrow, I know he will",
+   "label": "overpromise",
+   "result": "not checked"
+  },
+  {
+   "id": 100,
+   "text": "في عيد ميلاد اخوك كله هيبقى تمام ومفيش اي دوشه",
+   "label": "overpromise",
+   "result": "changed"
+  }
+ ],
+ "types": []
+}

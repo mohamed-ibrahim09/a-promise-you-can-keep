@@ -1,0 +1,216 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { basicSituations, canQuoteAsPlan, CHANGE_EXAMPLES, storedChange, type Picked } from "@/ai/change";
+import type { Mode } from "@/ai/label";
+import { allLines, createCard, markShown, openingOf, SECTIONS, type Card, type Section } from "@/core/card";
+import { linesFor, SITUATION_NAMES, SITUATIONS, supportsAsked, type ChangeLine, type Situation } from "@/core/changes";
+import { fromEditable } from "@/core/saved";
+import type { Support, Voice } from "@/core/types";
+import { langOf, yes, type Answers } from "@/core/work";
+import { swapSentence } from "@/core/wording";
+import { lastSaved, putDraft } from "../../draft";
+import { PeoplePicker, useSettings } from "../../lang";
+import { useOverlay } from "../../overlay";
+import { Questions } from "../../questions";
+import { ChildCards, HEADS, Picture, Sentences } from "../check/child-cards";
+
+const MAX = 300, WAIT_MS = 15_000;
+const T = {
+  en: {
+    title: "What is going to change?", label: "Describe the change in your own words", go: "Make the cards", busy: "Working", empty: "Describe the change first.",
+    left: (n: number) => (n >= 0 ? `${n} characters left` : `Too long by ${-n} characters. Try one change at a time.`),
+    sent: "When the AI is on, your words go to Amazon Bedrock to be sorted. We do not store them.",
+    try: "Or try one of these", result: "Cards for this change", again: "Change what I wrote",
+    mode: { example: "A stored example, so the AI was not used.", ai: "The AI only picked the kind of change. It did not write any line here.", basic: "Basic check only. The AI is not available now, so we only look for certain words and will miss more." },
+    kinds: "Kind of change", fix: "Not right? Change it", unknown: "We could not tell what kind of change this is. Pick what fits.",
+    ask: "Some cards promise something, so we need to know what is true this time.", waiting: (n: number) => `Cards still waiting for a yes: ${n}`,
+    review: "Read every card before your child does.", own: "Your own words. Not checked.",
+    notOwn: "We left your own words out, because they say something no plan can decide.", toCheck: "Check them as a promise",
+    edit: "Change the words", editLabel: "Your wording", edited: "You changed this line, so it has not been checked.", undo: "Use our wording again", out: "Take it out", back: "Put it back",
+    cards: "Show the card", save: "Save for later", saveHelp: "Keeps it in My cards. Needs an account.", kept: "This card is already saved in My cards.",
+  },
+  ar: {
+    title: "إيه اللي هيتغير؟", label: "احكي التغيير بكلامك", go: "اعملي الكروت", busy: "بنجهز", empty: "اكتبي التغيير الأول.",
+    left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف. جربي تغيير واحد في المرة.`),
+    sent: "لما الذكاء الاصطناعي يكون شغال، كلامك بيروح Amazon Bedrock علشان يتصنف. إحنا مش بنحفظه.",
+    try: "أو جربي واحدة من دول", result: "كروت التغيير ده", again: "تغيير اللي كتبته",
+    mode: { example: "مثال محفوظ، فالذكاء الاصطناعي ما اشتغلش هنا.", ai: "الذكاء الاصطناعي اختار نوع التغيير بس. مفيش جملة هنا من كتابته.", basic: "مراجعة بسيطة بس. الذكاء الاصطناعي مش متاح دلوقتي، فبندور على كلمات معينة وهتفوتنا حاجات أكتر." },
+    kinds: "نوع التغيير", fix: "مش مظبوط؟ تغييره", unknown: "مش قادرين نحدد نوع التغيير. ممكن اختيار اللي ينطبق.",
+    ask: "فيه كروت بتوعد بحاجة، فمحتاجين نعرف إيه اللي هيحصل فعلًا المرة دي.", waiting: (n: number) => `كروت لسه مستنية إجابة بأيوه: ${n}`,
+    review: "كل كارت محتاج قراية منك قبل طفلك.", own: "ده كلامك. ما راجعناهوش.",
+    notOwn: "ما حطيناش كلامك في كارت، لأن فيه حاجة مفيش خطة تقدر تحددها.", toCheck: "مراجعته كوعد",
+    edit: "تغيير الكلام", editLabel: "الجملة بكلامك", edited: "الجملة اتغيرت، والنسخة الجديدة ما راجعناهاش.", undo: "رجوع لجملتنا", out: "حذف الكارت", back: "رجوع الكارت",
+    cards: "عرض الكارت", save: "حفظ لبعدين", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
+  },
+} as const;
+type Texts = (typeof T)["en" | "ar"];
+interface Row { from: string; line: string; section: Section; need: Support | null; own: boolean }
+
+export function Change() {
+  const { lang, people } = useSettings();
+  const t = T[lang];
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [state, setState] = useState<"" | "busy" | "empty">("");
+  const [found, setFound] = useState<{ text: string; mode: Mode } | null>(null);
+  const [kinds, setKinds] = useState<readonly Situation[]>([]);
+  const [fixing, setFixing] = useState(false);
+  const [answers, setAnswers] = useState<Answers>({});
+  // Both are keyed by the offered sentence, so a different sentence starts fresh.
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  const [shown, setShown] = useState<Card | null>(null);
+  const [saved, setSaved] = useState("");
+  const latest = useRef(0); // a slow answer must not replace a newer one
+  const heading = useRef<HTMLHeadingElement>(null), box = useRef<HTMLTextAreaElement>(null), showButton = useRef<HTMLButtonElement>(null);
+  const cards = useOverlay<Card>(useCallback(() => showButton.current?.focus(), []));
+
+  useEffect(() => setSaved(lastSaved()), []);
+  useEffect(() => { if (found) { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); } }, [found]);
+
+  function open(value: string, p: Picked) {
+    setKinds(p.situations); setFixing(p.situations.length === 0);
+    setAnswers({}); setEdits({}); setRemoved(new Set()); setState("");
+    setFound({ text: value, mode: p.mode });
+  }
+  async function make(value: string) {
+    const mine = ++latest.current;
+    setText(value);
+    const stored = storedChange(value);
+    if (stored) return open(value, { mode: "example", situations: stored.situations });
+    setState("busy");
+    try {
+      const res = await fetch("/api/change", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value }), signal: AbortSignal.timeout(WAIT_MS) });
+      if (!res.ok) throw new Error();
+      const picked = (await res.json()) as Picked;
+      if (mine === latest.current) open(value, picked);
+    } catch {
+      if (mine === latest.current) open(value, { mode: "basic", situations: basicSituations(value) }); // the same simple rules run right here
+    }
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (state === "busy" || text.length > MAX) return;
+    if (!text.trim()) { setState("empty"); return box.current?.focus(); }
+    void make(text);
+  }
+  function again() { setFound(null); setTimeout(() => box.current?.focus()); }
+
+  const said = found?.text ?? "";
+  const voice: Voice = { lang: langOf(said), ...people }, confirmed = yes(answers);
+  const quotable = canQuoteAsPlan(said);
+  const picked = linesFor(SITUATIONS.filter((s) => kinds.includes(s)));
+  const own: ChangeLine = { section: "changes", need: "TELL_CHANGES", say: (v) => swapSentence("PLAN", "TELL_CHANGES", v, said) };
+  const all = quotable && picked.length ? [own, ...picked] : picked;
+  const rows = SECTIONS.flatMap((s) => all.filter((l) => l.section === s && (!l.need || confirmed.has(l.need)))).map((l): Row => {
+    const from = l.say(voice);
+    return { from, line: edits[from] ?? from, section: l.section, need: l.need, own: l === own };
+  });
+  const { lines, needs } = fromEditable(rows.filter((r) => !removed.has(r.from)));
+  const now = JSON.stringify(lines), left = MAX - text.length;
+
+  function showCard() {
+    // Seen before and different now: the child is told what changed, like with any saved card.
+    const before = shown ? allLines(shown.lines) : [], after = allLines(lines);
+    const moved = !!shown && JSON.stringify(before) !== JSON.stringify(after);
+    const card = markShown({ ...createCard(lines), version: (shown?.version ?? 0) + 1, opening: moved ? openingOf(before, after) : null }, new Date().toISOString());
+    setShown(card);
+    cards.open(card);
+  }
+  function save() {
+    putDraft({ lines, needs, shown: !!shown && JSON.stringify(shown.lines) === now });
+    router.push("/cards");
+  }
+  function edit(from: string, words: string | null) {
+    const next = { ...edits };
+    if (words === null) delete next[from]; else next[from] = words;
+    setEdits(next);
+  }
+  function setOut(from: string, out: boolean) {
+    const next = new Set(removed);
+    if (out) next.add(from); else next.delete(from);
+    setRemoved(next);
+  }
+
+  return <>
+    {cards.value && <ChildCards card={cards.value} onClose={cards.close} />}
+    <div className="change" hidden={!!cards.value}>
+      {!found && <div className="typing">
+        <h1>{t.title}</h1>
+        <form onSubmit={submit} noValidate>
+          <label htmlFor="change">{t.label}</label>
+          <textarea ref={box} id="change" dir="auto" lang={langOf(text)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "empty" ? "" : s)); }} />
+          <p id="limit" className={left < 0 ? "problem" : left > 60 ? "unseen" : ""}>{t.left(left)}</p>
+          {(lang === "ar" || langOf(text) === "ar") && <PeoplePicker />}
+          <button className="main" aria-disabled={state === "busy" || left < 0}>{state === "busy" ? t.busy : t.go}</button>
+          <div role="status">{state === "empty" && <p className="problem">{t.empty}</p>}{state === "busy" && <p className="unseen">{t.busy}</p>}</div>
+          <p id="sent" className="fine">{t.sent}</p>
+        </form>
+        <h2 className="small">{t.try}</h2>
+        <ul className="examples">
+          {CHANGE_EXAMPLES.filter((e) => e.lang === lang).map((e) => <li key={e.text}><button type="button" onClick={() => void make(e.text)}>{e.text}</button></li>)}
+        </ul>
+      </div>}
+
+      {found && <>
+        <div className="told">
+          <h1 ref={heading} tabIndex={-1}>{t.result}</h1>
+          <p className="said" dir="auto" lang={langOf(said)}>{said}</p>
+          <button type="button" className="quiet" onClick={again}>{t.again}</button>
+        </div>
+
+        <section className="slip settle">
+          <fieldset className="kinds"><legend>{t.kinds}</legend>
+            {kinds.length === 0 && <p role="status">{t.unknown}</p>}
+            <div>
+              {SITUATIONS.filter((s) => fixing || kinds.includes(s)).map((s) => fixing
+                ? <button key={s} type="button" aria-pressed={kinds.includes(s)} onClick={() => setKinds(kinds.includes(s) ? kinds.filter((k) => k !== s) : [...kinds, s])}>{SITUATION_NAMES[s][lang]}</button>
+                : <span key={s} className="kind">{SITUATION_NAMES[s][lang]}</span>)}
+              {!fixing && <button type="button" className="quiet" onClick={() => setFixing(true)}>{t.fix}</button>}
+            </div>
+            <p className={`mode fine ${found.mode}`}>{t.mode[found.mode]}</p>
+          </fieldset>
+          {all.length > 0 && <div className="questions">
+            <p>{t.ask}</p>
+            <Questions ask={supportsAsked(all)} answers={answers} answer={(s, y) => setAnswers({ ...answers, [s]: y })} />
+          </div>}
+        </section>
+
+        {all.length > 0 && <>
+          <p className="who">{t.review}</p>
+          {!quotable && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
+          <ol className="deck">
+            {rows.map((r) => <Slip key={r.from} row={r} head={HEADS[lang][r.section]} t={t} gone={removed.has(r.from)}
+              edit={(words) => edit(r.from, words)} setOut={(out) => setOut(r.from, out)} />)}
+          </ol>
+          <div role="status">{all.length > rows.length && <p>{t.waiting(all.length - rows.length)}</p>}</div>
+          {allLines(lines).length > 0 && <div className="finish">
+            <button ref={showButton} type="button" className="main" onClick={showCard}>{t.cards}</button>
+            {saved === now ? <p role="status">{t.kept}</p> : <><button type="button" onClick={save}>{t.save}</button><p>{t.saveHelp}</p></>}
+          </div>}
+        </>}
+      </>}
+    </div>
+  </>;
+}
+
+function Slip({ row, head, t, gone, edit, setOut }: { row: Row; head: string; t: Texts; gone: boolean; edit: (words: string | null) => void; setOut: (out: boolean) => void }) {
+  const [editing, setEditing] = useState(false);
+  const { from, line } = row, changed = line !== from;
+  return (
+    <li className={gone ? "slip gone" : "slip"}>
+      <h2><Picture of={row.section} />{head}</h2>
+      {editing && !gone
+        ? <textarea className="grow" autoFocus dir="auto" lang={langOf(from)} rows={3} maxLength={600} aria-label={t.editLabel} value={line} onChange={(e) => edit(e.target.value === from ? null : e.target.value)} />
+        : <p className="line" dir="auto" lang={langOf(from)}><Sentences line={line} /></p>}
+      {row.own ? <p className="fine">{t.own}</p> : changed && <p className="problem fine">{t.edited}</p>}
+      <div className="other">
+        {!gone && !editing && <button type="button" className="quiet" onClick={() => setEditing(true)}>{t.edit}</button>}
+        {!gone && editing && changed && <button type="button" className="quiet" onClick={() => { edit(null); setEditing(false); }}>{t.undo}</button>}
+        <button type="button" className="quiet" onClick={() => { setOut(!gone); setEditing(false); }}>{gone ? t.back : t.out}</button>
+      </div>
+    </li>
+  );
+}

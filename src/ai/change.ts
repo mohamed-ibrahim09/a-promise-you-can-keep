@@ -1,8 +1,8 @@
 import { MAX_SITUATIONS, SITUATIONS, type Situation } from "../core/changes";
-import { soundsCertain } from "../core/rules";
+import { plain, soundsCertain } from "../core/rules";
 import type { ClaimType, Lang } from "../core/types";
 import { basicClaims } from "./keywords";
-import type { Deps, Mode } from "./label";
+import { askWithinLimit, type Deps, type Mode } from "./label";
 
 export interface Picked { mode: Mode; situations: Situation[] }
 
@@ -61,21 +61,19 @@ export const basicSituations = (text: string): Situation[] =>
   WORDS.filter(([, re]) => re.test(text)).map(([s]) => s).slice(0, MAX_SITUATIONS);
 
 /** Same order as the promise check: the limit first, then the AI, and keywords if either is out. */
-export async function pickSituations(text: string, deps: Deps): Promise<Picked> {
+export async function pickSituations(text: string, deps: Deps, now = Date.now()): Promise<Picked> {
   const stored = storedChange(text);
   if (stored) return { mode: "example", situations: stored.situations };
-  try {
-    if (await deps.allow()) return { mode: "ai", situations: parseSituations(await deps.ask(text)) ?? [] };
-  } catch (e) {
-    // The parent's words are never logged.
-    console.error("ai change unavailable:", e instanceof Error ? e.name : "unknown");
-  }
-  return { mode: "basic", situations: basicSituations(text) };
+  const raw = await askWithinLimit(text, deps, now);
+  if (raw === null) return { mode: "basic", situations: basicSituations(text) };
+  return { mode: "ai", situations: parseSituations(raw) ?? [] };
 }
 
 /** Things "The plan is: ..." cannot make honest, because no plan decides them. */
 const NOT_A_PLAN: ReadonlySet<ClaimType> = new Set(["PAIN", "CROWD", "LIKING", "NOISE", "TOUCH", "WAIT"]);
+/** When other people leave is theirs to decide. "We will leave" is fine. */
+const THEY_LEAVE = /\b(guests?|visitors?|they|everyone|he|she)\b.*\b(leave|leaves|leaving|gone)\b|[هح][يت]مش[يو]/iu;
 
 /** Whether the parent's own words may be offered back as the first card. If not, they belong in the promise check. */
 export const canQuoteAsPlan = (text: string): boolean =>
-  text.trim() !== "" && !soundsCertain(text) && !basicClaims(text).some((c) => NOT_A_PLAN.has(c.type));
+  text.trim() !== "" && !soundsCertain(text) && !THEY_LEAVE.test(plain(text)) && !basicClaims(text).some((c) => NOT_A_PLAN.has(c.type));

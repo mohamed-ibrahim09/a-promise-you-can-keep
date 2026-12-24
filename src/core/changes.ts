@@ -1,5 +1,6 @@
 import type { Section } from "./card";
-import { SUPPORTS, type Gender, type Lang, type Support, type Voice } from "./types";
+import { SUPPORT_LINES, swapSentence } from "./wording";
+import { SUPPORTS, type ClaimType, type Gender, type Lang, type Support, type Voice } from "./types";
 
 /** Kinds of change a parent can prepare a child for. The AI may only pick from this list. */
 export const SITUATIONS = [
@@ -30,9 +31,11 @@ const line = (section: Section, need: Support | null, en: string, ar: (v: Voice)
   ({ section, need, say: (v) => (v.lang === "en" ? en : ar(v)) });
 const dontKnow = (v: Voice) => pick(v.parent, "مش عارف", "مش عارفة");
 
-const WITH_YOU = line("stays", "PARENT_THERE", "I will be with you.", (v) => `أنا هبقى ${pick(v.child, "معاك", "معاكي")}.`);
-const BREAK = line("choice", "STEP_OUT", "If you want a break, tell me and we will go outside together.",
-  (v) => `لو ${pick(v.child, "عايز ترتاح، قول لي", "عايزة ترتاحي، قولي لي")} ونطلع بره سوا.`);
+/** Lines the promise check already has are reused, so the app says one thing one way. */
+const checked = (section: Section, type: ClaimType, need: Support, about = ""): ChangeLine => ({ section, need, say: (v) => swapSentence(type, need, v, about) });
+const support = (section: Section, need: Support): ChangeLine => ({ section, need, say: (v) => SUPPORT_LINES[need](v, "") });
+const WITH_YOU = support("stays", "PARENT_THERE");
+const BREAK = support("choice", "STEP_OUT");
 const FEELINGS = line("choice", null, "It is okay not to like this change. You can tell me or show me.",
   (v) => `عادي لو التغيير ده مش ${pick(v.child, "عاجبك. تقدر تقول لي أو توريني", "عاجبك. تقدري تقولي لي أو توريني")}.`);
 
@@ -52,19 +55,16 @@ export const CHANGE_LINES: Record<Situation, readonly ChangeLine[]> = {
   VISITORS: [
     line("changes", null, "People are coming to our home. It may be quiet or loud.",
       () => "فيه ناس جاية عندنا البيت. ممكن الصوت يبقى واطي وممكن يبقى عالي."),
-    line("ends", "TELL_CHANGES", "I don't know when they will leave. I will tell you as soon as I know.",
-      (v) => `${dontKnow(v)} هيمشوا إمتى. أول ما أعرف هقولك.`),
+    checked("ends", "END", "TELL_CHANGES", "guests"),
     line("choice", null, "You can say hello, or wave, or do neither.",
       (v) => pick(v.child, "ممكن تسلم، أو تشاور بإيدك، أو متعملش ولا واحدة.", "ممكن تسلمي، أو تشاوري بإيدك، أو متعمليش ولا واحدة.")),
-    line("choice", "ROOM_FREE", "You can go to your room whenever you want.",
-      (v) => `${pick(v.child, "تقدر تروح", "تقدري تروحي")} أوضتك في أي وقت.`),
+    support("choice", "ROOM_FREE"),
   ],
   PERSON_AWAY: [
     line("changes", null, "Someone you are used to will not be there this time.",
       (v) => `فيه حد ${pick(v.child, "إنت متعود", "إنتي متعودة")} عليه مش هيبقى موجود المرة دي.`),
     WITH_YOU,
-    line("ends", "TELL_CHANGES", "I don't know for sure when they will be back. I will tell you as soon as I know.",
-      (v) => `${dontKnow(v)} الرجوع هيبقى إمتى بالظبط. أول ما أعرف هقولك.`),
+    checked("ends", "RETURN", "TELL_CHANGES"),
   ],
   NEW_PERSON: [
     line("changes", null, "There will be someone new. You may not know them yet.",
@@ -84,10 +84,8 @@ export const CHANGE_LINES: Record<Situation, readonly ChangeLine[]> = {
     line("ends", "TELL_CHANGES", "If we make a new plan, I will tell you.", () => "لو عملنا خطة جديدة، هقولك."),
   ],
   APPOINTMENT: [
-    line("changes", null, "Some of it may feel uncomfortable.", (v) => `ممكن ${pick(v.child, "تحس", "تحسي")} بحاجة مش مريحة.`),
-    WITH_YOU,
-    line("ends", "PARENT_THERE", "I don't know how long we will wait. I will stay with you while we wait.",
-      (v) => `${dontKnow(v)} هنستنى قد إيه. هفضل ${pick(v.child, "معاك", "معاكي")} وإحنا مستنيين.`),
+    checked("changes", "PAIN", "PARENT_THERE"),
+    checked("ends", "WAIT", "PARENT_THERE"),
     line("choice", "PARENT_THERE", "You can hold my hand.", (v) => `${pick(v.child, "تقدر تمسك", "تقدري تمسكي")} إيدي.`),
   ],
 };
