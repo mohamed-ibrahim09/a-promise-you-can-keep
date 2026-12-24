@@ -1,0 +1,12 @@
+{
+  "name": "promise-you-can-keep",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs@1.1.1",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    // Sign-up stays closed until the parent screens exist.
+    "auth": { "emailAndPassword": { "enabled": true, "disableSignUp": true } }
+  }
+}

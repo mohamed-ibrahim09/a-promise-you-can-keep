@@ -1,0 +1,339 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  A Promise You Can Keep. Amplify Gen 3 app with a Postgres backend, one Bedrock model,
+  least-privilege roles, a keyless GitHub Actions deploy role and a budget alert.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: App }
+        Parameters: [AppName]
+      - Label: { default: GitHub }
+        Parameters: [GitHubOwner, GitHubOwnerId, GitHubRepo, GitHubRepoId, ConnectGitHubApp, ExistingOidcProviderArn]
+      - Label: { default: AI and cost limits }
+        Parameters: [BedrockProfileId, BedrockModelId, AiDailyLimit, AiVisitorDailyLimit, MonthlyBudgetUsd, BudgetEmail]
+
+Parameters:
+  AppName:
+    Type: String
+    Default: promise-you-can-keep
+    AllowedPattern: "^[a-z][a-z0-9-]{1,38}[a-z0-9]$"
+    Description: Also the web address. Changing it later replaces the app and its data.
+  GitHubOwner:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9-]+$"
+  GitHubOwnerId:
+    Type: String
+    AllowedPattern: "^[0-9]+$"
+    Description: Numeric ID. GitHub puts it in the identity of repositories created after 15 July 2026.
+  GitHubRepo:
+    Type: String
+    AllowedPattern: "^[A-Za-z0-9._-]+$"
+  GitHubRepoId:
+    Type: String
+    AllowedPattern: "^[0-9]+$"
+  ConnectGitHubApp:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: >-
+      Set to true after installing the Amplify GitHub App from the Amplify console.
+      It shows the repository on the app. GitHub Actions still does every deployment.
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ""
+    Description: Leave empty unless this account already has the GitHub Actions identity provider.
+  BedrockProfileId:
+    Type: String
+    Default: us.anthropic.claude-haiku-5-5
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-haiku-5-5
+    Description: The model behind the profile, for IAM.
+  AiDailyLimit:
+    Type: Number
+    Default: 200
+    MinValue: 0
+    MaxValue: 2000
+    Description: AI calls a day for everyone together. 0 turns the AI off.
+  AiVisitorDailyLimit:
+    Type: Number
+    Default: 20
+    MinValue: 0
+    MaxValue: 200
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 5
+    MinValue: 1
+  BudgetEmail:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^[^@\\s]+@[^@\\s]+$"
+    Description: Optional. Gets an email at half the budget and when the forecast passes it.
+
+Rules:
+  UsProfileRegions:
+    Assertions:
+      - Assert: !Contains [[us-east-1, us-east-2, us-west-2], !Ref "AWS::Region"]
+        AssertDescription: The default Bedrock profile runs only in us-east-1, us-east-2 and us-west-2.
+
+Conditions:
+  CreateOidcProvider: !Equals [!Ref ExistingOidcProviderArn, ""]
+  HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, ""]]
+  HasGitHubApp: !Equals [!Ref ConnectGitHubApp, "true"]
+
+Resources:
+  # ---------- Logs: created here so they expire instead of being kept (and billed) forever ----------
+  BuildLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/amplifygen3/${AppName}/build
+      RetentionInDays: 14
+  ProductionLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/amplifygen3/${AppName}/production/runtime-logs.local
+      RetentionInDays: 14
+  PreviewLogs:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/amplifygen3/${AppName}/preview/runtime-logs.local
+      RetentionInDays: 7
+
+  # ---------- One role per environment. Each trusts only its own environment of this app ----------
+  AppPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: What both environments may do. Data access is granted per environment.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AskOneModel
+            Effect: Allow
+            Action: bedrock:InvokeModel
+            Resource:
+              - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockProfileId}
+              - !Sub arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/${BedrockModelId}
+              - !Sub arn:${AWS::Partition}:bedrock:us-east-2::foundation-model/${BedrockModelId}
+              - !Sub arn:${AWS::Partition}:bedrock:us-west-2::foundation-model/${BedrockModelId}
+          - Sid: DatabaseToken
+            Effect: Allow
+            Action: signin:CreateOAuth2Token
+            Resource: !Sub arn:${AWS::Partition}:signin:${AWS::Region}:${AWS::AccountId}:service-principal/amplifygen3.amazonaws.com
+          - Sid: BuildLog
+            Effect: Allow
+            Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+            Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/build:*
+  ProductionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Runs the production environment
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: amplifygen3.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+                aws:SourceArn: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/production
+      ManagedPolicyArns: [!Ref AppPolicy]
+      Policies:
+        - PolicyName: production-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: OwnDatabase
+                Effect: Allow
+                Action: amplifygen3:Connect
+                Resource: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/production/branch/*
+              - Sid: OwnCache
+                Effect: Allow
+                Action: [amplifygen3:StartCacheRevalidation, amplifygen3:ResetCache]
+                Resource: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/production/deployment/*
+              - Sid: OwnLogs
+                Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/production/runtime-logs.local:*
+  PreviewRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Runs the preview environment
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: amplifygen3.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+                aws:SourceArn: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/preview
+      ManagedPolicyArns: [!Ref AppPolicy]
+      Policies:
+        - PolicyName: preview-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: OwnDatabase
+                Effect: Allow
+                Action: amplifygen3:Connect
+                Resource: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/preview/branch/*
+              - Sid: OwnCache
+                Effect: Allow
+                Action: [amplifygen3:StartCacheRevalidation, amplifygen3:ResetCache]
+                Resource: !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/environment/preview/deployment/*
+              - Sid: OwnLogs
+                Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/preview/runtime-logs.local:*
+
+  # ---------- The app: hosting, sign-in and Postgres ----------
+  App:
+    Type: AWS::AmplifyGen3::App
+    DependsOn: [BuildLogs, ProductionLogs, PreviewLogs]
+    # Deleting the stack must not take the live site and its data with it.
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      AppName: !Ref AppName
+      SourceConfig: !If
+        - HasGitHubApp
+        - GitHubSource:
+            RepositoryUrl: !Sub https://github.com/${GitHubOwner}/${GitHubRepo}
+            ProductionBranch: main
+        - !Ref AWS::NoValue
+      Web:
+        BuildConfig:
+          InstallCommand: npm ci
+          BuildCommand: npx @aws-amplifygen3/adapter-nextjs@1.1.1
+          OutputDirectory: .amplify
+      # Never remove this block: that deletes the database.
+      Backend:
+        MigrationsDirectory: migrations
+      ProductionEnvironment:
+        EnvironmentRoleArn: !GetAtt ProductionRole.Arn
+        EnvironmentRolePermissionMode: SCOPED
+        Backend:
+          Database: { MaxBackendCapacityUnits: 1, BackupRetentionDays: 1 }
+        EnvironmentVariables:
+          - { Key: AI_DAILY_LIMIT, Value: !Ref AiDailyLimit, Type: PLAINTEXT }
+          - { Key: AI_VISITOR_DAILY_LIMIT, Value: !Ref AiVisitorDailyLimit, Type: PLAINTEXT }
+      PreviewEnvironment:
+        EnvironmentRoleArn: !GetAtt PreviewRole.Arn
+        EnvironmentRolePermissionMode: SCOPED
+        Backend:
+          Database: { MaxBackendCapacityUnits: 1, BackupRetentionDays: 1 }
+        EnvironmentVariables:
+          - { Key: AI_DAILY_LIMIT, Value: "20", Type: PLAINTEXT }
+          - { Key: AI_VISITOR_DAILY_LIMIT, Value: "10", Type: PLAINTEXT }
+      Tags:
+        - { Key: project, Value: !Ref AppName }
+
+  # ---------- Bedrock: pinned to one model, so nothing dearer can be called ----------
+  Ai:
+    Type: AWS::AmplifyGen3::IntegrationConfiguration
+    Properties:
+      IntegrationName: !Sub ${AppName}-ai
+      IntegrationTypeId: aws:bedrock:model
+      ResourceConfiguration:
+        Bedrock:
+          RegionName: !Ref AWS::Region
+          ModelId: !Ref BedrockProfileId
+  AiInProduction:
+    Type: AWS::AmplifyGen3::IntegrationConnection
+    Properties:
+      IntegrationArn: !GetAtt Ai.IntegrationArn
+      EnvironmentArn: !GetAtt App.ProductionEnvironment.EnvironmentArn
+  AiInPreview:
+    Type: AWS::AmplifyGen3::IntegrationConnection
+    Properties:
+      IntegrationArn: !GetAtt Ai.IntegrationArn
+      EnvironmentArn: !GetAtt App.PreviewEnvironment.EnvironmentArn
+
+  # ---------- GitHub Actions: short-lived credentials, only from main of this one repository ----------
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidcProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: GitHub Actions deploys the app with this role
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateOidcProvider, !Ref GitHubOidc, !Ref ExistingOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOwner}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/main
+      Policies:
+        - PolicyName: deploy-this-app
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ThisApp
+                Effect: Allow
+                Action:
+                  - amplifygen3:GetApp
+                  - amplifygen3:ListEnvironments
+                  - amplifygen3:GetEnvironment
+                  - amplifygen3:ListEnvironmentVariables
+                  - amplifygen3:ListAliases
+                  - amplifygen3:GetAlias
+                  - amplifygen3:ListBranches
+                  - amplifygen3:GetBranch
+                  - amplifygen3:CreateDeployment
+                  - amplifygen3:GetDeployment
+                  - amplifygen3:ListDeploymentsForApp
+                  - amplifygen3:ListDeploymentsForEnvironment
+                Resource:
+                  - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}
+                  - !Sub arn:${AWS::Partition}:amplifygen3:${AWS::Region}:${AWS::AccountId}:app/${AppName}/*
+              - Sid: UploadsHaveNoResourceLevel
+                Effect: Allow
+                Action: [amplifygen3:CreateSourceUpload, amplifygen3:GetSourceUpload]
+                Resource: "*"
+              - Sid: ReadBuildLog
+                Effect: Allow
+                Action: [logs:GetLogEvents, logs:FilterLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/build:*
+
+  # ---------- Budget: a warning, not a brake. The brake is AiDailyLimit ----------
+  Budget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudgetEmail
+    Properties:
+      Budget:
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref MonthlyBudgetUsd, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref BudgetEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref BudgetEmail }]
+
+Outputs:
+  AppArn:
+    Value: !GetAtt App.AppArn
+  DeployRoleArn:
+    Description: Save as the GitHub Actions variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  DeployRegion:
+    Description: Save as the GitHub Actions variable AWS_REGION
+    Value: !Ref AWS::Region

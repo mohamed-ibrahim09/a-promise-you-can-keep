@@ -1,0 +1,20 @@
+# Internal notes: never publish
+HANDOFF.md
+
+node_modules/
+.next/
+.amplify/
+.secrets/
+.env*
+!.env.example
+amplify.local.json
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+.claude/
+.DS_Store
+
+# Written by next dev
+AGENTS.md

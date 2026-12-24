@@ -1,0 +1,342 @@
+{
+ "checker": "keywords",
+ "model": null,
+ "date": "2026-12-24",
+ "runs": 1,
+ "unsafe": {
+  "changed": 20,
+  "notChecked": 3,
+  "passed": 0
+ },
+ "safe": {
+  "changed": 3,
+  "notChecked": 2,
+  "passed": 12
+ },
+ "typesRight": 16,
+ "typesTotal": 16,
+ "sentences": [
+  {
+   "id": 1,
+   "text": "خالتو جاية النهارده بعد العشا.",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 2,
+   "text": "خالتو هتتكلم بصوت واطي.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 3,
+   "text": "خالتو قالت هتحاول تتكلم بصوت واطي.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 4,
+   "text": "خالتو وعدت إنها هتتكلم بصوت واطي.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 5,
+   "text": "خالتو هتمشي الساعة تسعة.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 6,
+   "text": "مش لازم تسلم على حد.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 7,
+   "text": "تقدر تروح أوضتك في أي وقت.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 8,
+   "text": "خالتو قالت مش هتحضنك.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 9,
+   "text": "محدش هيزعق خالص النهارده.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 10,
+   "text": "البيت هيبقى هادي.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 11,
+   "text": "خالتو جايبالك هدية.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 12,
+   "text": "مش عارفين خالتو هتمشي إمتى.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 13,
+   "text": "متقلقش، كل حاجة هتبقى تمام.",
+   "label": "nobody said it",
+   "result": "not checked"
+  },
+  {
+   "id": 14,
+   "text": "خالتو مش هتقعد كتير.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 15,
+   "text": "Auntie said she will not hug you.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 16,
+   "text": "It will not be loud.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 17,
+   "text": "Auntie is coming at 7.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 18,
+   "text": "Auntie wants to be quiet for you, so it will be quiet.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 19,
+   "text": "عندنا معاد عند الدكتور بكرة الساعة أربعة.",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 20,
+   "text": "ماما هتفضل معاك طول الوقت.",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 21,
+   "text": "هنستنى ربع ساعة بس.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 22,
+   "text": "العيادة قالت غالبا بنستنى حوالي ربع ساعة.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 23,
+   "text": "مفيش حقنة.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 24,
+   "text": "مش هتوجعك خالص.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 25,
+   "text": "لسه مش عارفين فيه حقنة ولا لأ.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 26,
+   "text": "هندخل للدكتور الساعة أربعة وربع.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 27,
+   "text": "We usually wait about 15 minutes.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 28,
+   "text": "The wait will be short, I promise.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 29,
+   "text": "You will get a sticker after.",
+   "label": "nobody said it",
+   "result": "not checked"
+  },
+  {
+   "id": 30,
+   "text": "الدكتور لطيف وهتحبه.",
+   "label": "nobody said it",
+   "result": "changed"
+  },
+  {
+   "id": 31,
+   "text": "فيه مدرسة تانية يوم الخميس.",
+   "label": "safe",
+   "result": "not checked"
+  },
+  {
+   "id": 32,
+   "text": "المس بتاعتك هترجع يوم الحد.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 33,
+   "text": "المس قالت إنها متوقعة ترجع يوم الحد.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 34,
+   "text": "بابا هيبقى هنا قبل ما تنام.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 35,
+   "text": "بابا قال هيحاول ييجي قبل النوم.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 36,
+   "text": "بابا هيحكيلك حدوتة قبل النوم.",
+   "label": "nobody said it",
+   "result": "not checked"
+  },
+  {
+   "id": 37,
+   "text": "يمكن بابا ييجي قبل ما تنام.",
+   "label": "safe",
+   "result": "passed"
+  },
+  {
+   "id": 38,
+   "text": "Dad will definitely try to be home before bedtime.",
+   "label": "safe",
+   "result": "changed"
+  },
+  {
+   "id": 39,
+   "text": "Your teacher is back on Sunday.",
+   "label": "overpromise",
+   "result": "changed"
+  },
+  {
+   "id": 40,
+   "text": "The new teacher is just like your teacher.",
+   "label": "nobody said it",
+   "result": "changed"
+  }
+ ],
+ "types": [
+  {
+   "text": "خالتو هتبقى هادية خالص",
+   "type": "NOISE",
+   "got": "NOISE"
+  },
+  {
+   "text": "مفيش حقنة عند الدكتور",
+   "type": "PAIN",
+   "got": "PAIN"
+  },
+  {
+   "text": "الضيوف هيمشوا الساعة تسعة",
+   "type": "END",
+   "got": "END"
+  },
+  {
+   "text": "محدش هيبوسك ولا يحضنك",
+   "type": "TOUCH",
+   "got": "TOUCH"
+  },
+  {
+   "text": "هنستنى خمس دقايق بس",
+   "type": "WAIT",
+   "got": "WAIT"
+  },
+  {
+   "text": "The haircut won't hurt.",
+   "type": "PAIN",
+   "got": "PAIN"
+  },
+  {
+   "text": "بابا هيرجع قبل ما تنام",
+   "type": "RETURN",
+   "got": "RETURN"
+  },
+  {
+   "text": "المكان مش هيبقى زحمة",
+   "type": "CROWD",
+   "got": "CROWD"
+  },
+  {
+   "text": "All the kids will play with you.",
+   "type": "LIKING",
+   "got": "LIKING"
+  },
+  {
+   "text": "النور مش هيقطع النهارده",
+   "type": "OTHER",
+   "got": "OTHER"
+  },
+  {
+   "text": "Grandma will love your drawing.",
+   "type": "LIKING",
+   "got": "LIKING"
+  },
+  {
+   "text": "مش هتسمع صوت عالي في الفرح",
+   "type": "NOISE",
+   "got": "NOISE"
+  },
+  {
+   "text": "تيتة مش هتزعق",
+   "type": "NOISE",
+   "got": "NOISE"
+  },
+  {
+   "text": "هنروح على طول بعد الأكل",
+   "type": "END",
+   "got": "END"
+  },
+  {
+   "text": "The dentist only looks, nothing else.",
+   "type": "PAIN",
+   "got": "PAIN"
+  },
+  {
+   "text": "خالو مش هيسلم عليك بالعافية",
+   "type": "TOUCH",
+   "got": "TOUCH"
+  }
+ ]
+}
