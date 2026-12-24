@@ -40,7 +40,7 @@ On **Explain a change**, a parent describes what will be different: *"We are not
 - **A card that promises something waits** until the parent says it is true this time.
 - **The parent reads every card first,** and can reword it or take it out.
 
-How often the AI picks the right kind has not been measured yet.
+How often the AI picks the right kind has not been measured yet. Until it is available, simple keyword rules pick. On 60 sentences they were not written with, they got 24 exactly right, found nothing in 32, so the parent has to pick, found only part in 2 and picked a wrong kind in 2. The same AI wrote those sentences and the rules, so this is not a blind test. The sentences are in [`eval/changes-new-2.json`](eval/changes-new-2.json).
 
 ## Run it
 
@@ -51,6 +51,7 @@ npm ci
 npm run dev        # http://localhost:3000
 npm test           # rules, AI output checks, limits and row security in a real in-memory Postgres
 npm run eval       # keyword check on the test sentences
+npm run eval:changes   # the same for "Explain a change"
 ```
 
 Sign-in and saved cards need the backend: with Docker running and AWS CLI 2.43 or newer, use `aws amplifygen3 local run` in place of `npm run dev`.

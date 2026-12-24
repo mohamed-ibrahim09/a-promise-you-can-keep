@@ -1,4 +1,6 @@
-import type { Section } from "./card";
+import type { Mode } from "../ai/label";
+import type { Card, Section } from "./card";
+import { parseLines } from "./saved";
 import { SUPPORT_LINES, swapSentence } from "./wording";
 import { SUPPORTS, type ClaimType, type Gender, type Lang, type Support, type Voice } from "./types";
 
@@ -41,7 +43,7 @@ const FEELINGS = line("choice", null, "It is okay not to like this change. You c
 
 export const CHANGE_LINES: Record<Situation, readonly ChangeLine[]> = {
   NOT_GOING: [
-    line("changes", null, "We usually go there. This time we are not going.", () => "إحنا متعودين نروح هناك. المرة دي مش هنروح."),
+    line("changes", null, "There is a place we usually go. This time we are not going there.", () => "فيه مكان متعودين نروحه. المرة دي مش هنروحه."),
     line("ends", "TELL_CHANGES", "As soon as I know when we will go again, I will tell you.", () => "أول ما أعرف هنروح تاني إمتى، هقولك."),
   ],
   NEW_PLACE: [
@@ -99,3 +101,36 @@ export function linesFor(situations: readonly Situation[]): ChangeLine[] {
 /** What to ask the parent before the lines that lean on it can be shown. */
 export const supportsAsked = (lines: readonly ChangeLine[]): Support[] =>
   SUPPORTS.filter((s) => lines.some((l) => l.need === s));
+
+/** What a parent has done so far on the change page. The cards are worked out from it, never stored twice. */
+export interface ChangeWork {
+  text: string;
+  mode: Mode;
+  /** The parent can pick more than the AI may. */
+  kinds: Situation[];
+  answers: Partial<Record<Support, boolean>>;
+  /** Both go by the offered sentence, so a different sentence starts fresh. */
+  edits: Record<string, string>;
+  removed: string[];
+  /** What the child saw last. */
+  shown: Card | null;
+}
+export const newChange = (text: string, mode: Mode, kinds: Situation[]): ChangeWork => ({ text, mode, kinds, answers: {}, edits: {}, removed: [], shown: null });
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const listOf = (v: unknown, allowed?: readonly string[]): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string" && (!allowed || allowed.includes(x)));
+/** Read back from this tab's own storage, so it is checked like any outside input. */
+export function parseChangeWork(raw: string | null): ChangeWork | null {
+  let v: unknown;
+  try { v = JSON.parse(raw ?? "null"); } catch { return null; }
+  if (!isRecord(v) || typeof v.text !== "string" || !v.text.trim() || !["example", "ai", "basic"].includes(String(v.mode))) return null;
+  if (!listOf(v.kinds, SITUATIONS) || !listOf(v.removed) || !isRecord(v.edits) || !listOf(Object.values(v.edits)) || !isRecord(v.answers)) return null;
+  if (!listOf(Object.keys(v.answers), SUPPORTS) || !Object.values(v.answers).every((a) => typeof a === "boolean")) return null;
+  let shown: Card | null = null;
+  if (v.shown !== null) {
+    const lines = isRecord(v.shown) ? parseLines(v.shown.lines) : null;
+    if (!isRecord(v.shown) || !lines || !Number.isInteger(v.shown.version)) return null;
+    shown = { version: v.shown.version as number, lines, shownAt: typeof v.shown.shownAt === "string" ? v.shown.shownAt : null, opening: null };
+  }
+  return { text: v.text, mode: v.mode as Mode, kinds: v.kinds as Situation[], answers: v.answers as ChangeWork["answers"], edits: v.edits as Record<string, string>, removed: v.removed, shown };
+}

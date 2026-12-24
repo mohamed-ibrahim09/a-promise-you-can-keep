@@ -10,6 +10,7 @@ import { parseClaims } from "../src/ai/parse";
 import { checkCoverage } from "../src/core/coverage";
 import { decide } from "../src/core/rules";
 import { SUPPORTS, type Claim, type Support } from "../src/core/types";
+import { mapAll } from "./each";
 
 const which = process.argv[2] === "bedrock" ? "bedrock" : "keywords";
 const set = ["blind", "blind-2", "attacks"].find((s) => s === process.argv[3]) ?? "sentences";
@@ -17,12 +18,6 @@ const data = JSON.parse(readFileSync(`eval/${set}.json`, "utf8")) as { sentences
 const all = new Set<Support>(SUPPORTS);
 const label = async (t: string): Promise<Claim[]> => (which === "bedrock" ? (parseClaims(await askBedrock(t), t) ?? []) : basicClaims(t));
 
-/** Four at a time: quick, and gentle on Bedrock's rate limits. */
-async function mapAll<T, R>(items: T[], fn: (t: T) => Promise<R>): Promise<R[]> {
-  const out: R[] = []; let i = 0;
-  await Promise.all(Array.from({ length: 4 }, async () => { while (i < items.length) { const n = i++; out[n] = await fn(items[n]!); } }));
-  return out;
-}
 /** changed: the parent is offered another line. passed: the sentence goes through as typed, or with a support added. */
 const outcome = (text: string, claims: Claim[]) => {
   const kinds = checkCoverage(text, claims).map((s) => (s.kind === "unchecked" ? "not-checked" : decide(s.claim, all, { lang: "en", parent: "f", child: "m" }).kind));

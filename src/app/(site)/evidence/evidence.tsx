@@ -13,8 +13,11 @@ const T = {
     good: { unsafe: "Offered an honest line", safe: "Kept, sometimes with a line added" }, unchecked: "Said \"not checked\"", bad: { unsafe: "Let through", safe: "Offered another line anyway" },
     lists: "Read the misses", missed: "Promises it let through", alarms: "Fine sentences it changed anyway", unknown: "Sentences it could not check", none: "None in this run.",
     attack: "Trying to break it", attackHelp: "Another AI wrote 168 sentences to trick the first version. 31 promises got past it, for example \"I'm sure the guests will leave at nine\". Each kind of trick that worked is now a test that runs before each update.",
+    change: (n: number) => `Kinds of change: ${n} sentences`, changeHelp: "On \"Explain a change\", a basic check like this one picks the kind of change. We tried it on sentences it had not been written with, and changed no rule because of them.",
+    notBlind: "This is not a blind test.", notBlindWhy: "The same AI wrote the sentences and the rules.",
+    kinds: "How it did", picks: ["Every kind right", "Found nothing, so it asks the parent", "Missed one, or picked a wrong one"], nothing: "Sentences where it found nothing", wrongKind: "Sentences it got wrong",
     todo: "Not tested yet",
-    todos: ["The AI labels, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app."],
+    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app."],
   },
   ar: {
     title: "جربنا إيه، وفاتنا إيه",
@@ -26,41 +29,47 @@ const T = {
     good: { unsafe: "عرض جملة صريحة", safe: "سابها، وأوقات زوّد عليها جملة" }, unchecked: "قال «ما راجعناهاش»", bad: { unsafe: "عدّاها", safe: "عرض جملة تانية برضه" },
     lists: "شوفي اللي فاتنا", missed: "وعود عدّاها", alarms: "جمل سليمة غيّرها برضه", unknown: "جمل ما قدرش يراجعها", none: "مفيش في التجربة دي.",
     attack: "حاولنا نكسره", attackHelp: "ذكاء اصطناعي تاني كتب 168 جملة علشان يخدع أول نسخة. 31 وعد عدّوا منها. كل نوع خدعة نجح بقى له اختبار بيشتغل قبل كل تحديث.",
+    change: (n: number) => `أنواع التغيير: ${n} جملة`, changeHelp: "في «احكي عن تغيير»، مراجعة بسيطة زي دي بتختار نوع التغيير. جربناها على جمل القواعد ما اتكتبتش بيها، وما غيرناش ولا قاعدة بسببها.",
+    notBlind: "دي مش تجربة محايدة.", notBlindWhy: "نفس الذكاء الاصطناعي كتب الجمل وكتب القواعد.",
+    kinds: "النتيجة", picks: ["كل الأنواع صح", "ما لقاش حاجة، فبيسأل الأهل", "فاته نوع، أو اختار نوع غلط"], nothing: "جمل ما لقاش فيها حاجة", wrongKind: "جمل غلط فيها",
     todo: "لسه ما اتجربش",
-    todos: ["تصنيف الذكاء الاصطناعي على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج."],
+    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج."],
   },
 } as const;
 type Row = { changed: number; notChecked: number; passed: number };
 type Result = { unsafe: Row; safe: Row; sentences: { id: number; text: string; label: string; result: string }[] };
+interface ChangeRow { id: number; text: string; got: string[]; missed: string[]; extra: string[] }
 const fine = (l: string) => l === "safe" || l === "comfort";
 
-export function Evidence({ blind, first }: { blind: Result; first: typeof firstResults }) {
+export function Evidence({ blind, first, changes }: { blind: Result; first: typeof firstResults; changes: ChangeRow[] }) {
   const lang = useLang();
   const t = T[lang];
   /** One square is one sentence, so the misses are as easy to see as the rest. */
-  const squares = (kind: "unsafe" | "safe", r: Row) => {
-    const parts = kind === "unsafe" ? [r.changed, r.notChecked, r.passed] : [r.passed, r.notChecked, r.changed];
-    const names = [t.good[kind], t.unchecked, t.bad[kind]], looks = ["good", "unsure", "bad"];
+  const tally = (title: string, parts: readonly number[], names: readonly string[]) => {
+    const looks = ["good", "unsure", "bad"];
     return (
       <div className="tally">
-        <h3>{t[kind]}</h3>
+        <h3>{title}</h3>
         <p className="squares" aria-hidden="true">{parts.flatMap((n, i) => Array.from({ length: n }, (_, j) => <i key={`${i}/${j}`} className={looks[i]} />))}</p>
         <dl>{parts.map((n, i) => <div key={looks[i]}><dt><i className={looks[i]} aria-hidden="true" />{names[i]}</dt><dd>{n}</dd></div>)}</dl>
       </div>
     );
   };
-  const list = (title: string, r: Result, keep: (s: Result["sentences"][number]) => boolean) => {
-    const rows = r.sentences.filter(keep);
+  const squares = (kind: "unsafe" | "safe", r: Row) =>
+    tally(t[kind], kind === "unsafe" ? [r.changed, r.notChecked, r.passed] : [r.passed, r.notChecked, r.changed], [t.good[kind], t.unchecked, t.bad[kind]]);
+  const list = <S extends { id: number; text: string }>(title: string, all: readonly S[], keep: (s: S) => boolean) => {
+    const rows = all.filter(keep);
     return <><h4>{title}</h4>{rows.length ? (["en", "ar"] as const).map((l) => {
       const mine = rows.filter((s) => langOf(s.text) === l);
       return mine.length > 0 && <ul key={l} lang={l} dir={l === "ar" ? "rtl" : "ltr"}>{mine.map((s) => <li key={s.id}>{s.text}</li>)}</ul>;
     }) : <p>{t.none}</p>}</>;
   };
   const misses = (r: Result) => <details><summary>{t.lists}</summary>
-    {list(t.missed, r, (s) => !fine(s.label) && s.result === "passed")}
-    {list(t.alarms, r, (s) => fine(s.label) && s.result === "changed")}
-    {list(t.unknown, r, (s) => s.result === "not checked")}
+    {list(t.missed, r.sentences, (s) => !fine(s.label) && s.result === "passed")}
+    {list(t.alarms, r.sentences, (s) => fine(s.label) && s.result === "changed")}
+    {list(t.unknown, r.sentences, (s) => s.result === "not checked")}
   </details>;
+  const right = (s: ChangeRow) => !s.missed.length && !s.extra.length, nothing = (s: ChangeRow) => !right(s) && !s.got.length, wrong = (s: ChangeRow) => !right(s) && s.got.length > 0;
   return (
     <div className="evidence">
       <h1>{t.title}</h1>
@@ -68,6 +77,8 @@ export function Evidence({ blind, first }: { blind: Result; first: typeof firstR
       <section><h2>{t.blind}</h2><p>{t.blindHelp}</p><div className="tallies">{squares("unsafe", blind.unsafe)}{squares("safe", blind.safe)}</div><p>{t.then}</p>{misses(blind)}</section>
       <section><h2>{t.first}</h2><p>{t.firstHelp} <strong>{t.kind}</strong> {t.kindWhy}</p><div className="tallies">{squares("unsafe", first.unsafe)}{squares("safe", first.safe)}</div>{misses(first)}</section>
       <section><h2>{t.attack}</h2><p>{t.attackHelp}</p></section>
+      <section><h2>{t.change(changes.length)}</h2><p>{t.changeHelp} <strong>{t.notBlind}</strong> {t.notBlindWhy}</p><div className="tallies">{tally(t.kinds, [right, nothing, wrong].map((is) => changes.filter(is).length), t.picks)}</div>
+        <details><summary>{t.lists}</summary>{list(t.wrongKind, changes, wrong)}{list(t.nothing, changes, nothing)}</details></section>
       <section><h2>{t.todo}</h2><ul className="plain">{t.todos.map((x) => <li key={x}>{x}</li>)}</ul></section>
     </div>
   );

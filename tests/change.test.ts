@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import first from "../eval/changes.json";
+import second from "../eval/changes-new.json";
 import { basicSituations, canQuoteAsPlan, CHANGE_EXAMPLES, parseSituations, pickSituations } from "../src/ai/change";
 import { wake } from "../src/ai/label";
-import { CHANGE_LINES, linesFor, SITUATIONS, supportsAsked, type Situation } from "../src/core/changes";
+import { CHANGE_LINES, linesFor, newChange, parseChangeWork, SITUATIONS, supportsAsked, type ChangeWork, type Situation } from "../src/core/changes";
 
 beforeEach(wake);
 const json = (situations: unknown) => JSON.stringify({ situations });
@@ -49,13 +51,25 @@ describe("limits and outages", () => {
 describe("basic check", () => {
   it.each<[string, Situation[]]>([
     ...CHANGE_EXAMPLES.map((e): [string, Situation[]] => [e.text, e.situations]),
-    ["The trip is cancelled", ["CANCELLED", "NEW_PLACE"]],
+    ["The trip is cancelled", ["CANCELLED"]],
+    ["The trip is cancelled, so we are going to Grandma's", ["NEW_PLACE", "CANCELLED"]],
+    ["المدرّسة الجديدة هتيجي بكرة", ["NEW_PERSON"]],
+    ["المدرسة الجديدة هتيجي بكرة", ["NEW_PERSON"]],
+    ["المدرسة الجديدة بعيدة", ["NEW_PLACE"]],
+    ["هنروح النادي الجديد", ["NEW_PLACE"]],
+    ["هنروح النادي زي كل يوم", []],
+    ["We are going to school tomorrow", []],
+    ["هنروح المدرسة بكرة", []],
     ["الضيوف جايين بكرة", ["VISITORS"]],
     ["بابا هيسافر", ["PERSON_AWAY"]],
     ["التمرين اتأجل", ["TIME_MOVED"]],
     ["We are not going to the club", ["NOT_GOING"]],
     ["Blue bananas", []],
   ])("%s", (text, want) => expect(basicSituations(text)).toEqual(want));
+  it("still reads the sentences the rules were written with", () => {
+    const missed = [...first.sentences, ...second.sentences].filter((s) => basicSituations(s.text).join() !== s.situations.join());
+    expect(missed.map((s) => s.text)).toEqual(["His big sister is starting college in another city"]);
+  });
 });
 
 describe("the lines", () => {
@@ -87,4 +101,20 @@ describe("the lines", () => {
 describe("the parent's own words", () => {
   it.each(["The needle won't hurt", "I promise we are going to the park", "الحقنة مش هتوجع", "هتحب المكان الجديد", "The guests leave at nine", "الضيوف هيمشوا الساعة تسعة", ""])(
     "are not offered as a plan: %s", (text) => expect(canQuoteAsPlan(text)).toBe(false));
+});
+
+describe("what the tab keeps of a parent's work", () => {
+  const lines = { changes: ["We had a plan."], stays: [], ends: [], choice: ["You can tell me."] };
+  const work: ChangeWork = { ...newChange("No club on Friday", "basic", [...SITUATIONS]), answers: { TELL_CHANGES: true, ROOM_FREE: false }, edits: { "We had a plan.": "The club is closed." }, removed: ["You can tell me."],
+    shown: { version: 2, lines, shownAt: "2026-12-24T18:00:00.000Z", opening: null } };
+  const kept = (part: object) => parseChangeWork(JSON.stringify({ ...work, ...part }));
+  it("comes back as it was, also with more kinds than the AI may pick", () => {
+    expect(kept({})).toEqual(work);
+    expect(kept({ shown: null })).toEqual({ ...work, shown: null });
+  });
+  it.each([
+    [{ text: "" }], [{ text: 5 }], [{ mode: "magic" }], [{ kinds: ["PARTY"] }], [{ kinds: "VISITORS" }], [{ answers: { MOON: true } }], [{ answers: { ROOM_FREE: "yes" } }],
+    [{ edits: { a: 1 } }], [{ removed: [1] }], [{ shown: {} }], [{ shown: { version: 1, lines: { ...lines, ends: "x" } } }], [{ shown: { version: "1", lines } }],
+  ])("is dropped whole when a part of it is wrong: %j", (part) => expect(kept(part)).toBeNull());
+  it("is nothing when nothing was kept", () => { for (const raw of [null, "", "null", "{", "[]"]) expect(parseChangeWork(raw)).toBeNull(); });
 });

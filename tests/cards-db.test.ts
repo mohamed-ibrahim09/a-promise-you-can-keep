@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { linesFor, SITUATIONS } from "../src/core/changes";
+import { fromEditable } from "../src/core/saved";
+import type { Voice } from "../src/core/types";
 
 // A real Postgres in memory. Only the sign-in part Amplify provides is imitated here;
 // scripts/check-families.mjs repeats the family test on Amplify's own local backend in CI.
@@ -96,6 +99,18 @@ describe("a card nobody has seen", () => {
     const id = await save(true);
     await change(id, 1, { ...lines, stays: ["one"] });
     await expect(change(id, 1, { ...lines, stays: ["two"] })).rejects.toThrow(/card_stale/);
+  });
+});
+
+describe("cards that explain a change", () => {
+  const cards = (kinds: Parameters<typeof linesFor>[0], v: Voice) => fromEditable(linesFor(kinds).map((l) => ({ section: l.section, line: l.say(v), need: l.need })));
+  const voices: Voice[] = [{ lang: "en", parent: "f", child: "m" }, { lang: "ar", parent: "f", child: "f" }, { lang: "ar", parent: "m", child: "m" }];
+  it.each(voices.map((v) => [v.lang, v.parent, v.child, v] as const))("are accepted for every kind of change, and for all of them at once (%s, %s, %s)", async (_l, _p, _c, v) => {
+    for (const kinds of [...SITUATIONS.map((s) => [s]), [...SITUATIONS]]) {
+      const c = cards(kinds, v);
+      const { rows } = await db.query<{ id: string }>("select public.save_card($1,$2,false) id", [JSON.stringify(c.lines), JSON.stringify(c.needs)]);
+      expect((await db.query("select lines, needs from public.card_versions where card_id = $1", [rows[0]!.id])).rows).toEqual([c]);
+    }
   });
 });
 

@@ -13,7 +13,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval": "tsx eval/run.ts"
+    "eval": "tsx eval/run.ts",
+    "eval:changes": "tsx eval/changes.ts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

@@ -1,0 +1,963 @@
+{
+ "checker": "keywords",
+ "set": "changes",
+ "model": null,
+ "date": "2026-12-24",
+ "runs": 1,
+ "total": 80,
+ "right": 80,
+ "missedAKind": 0,
+ "pickedAWrongKind": 0,
+ "sentences": [
+  {
+   "id": 1,
+   "text": "ابني مش هيروح الحضانة بكرة",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 2,
+   "text": "مش رايحين النادي النهارده",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 3,
+   "text": "المدرسة قافلة بكرة",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 4,
+   "text": "بكرة أجازة من المدرسة",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 5,
+   "text": "مفيش حضانة الأسبوع ده",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 6,
+   "text": "هنفضل في البيت النهارده ومش هننزل",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 7,
+   "text": "هنبات عند تيتة النهارده",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 8,
+   "text": "رايحين المصيف الأسبوع الجاي",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 9,
+   "text": "هننقل شقة جديدة الشهر الجاي",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 10,
+   "text": "هيبدأ مدرسة جديدة يوم الأحد",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 11,
+   "text": "هنروح فرح خالته يوم الجمعة",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 12,
+   "text": "خالته جاية تزورنا بالليل",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 13,
+   "text": "عندنا عزومة بكرة في البيت",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 14,
+   "text": "ولاد عمه هييجوا يلعبوا معاه",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 15,
+   "text": "تيتة هتيجي تقعد معانا أسبوع",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 16,
+   "text": "فيه ناس هتيجي تصلح التكييف في البيت",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 17,
+   "text": "باباه مسافر في شغل أسبوعين",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 18,
+   "text": "ماما عيانة ومش هتقدر توصله النهارده",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 19,
+   "text": "المدرّسة بتاعته واخدة إجازة",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 20,
+   "text": "صاحبه مش جاي النهارده",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 21,
+   "text": "فيه مدرّس جديد هيدخل الفصل",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 22,
+   "text": "هتبقى فيه جليسة جديدة بكرة",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 23,
+   "text": "الأخصائية اتغيرت، فيه واحدة تانية",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 24,
+   "text": "سواق الباص اتغير",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 25,
+   "text": "التمرين هيبدأ الساعة خمسة بدل أربعة",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 26,
+   "text": "معاد الجلسة اتغير ليوم التلات",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 27,
+   "text": "هنصحى بدري بكرة",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 28,
+   "text": "الغدا هيتأخر النهارده",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 29,
+   "text": "جلسة التخاطب اتنقلت ليوم تاني",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 30,
+   "text": "الرحلة اتلغت عشان المطر",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 31,
+   "text": "مش هينفع نعمل عيد الميلاد",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 32,
+   "text": "التمرين اتلغى النهارده",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 33,
+   "text": "عندنا كشف عند دكتور العيون",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 34,
+   "text": "هياخد تطعيم بكرة",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 35,
+   "text": "هنقص شعره يوم الخميس",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 36,
+   "text": "هنعمل تحليل دم",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 37,
+   "text": "مش هنروح النادي، هنروح السينما بدالها",
+   "situations": [
+    "NOT_GOING",
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NOT_GOING",
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 38,
+   "text": "المدرّسة هتغيب، وهييجي مدرّس تاني مكانها",
+   "situations": [
+    "PERSON_AWAY",
+    "NEW_PERSON"
+   ],
+   "got": [
+    "PERSON_AWAY",
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 39,
+   "text": "العربية عطلانة فهنركب المترو",
+   "situations": [],
+   "got": [],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 40,
+   "text": "جبنا كنبة جديدة للصالة",
+   "situations": [],
+   "got": [],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 41,
+   "text": "No nursery tomorrow",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 42,
+   "text": "School is closed on Monday because of the snow",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 43,
+   "text": "He isn't going to swimming this week",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 44,
+   "text": "We're staying home today instead of going to the park",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 45,
+   "text": "She has a day off school on Friday",
+   "situations": [
+    "NOT_GOING"
+   ],
+   "got": [
+    "NOT_GOING"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 46,
+   "text": "We're spending the night at Grandpa's",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 47,
+   "text": "We're moving house next month",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 48,
+   "text": "He starts at a new school on Sunday",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 49,
+   "text": "We will be staying in a hotel for a week",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 50,
+   "text": "There is a school trip to the zoo",
+   "situations": [
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 51,
+   "text": "My sister and her kids are coming for dinner",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 52,
+   "text": "Some friends will stop by this evening",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 53,
+   "text": "Grandma is staying with us for a week",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 54,
+   "text": "A plumber is coming to fix the sink",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 55,
+   "text": "We're having people over on Saturday",
+   "situations": [
+    "VISITORS"
+   ],
+   "got": [
+    "VISITORS"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 56,
+   "text": "Dad is on a work trip until Thursday",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 57,
+   "text": "Her teacher is off sick",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 58,
+   "text": "Mum has to work late tonight, so she won't be home for bedtime",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 59,
+   "text": "His best friend is on holiday",
+   "situations": [
+    "PERSON_AWAY"
+   ],
+   "got": [
+    "PERSON_AWAY"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 60,
+   "text": "There will be a different teacher tomorrow",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 61,
+   "text": "Someone new is driving the bus",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 62,
+   "text": "A babysitter he hasn't met is coming tonight",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 63,
+   "text": "He is getting a new speech therapist",
+   "situations": [
+    "NEW_PERSON"
+   ],
+   "got": [
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 64,
+   "text": "Swimming is at five instead of four",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 65,
+   "text": "The class was moved to Wednesday",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 66,
+   "text": "We have to wake up early tomorrow",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 67,
+   "text": "Dinner will be late tonight",
+   "situations": [
+    "TIME_MOVED"
+   ],
+   "got": [
+    "TIME_MOVED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 68,
+   "text": "The party is off",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 69,
+   "text": "We can't go to the beach any more because of the rain",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 70,
+   "text": "Football practice got cancelled",
+   "situations": [
+    "CANCELLED"
+   ],
+   "got": [
+    "CANCELLED"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 71,
+   "text": "She is getting her shots on Tuesday",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 72,
+   "text": "We're seeing the eye doctor in the morning",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 73,
+   "text": "He needs a blood test",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 74,
+   "text": "It's time for a haircut",
+   "situations": [
+    "APPOINTMENT"
+   ],
+   "got": [
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 75,
+   "text": "No school tomorrow, we're going to the museum",
+   "situations": [
+    "NOT_GOING",
+    "NEW_PLACE"
+   ],
+   "got": [
+    "NOT_GOING",
+    "NEW_PLACE"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 76,
+   "text": "Her teacher is leaving and a new one starts Monday",
+   "situations": [
+    "PERSON_AWAY",
+    "NEW_PERSON"
+   ],
+   "got": [
+    "PERSON_AWAY",
+    "NEW_PERSON"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 77,
+   "text": "The dentist moved our appointment to Thursday",
+   "situations": [
+    "TIME_MOVED",
+    "APPOINTMENT"
+   ],
+   "got": [
+    "TIME_MOVED",
+    "APPOINTMENT"
+   ],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 78,
+   "text": "We bought a new sofa",
+   "situations": [],
+   "got": [],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 79,
+   "text": "The car is broken, so we will take the bus",
+   "situations": [],
+   "got": [],
+   "missed": [],
+   "extra": []
+  },
+  {
+   "id": 80,
+   "text": "He can have pizza tonight",
+   "situations": [],
+   "got": [],
+   "missed": [],
+   "extra": []
+  }
+ ]
+}
