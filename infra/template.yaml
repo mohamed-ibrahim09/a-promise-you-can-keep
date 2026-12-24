@@ -353,7 +353,7 @@ Outputs:
   AppArn:
     Value: !GetAtt App.AppArn
   DeployRoleArn:
-    Description: Save as the GitHub Actions variable AWS_DEPLOY_ROLE_ARN
+    Description: Save as the GitHub Actions secret AWS_DEPLOY_ROLE_ARN
     Value: !GetAtt DeployRole.Arn
   DeployRegion:
     Description: Save as the GitHub Actions variable AWS_REGION

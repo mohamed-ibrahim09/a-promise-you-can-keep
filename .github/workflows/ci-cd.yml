@@ -90,8 +90,8 @@ jobs:
 
   deploy:
     needs: [test, build, families, template]
-    # Skipped until the stack exists and its role is saved as a repository variable.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    # Skipped until the stack exists and its role and region are saved in the repository.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_REGION != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -111,7 +111,8 @@ jobs:
         run: bash .github/aws-cli.sh
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }} # not a password, but it holds the account number and logs are public
+          mask-aws-account-id: true
           aws-region: ${{ vars.AWS_REGION }}
       - name: Deploy the tested build and its migrations
         run: aws amplifygen3 deploy --env "$TARGET" --prebuilt
