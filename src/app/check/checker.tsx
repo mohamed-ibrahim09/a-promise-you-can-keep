@@ -1,16 +1,20 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { EXAMPLES, storedExample } from "@/ai/examples";
 import type { Labelled, Mode } from "@/ai/label";
-import { createCard, markShown, type Card, type CardLines, type Section } from "@/core/card";
+import { createCard, markShown, type Card, type Section } from "@/core/card";
 import { checkCoverage } from "@/core/coverage";
 import { decide } from "@/core/rules";
+import { fromEditable, type EditableLine } from "@/core/saved";
 import { SUPPORTS, type Claim, type Decision, type Gender, type Support } from "@/core/types";
 import { SUPPORT_QUESTIONS } from "@/core/wording";
 import { useLang } from "../shell";
 import { ChildCards } from "./child-cards";
 
 const MAX = 300;
+/** Carries the chosen lines to the sign-in page. It stays in this browser tab. */
+export const DRAFT_KEY = "cards-to-save";
 const T = {
   en: {
     title: "What do you want to promise?", label: "Type it the way you would say it", go: "Check it", busy: "Checking",
@@ -22,7 +26,7 @@ const T = {
     comfort: "This is yours to say.", unchecked: "Not checked. We could not tell what this says, so read it again yourself.",
     ask: "To offer you a line, we need to know what is true this time:", none: "Without one of these, there is no line we can offer. Nothing goes to your child.",
     offer: "You can say:", edit: "Change the words if you like", edited: "You changed this line, so it has not been checked.",
-    use: "Use this line", used: "Added", cards: "Show the cards", cardsHelp: "The lines you chose, one at a time.",
+    use: "Use this line", used: "Added", cards: "Show the cards", cardsHelp: "The lines you chose, one at a time.", save: "Save for later", saveHelp: "Needs an account.",
     error: "The check did not go through. Look at your connection and press Check it again.",
   },
   ar: {
@@ -35,7 +39,7 @@ const T = {
     comfort: "دي كلمتك إنتي.", unchecked: "ما اتراجعتش. مش قادرين نحدد الجملة دي بتقول إيه، فاقريها تاني بنفسك.",
     ask: "علشان نعرض جملة، محتاجين نعرف إيه الحقيقي المرة دي:", none: "من غير حاجة من دول مفيش جملة نقدر نعرضها. مفيش حاجة هتوصل للطفل.",
     offer: "ممكن تقولي:", edit: "غيّري الكلام لو حبيتي", edited: "غيرتي الجملة، يعني دلوقتي ما اتراجعتش.",
-    use: "استخدمي الجملة دي", used: "اتضافت", cards: "اعرضي الكروت", cardsHelp: "الجمل اللي اخترتيها، واحدة واحدة.",
+    use: "استخدمي الجملة دي", used: "اتضافت", cards: "اعرضي الكروت", cardsHelp: "الجمل اللي اخترتيها، واحدة واحدة.", save: "احفظي لبعدين", saveHelp: "محتاجة حساب.",
     error: "المراجعة ما تمتش. شوفي الاتصال ودوسي راجعي تاني.",
   },
 } as const;
@@ -53,7 +57,9 @@ export function Checker() {
   const [parent, setParent] = useState<Gender>("f");
   const [child, setChild] = useState<Gender>("m");
   const [confirmed, setConfirmed] = useState<ReadonlySet<Support>>(new Set());
-  const [chosen, setChosen] = useState<Record<string, { section: Section; line: string }>>({});
+  const [chosen, setChosen] = useState<Record<string, EditableLine>>({});
+  const [shown, setShown] = useState("");
+  const router = useRouter();
   const [card, setCard] = useState<Card | null>(null);
 
   // On a phone the result starts below the screen, so move there when it arrives.
@@ -80,9 +86,14 @@ export function Checker() {
     setChosen({}); // a line may lean on the answer that just changed
   }
   function show() {
-    const lines: Record<Section, string[]> = { changes: [], stays: [], ends: [], choice: [] };
-    for (const c of Object.values(chosen)) lines[c.section].push(c.line);
-    setCard(markShown(createCard(lines as CardLines), new Date().toISOString()));
+    const { lines } = fromEditable(Object.values(chosen));
+    setShown(JSON.stringify(lines));
+    setCard(markShown(createCard(lines), new Date().toISOString()));
+  }
+  function save() {
+    const { lines, needs } = fromEditable(Object.values(chosen));
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ lines, needs, shown: shown === JSON.stringify(lines) }));
+    router.push("/cards");
   }
 
   if (card) return <ChildCards card={card} onClose={() => setCard(null)} />;
@@ -121,10 +132,11 @@ export function Checker() {
               if (s.kind === "unchecked") return <li key={i} className="unchecked"><p className="said" dir="auto">{s.text}</p><p>{t.unchecked}</p></li>;
               const d = decide(s.claim, confirmed, { lang, parent, child });
               return <Found key={i} claim={s.claim} decision={d} t={t} lang={lang} confirmed={confirmed} confirm={confirm}
-                chosen={chosen[i]?.line} choose={(line) => setChosen({ ...chosen, [i]: { section: sectionOf(s.claim), line } })} />;
+                chosen={chosen[i]?.line} choose={(line) => setChosen({ ...chosen, [i]: { section: sectionOf(s.claim), line, need: "support" in d ? d.support : null } })} />;
             })}
           </ol>
           {Object.keys(chosen).length > 0 && <p className="finish"><button type="button" className="main" onClick={show}>{t.cards}</button> {t.cardsHelp}</p>}
+          {Object.keys(chosen).length > 0 && <p className="finish"><button type="button" onClick={save}>{t.save}</button> {t.saveHelp}</p>}
         </>}
       </div>
     </div>

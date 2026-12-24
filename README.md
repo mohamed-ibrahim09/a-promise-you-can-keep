@@ -32,9 +32,20 @@ Needs Node.js 22.12 or newer. No AWS account needed.
 ```bash
 npm ci
 npm run dev        # http://localhost:3000
-npm test           # rules, AI output checks, limits in a real in-memory Postgres
+npm test           # rules, AI output checks, limits and row security in a real in-memory Postgres
 npm run eval       # keyword check on the test sentences
 ```
+
+Sign-in and saved cards need the backend: with Docker running and AWS CLI 2.43 or newer, use `aws amplifygen3 local run` in place of `npm run dev`.
+
+## Saved cards
+
+A parent can make an account and keep cards for another evening.
+
+- **Asked again every time.** A line that leans on "the room is free" cannot be shown until the parent says it is true this evening.
+- **A card the child has seen never changes.** An edit makes a new version, which opens with what is different. The database enforces this, not just the page.
+- **The child's choices stay.** An edit cannot remove the last line under "Your choice".
+- **One family never sees another's cards.** Row level security is on for every table. CI signs up two made-up families on Amplify's own local backend and checks it: [`scripts/check-families.mjs`](scripts/check-families.mjs).
 
 ## Results so far
 
@@ -75,18 +86,22 @@ Deleting the stack keeps the app and its database on purpose. Delete those in th
 |---|---|---|
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
-| Pages | Almost no compute | All three are static files; only a typed check runs code |
+| Pages | Almost no compute | All are static files; only a typed check, or opening saved cards, runs code |
 | AI | At most about $3.30 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.11 in and $0.55 out per million tokens (Claude Haiku 5.5, US profile, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
 
 ## Privacy
 
-Nothing a parent types is stored or logged by this app. The limit keeps a hash of the visitor's address, made with a random value that is replaced each day. There is no sign-up yet.
+Checking a promise stores and logs nothing the parent typed. The limit keeps a hash of the visitor's address, made with a random value that is replaced each day.
+
+An account holds an email, a password hash and the card lines the parent chose to save, which can include their own words. The app asks for no names, no photos, no diagnosis and no age. **Delete my account** removes all of it from the live database at once.
+
+Email addresses are not verified yet, so a mistyped address can open an account but cannot reset its password.
 
 ## Not built yet
 
-Parent sign-in, saved cards, the guest link, and a comparison with a plain AI prompt.
+The guest link, and a comparison with a plain AI prompt.
 
 ## Similar work
 

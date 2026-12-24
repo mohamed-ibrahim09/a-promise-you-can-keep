@@ -3,7 +3,9 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'",
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", 
+  // The Amplify backend has a host of its own, which is not known when the pages are built.
+  `connect-src 'self' ${dev ? "http://localhost:*" : "https://*.backend.amplify.app"}`,
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
 ].join("; ");
 

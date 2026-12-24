@@ -1,0 +1,62 @@
+import { createClient } from "@aws-amplifygen3/backend-client-js";
+import { allLines, openingOf, type Card, type CardLines } from "@/core/card";
+import { parseLines, parseNeeds, type Draft, type Needs } from "@/core/saved";
+
+// Browser only. The parent's own sign-in token goes with every call, and the database decides what they see.
+const connect = (url: string, key: string) => createClient<any>(url, key);
+export type Backend = ReturnType<typeof connect>;
+let client: Promise<Backend> | undefined;
+
+export function backend(): Promise<Backend> {
+  client ??= fetch("/api/backend").then(async (res) => {
+    if (!res.ok) throw new Error("no_backend");
+    const { url, key } = (await res.json()) as { url: string; key: string };
+    return connect(url, key);
+  });
+  client.catch(() => { client = undefined; }); // so the next try asks again
+  return client;
+}
+
+export interface SavedCard { id: string; savedAt: string; needs: Needs; card: Card }
+interface Row { card_id: string; version: number; lines: unknown; needs: unknown; shown_at: string | null; created_at: string }
+
+/** Newest version of each card, with what changed since the version the child saw before it. */
+export function toCards(rows: readonly Row[]): SavedCard[] {
+  const byCard = new Map<string, Row[]>();
+  for (const r of rows) byCard.set(r.card_id, [...(byCard.get(r.card_id) ?? []), r]);
+  return [...byCard].flatMap(([id, list]) => {
+    const [last, before] = list.sort((a, b) => b.version - a.version);
+    const lines = parseLines(last!.lines), needs = parseNeeds(last!.needs);
+    if (!lines || !needs) return [];
+    const old = before && parseLines(before.lines);
+    return [{ id, savedAt: last!.created_at, needs, card: { version: last!.version, lines, shownAt: last!.shown_at, opening: old ? openingOf(allLines(old), allLines(lines)) : null } }];
+  }).sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+}
+
+const must = <T>({ data, error }: { data: T; error: { message?: string; code?: string } | null }): T => {
+  if (error) throw new Error(/card_\w+/.exec(error.message ?? "")?.[0] ?? error.code ?? "failed");
+  return data;
+};
+
+export const loadCards = async (b: Backend) =>
+  toCards(must(await b.from("card_versions").select("card_id, version, lines, needs, shown_at, created_at").order("created_at", { ascending: false })) as Row[]);
+export const saveDraft = async (b: Backend, d: Draft) =>
+  must(await b.rpc("save_card", { p_lines: d.lines, p_needs: d.needs, p_shown: d.shown })) as string;
+export const changeCard = async (b: Backend, c: SavedCard, lines: CardLines, needs: Needs) =>
+  must(await b.rpc("change_card", { p_card: c.id, p_version: c.card.version, p_lines: lines, p_needs: needs })) as number;
+
+/** Freezes this version. Called before the child sees it, never after. */
+export async function markCardShown(b: Backend, c: SavedCard) {
+  if (c.card.shownAt) return;
+  const rows = must(await b.from("card_versions").update({ shown_at: new Date().toISOString() }).eq("card_id", c.id).eq("version", c.card.version).select("version")) as unknown[];
+  if (!rows.length) throw new Error("card_missing");
+}
+export async function deleteCard(b: Backend, id: string) {
+  must(await b.from("cards").delete().eq("id", id).select("id"));
+}
+export async function deleteAccount(b: Backend) {
+  const { data } = await b.auth.getSession();
+  const res = await fetch("/api/account", { method: "DELETE", headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` } });
+  if (!res.ok) throw new Error("failed");
+  await b.auth.signOut().catch(() => {});
+}

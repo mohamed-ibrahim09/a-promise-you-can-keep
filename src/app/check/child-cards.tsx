@@ -1,11 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type Card, type Section } from "@/core/card";
+import type { Lang } from "@/core/types";
 import { useLang } from "../shell";
 
+export const HEADS: Record<Lang, Record<Section, string>> = {
+  en: { changes: "What changes", stays: "What stays", ends: "When it ends", choice: "Your choice" },
+  ar: { changes: "إيه اللي هيتغير", stays: "إيه اللي زي ما هو", ends: "هتخلص إمتى", choice: "اختيارك" },
+};
 const T = {
-  en: { head: { changes: "What changes", stays: "What stays", ends: "When it ends", choice: "Your choice" }, read: "Read aloud", back: "Back", next: "Next", close: "Close the cards", of: "of", draft: "Draft wording. Adults only for now." },
-  ar: { head: { changes: "إيه اللي هيتغير", stays: "إيه اللي زي ما هو", ends: "هتخلص إمتى", choice: "اختيارك" }, read: "اقرا بصوت", back: "اللي قبلها", next: "اللي بعدها", close: "اقفلي الكروت", of: "من", draft: "الكلام مسودة. للكبار بس دلوقتي." },
+  en: { removed: "Before", changed: "What is new", same: "Still the same", read: "Read aloud", back: "Back", next: "Next", close: "Close the cards", of: "of", draft: "Draft wording. Adults only for now." },
+  ar: { removed: "قبل كده", changed: "إيه الجديد", same: "لسه زي ما هو", read: "اقرا بصوت", back: "اللي قبلها", next: "اللي بعدها", close: "اقفلي الكروت", of: "من", draft: "الكلام مسودة. للكبار بس دلوقتي." },
 } as const;
 
 /** One plain picture per section: a door opening, a house, a clock, a raised hand. */
@@ -19,7 +24,16 @@ const PICTURES: Record<Section, string> = {
 export function ChildCards({ card, onClose }: { card: Card; onClose: () => void }) {
   const lang = useLang();
   const t = T[lang];
-  const pages = SECTIONS.flatMap((s) => card.lines[s].map((line) => ({ section: s, line })));
+  // A new version opens with what is different, then what is not. Together they are the whole card.
+  // "Before" and not "Not any more": a reworded line must not sound like a right was taken away.
+  const { opening } = card;
+  const pages: { head: string; picture: Section; line: string }[] = opening
+    ? [
+        ...opening.removed.map((line) => ({ head: t.removed, picture: "changes" as const, line })),
+        ...opening.changed.map((line) => ({ head: t.changed, picture: "changes" as const, line })),
+        ...opening.same.map((line) => ({ head: t.same, picture: "stays" as const, line })),
+      ]
+    : SECTIONS.flatMap((s) => card.lines[s].map((line) => ({ head: HEADS[lang][s], picture: s, line })));
   const [i, setI] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const page = pages[i]!;
@@ -35,8 +49,8 @@ export function ChildCards({ card, onClose }: { card: Card; onClose: () => void 
   return (
     <div className="card">
       <p className="draft">{t.draft}</p>
-      <h1 ref={heading} tabIndex={-1}>{t.head[page.section]}</h1>
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d={PICTURES[page.section]} /></svg>
+      <h1 ref={heading} tabIndex={-1}>{page.head}</h1>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d={PICTURES[page.picture]} /></svg>
       <p className="sentence" dir="auto">{page.line}</p>
       <button type="button" onClick={read}>{t.read}</button>
       <div className="turn">

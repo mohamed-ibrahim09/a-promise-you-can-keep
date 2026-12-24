@@ -6,7 +6,9 @@
     "output_directory": ".amplify"
   },
   "backend": {
-    // Sign-up stays closed until the parent screens exist.
-    "auth": { "emailAndPassword": { "enabled": true, "disableSignUp": true } }
+    "auth": {
+      "appName": "A Promise You Can Keep",
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 }
+    }
   }
 }

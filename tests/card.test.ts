@@ -38,6 +38,13 @@ describe("a card the child has seen", () => {
 });
 
 describe("a card nobody has seen", () => {
+  it("still compares with what the child saw last, after a second edit", () => {
+    const shown = markShown(createCard(lines), "2026-12-26T19:00:00Z");
+    const first = revise(shown, { ...lines, stays: ["I am here all evening."] });
+    const second = revise(first, { ...lines, stays: ["I am in the kitchen."] });
+    expect(second.version).toBe(2);
+    expect(second.opening).toEqual({ changed: ["I am in the kitchen."], same: [...lines.changes, ...lines.ends, ...lines.choice], removed: ["Your bedtime is the same."] });
+  });
   it("can be edited without a new version", () => {
     const draft = createCard(lines);
     const next = revise(draft, { ...lines, stays: ["I am here all evening."] });

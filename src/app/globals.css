@@ -90,6 +90,22 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .turn { display: flex; align-items: center; gap: 1rem; }
 .quiet { border-color: transparent; text-decoration: underline; text-underline-offset: .3em; }
 
+.sign { max-width: 26rem; gap: 1.1rem; }
+.sign label { display: grid; gap: .35rem; width: 100%; font-weight: 500; }
+.sign label span { font-weight: 350; font-size: .92rem; }
+.sign input { width: 100%; font: inherit; font-size: 1.1rem; color: inherit; background: var(--paper); border: 1.5px solid #5d7d96; border-radius: 10px; padding: .6rem .9rem; min-height: 2.9rem; }
+.other { display: flex; flex-wrap: wrap; gap: .5rem .7rem; }
+.sign .other { margin-inline-start: -1.2rem; }
+.mine dl { margin: 0; display: grid; gap: .9rem; }
+.mine dt { font-size: .92rem; }
+.mine dd { margin: 0; font-size: 1.2rem; font-weight: 450; }
+.editing { width: 100%; }
+.editing .offer label { display: grid; gap: .4rem; }
+.editing .offer .quiet { justify-self: start; margin-inline-start: -1.2rem; }
+.sure { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.sure p { width: 100%; font-weight: 500; }
+.danger { background: #8c2b2f; border-color: #8c2b2f; color: #fff; }
+
 .evidence h2 { margin-top: 1.2rem; }
 .evidence ul { margin: 0; padding-inline-start: 1.3rem; display: grid; gap: .35rem; }
 .evidence li[dir] { unicode-bidi: plaintext; text-align: start; }

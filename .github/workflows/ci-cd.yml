@@ -56,6 +56,30 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Sign-in and row security on Amplify's own backend, in Docker, thrown away afterwards.
+  families:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: bash .github/aws-cli.sh
+      - name: Start the backend and the site
+        env: { PORT: 3000 }
+        run: |
+          nohup aws amplifygen3 local run > local-run.log 2>&1 &
+          for _ in $(seq 90); do
+            curl -fs --max-time 5 http://localhost:3000/api/backend && exit 0
+            sleep 2
+          done
+          cat local-run.log; exit 1
+      - run: node scripts/check-families.mjs http://localhost:3000
+      - if: failure()
+        run: cat local-run.log
+
   template:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -65,7 +89,7 @@ jobs:
       - run: pipx run cfn-lint==1.64.0 infra/template.yaml
 
   deploy:
-    needs: [test, build, template]
+    needs: [test, build, families, template]
     # Skipped until the stack exists and its role is saved as a repository variable.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
@@ -84,14 +108,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: site, path: .amplify }
       - name: Make sure the AWS CLI has amplifygen3 (2.43 or newer)
-        working-directory: ${{ runner.temp }}
-        run: |
-          have=$(aws --version | sed -E 's#aws-cli/([0-9.]+).*#\1#')
-          if [ "$(printf '%s\n2.43.0\n' "$have" | sort -V | head -1)" != 2.43.0 ]; then
-            curl -fsSo awscli.zip https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
-            unzip -q awscli.zip && sudo ./aws/install --update
-          fi
-          aws --version
+        run: bash .github/aws-cli.sh
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}

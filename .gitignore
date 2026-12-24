@@ -13,7 +13,6 @@ next-env.d.ts
 coverage/
 test-results/
 playwright-report/
-.claude/
 .DS_Store
 
 # Written by next dev

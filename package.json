@@ -16,6 +16,7 @@
     "eval": "tsx eval/run.ts"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1197.0",
     "@aws-sdk/credential-providers": "^3.1197.0",
