@@ -7,7 +7,7 @@
   },
   "backend": {
     "auth": {
-      "appName": "A Promise You Can Keep",
+      "appName": "As Promised",
       "emailAndPassword": { "enabled": true, "minPasswordLength": 10 }
     }
   }

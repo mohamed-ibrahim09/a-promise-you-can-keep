@@ -1,8 +1,12 @@
-# A Promise You Can Keep
+# As Promised
+
+**زي ما اتفقنا**
 
 Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep.
 
 **Try it: [preview-gxhr--promise-you-can-keep.amplify.app](https://preview-gxhr--promise-you-can-keep.amplify.app)**
+
+The web address, this repository and the AWS stack keep the project's first name, *A Promise You Can Keep*.
 
 A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when the guests will leave. You can say goodbye and go to your room whenever you want."* At 9:20 the guests are still there. The first promise is broken. The second still holds.
 

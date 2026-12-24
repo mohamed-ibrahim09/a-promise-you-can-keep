@@ -7,10 +7,10 @@ import { KeepFocus } from "../keep-focus";
 import { useSettings } from "../lang";
 
 const T = {
-  en: { name: "A Promise You Can Keep", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/change", "Explain a change"], ["/medicine", "Medicine times"], ["/cards", "My cards"]], tested: "What we tested, and what we missed",
+  en: { name: "As Promised", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/change", "Explain a change"], ["/medicine", "Medicine times"], ["/cards", "My cards"]], tested: "What we tested, and what we missed",
     other: "عربي", skip: "Skip to content", menu: "Pages",
     foot: "The wording is a draft. No autism specialist has reviewed it yet, so please do not use it with a child. Every name and story here is made up." },
-  ar: { name: "وعد تقدري عليه", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/change", "احكي عن تغيير"], ["/medicine", "مواعيد الدوا"], ["/cards", "كروتي"]], tested: "جربنا إيه، وفاتنا إيه",
+  ar: { name: "زي ما اتفقنا", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/change", "احكي عن تغيير"], ["/medicine", "مواعيد الدوا"], ["/cards", "كروتي"]], tested: "جربنا إيه، وفاتنا إيه",
     other: "English", skip: "على المحتوى على طول", menu: "الصفحات",
     foot: "الكلام هنا مسودة. لسه مفيش متخصص في التوحد راجعه، فبلاش استخدامه مع طفل. كل الأسماء والحكايات هنا من الخيال." },
 } as const;
