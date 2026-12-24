@@ -59,8 +59,9 @@ The keyword check offered another line for 20 of 23 sentences that promise too m
    ```bash
    aws cloudformation deploy --region us-east-1 --stack-name promise-you-can-keep --template-file infra/template.yaml --parameter-overrides file://infra/parameters.json --capabilities CAPABILITY_IAM
    ```
+   In an account that has never used Amplify Gen 3, the first try can fail with "Unable to assume the role 'AmplifyGen3ServiceRole'". Amplify has just made that role and it is not ready yet. Delete the rolled-back stack and run the command again.
 4. Save the stack's `DeployRoleArn` and `DeployRegion` outputs as the GitHub Actions variables `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION`.
-5. Call the model once in the Bedrock console. The first call to a Marketplace model subscribes the account, and the app's role is not allowed to do that.
+5. Check that your account may use the model. Anthropic models are refused for accounts in countries Anthropic does not support, and the app then stays on "basic check only". To use another model, change `BedrockProfileId` and `BedrockModelId`.
 
 Deleting the stack keeps the app and its database on purpose. Delete those in the Amplify console.
 
