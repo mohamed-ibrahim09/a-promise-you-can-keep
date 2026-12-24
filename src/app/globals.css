@@ -75,7 +75,9 @@ mark { background: var(--lamp); color: inherit; padding: .08em .3em; border-radi
   .slips .slip:last-child { margin-block-start: -.6rem; margin-inline-start: 2.4rem; }
 }
 
-.night { background: var(--night); color: #eef5fa; margin-inline: calc(50% - 50vw); padding: 3rem max(1.1rem, 50vw - 33rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; overflow-x: clip; justify-items: center; text-align: center; }
+/* The dark colour runs to both edges of the screen. The border image paints all of it and adds no width, so the page never scrolls sideways.
+   The background stays inside: painted to the same edge, it would leave a hairline there. */
+.night { background: var(--night) content-box; border-image: linear-gradient(var(--night) 0 0) fill 0 / 0 / 0 100vw; color: #eef5fa; margin-inline: -1.1rem; padding: 3rem 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; overflow-x: clip; justify-items: center; text-align: center; }
 .night :focus-visible { outline-color: var(--lamp); }
 .night h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem); }
 .times { display: flex; gap: .6rem; margin-block: .6rem 1.4rem; width: min(100%, 32rem); }
