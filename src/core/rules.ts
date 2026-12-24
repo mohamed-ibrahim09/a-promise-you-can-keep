@@ -13,7 +13,8 @@ const CERTAIN =
   /\b(promis\w*|definitely|certainly|guarantee\w*|for sure|always|so (it|she|he|they) will)\b|وعد|أكيد|اكيد|مضمون|بالتأكيد/iu;
 
 /** The label alone is not trusted: the words have to be in the sentence. */
-export const admitsDoubt = (text: string) => DOUBT.test(text) && !CERTAIN.test(text);
+export const soundsCertain = (text: string) => CERTAIN.test(text);
+export const admitsDoubt = (text: string) => DOUBT.test(text) && !soundsCertain(text);
 
 /**
  * The AI labels, this function decides, wording.ts writes.

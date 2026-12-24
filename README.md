@@ -25,6 +25,17 @@ Works in Egyptian Arabic (right to left) and English. An entry for AWS **Amplify
 
 If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". The demo needs neither the AI nor the database.
 
+## Explaining a change
+
+On **Explain a change**, a parent describes what will be different: *"We are not going to school tomorrow. We are going to Grandma's."* The app puts together cards for it.
+
+- **The AI only picks.** It chooses up to three kinds of change from a fixed list of eight. Any other answer is thrown away. The parent can correct the choice.
+- **The sentences are in [`src/core/changes.ts`](src/core/changes.ts).** The one exception is a card that quotes the parent's own words as the plan, marked as not checked. It is left out when a simple keyword check finds something no plan can decide, such as pain.
+- **A card that promises something waits** until the parent says it is true this time.
+- **The parent reads every card first,** and can reword it or take it out.
+
+How often the AI picks the right kind has not been measured yet.
+
 ## Run it
 
 Needs Node.js 22.12 or newer. No AWS account needed.

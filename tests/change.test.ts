@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from "vitest";
+import { basicSituations, canQuoteAsPlan, CHANGE_EXAMPLES, parseSituations, pickSituations } from "../src/ai/change";
+import { CHANGE_LINES, linesFor, SITUATIONS, supportsAsked, type Situation } from "../src/core/changes";
+
+const json = (situations: unknown) => JSON.stringify({ situations });
+const input = "Uncle Sami moved the party.";
+
+describe("the AI only picks from the list", () => {
+  it("accepts known situations once each", () => expect(parseSituations(json(["VISITORS", "VISITORS"]))).toEqual(["VISITORS"]));
+  it("accepts an empty list", () => expect(parseSituations(json([]))).toEqual([]));
+  it.each([
+    ["not JSON", "Sure! Here are your cards"], ["no list", "{}"], ["null", "null"],
+    ["an unknown situation", json(["PARTY"])], ["a sentence", json(["It will be fun"])],
+    ["one bad among good", json(["VISITORS", 1])], ["too many", json(SITUATIONS.slice(0, 4))],
+  ])("rejects %s", (_, raw) => expect(parseSituations(raw)).toBeNull());
+  it("ignores extra text, so AI words can never reach a card", () =>
+    expect(parseSituations(JSON.stringify({ situations: ["VISITORS"], line: "They leave at nine" }))).toEqual(["VISITORS"]));
+});
+
+describe("limits and outages", () => {
+  it("uses the AI when allowed", async () =>
+    expect(await pickSituations(input, { allow: async () => true, ask: async () => json(["TIME_MOVED"]) })).toEqual({ mode: "ai", situations: ["TIME_MOVED"] }));
+  it("shows no cards when the AI answer is invalid", async () =>
+    expect(await pickSituations(input, { allow: async () => true, ask: async () => "oops" })).toEqual({ mode: "ai", situations: [] }));
+  it.each([
+    ["over the limit", async () => false],
+    ["when the limit cannot be read", async () => { throw new Error("db asleep"); }],
+  ])("never calls the AI %s", async (_, allow) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const ask = vi.fn(async () => json([]));
+    expect((await pickSituations(input, { allow, ask })).mode).toBe("basic");
+    expect(ask).not.toHaveBeenCalled();
+  });
+  it("falls back when Bedrock is down, without logging the message", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await pickSituations(input, { allow: async () => true, ask: async () => { throw new Error(input); } })).mode).toBe("basic");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("Sami");
+  });
+  it.each(CHANGE_EXAMPLES)("answers the stored example alone: $text", async ({ text, situations }) => {
+    const allow = vi.fn(async () => true);
+    expect(await pickSituations(text, { allow, ask: async () => "" })).toEqual({ mode: "example", situations });
+    expect(allow).not.toHaveBeenCalled();
+    expect(canQuoteAsPlan(text)).toBe(true);
+  });
+});
+
+describe("basic check", () => {
+  it.each<[string, Situation[]]>([
+    ...CHANGE_EXAMPLES.map((e): [string, Situation[]] => [e.text, e.situations]),
+    ["The trip is cancelled", ["CANCELLED", "NEW_PLACE"]],
+    ["الضيوف جايين بكرة", ["VISITORS"]],
+    ["بابا هيسافر", ["PERSON_AWAY"]],
+    ["التمرين اتأجل", ["TIME_MOVED"]],
+    ["We are not going to the club", ["NOT_GOING"]],
+    ["Blue bananas", []],
+  ])("%s", (text, want) => expect(basicSituations(text)).toEqual(want));
+});
+
+describe("the lines", () => {
+  it("offers nothing when no situation is known", () => expect(linesFor([])).toEqual([]));
+  it("never repeats a line two situations share", () => {
+    const said = linesFor([...SITUATIONS]).map((l) => l.say({ lang: "en", parent: "f", child: "m" }));
+    expect(new Set(said).size).toBe(said.length);
+  });
+  it("asks before every line that promises what the parent will do", () => {
+    for (const s of SITUATIONS) for (const l of linesFor([s])) {
+      const en = l.say({ lang: "en", parent: "f", child: "m" });
+      if (/\bI will\b|together|my hand|your room/.test(en)) expect(l.need, en).not.toBeNull();
+      if (l.need) expect(supportsAsked([l])).toEqual([l.need]);
+    }
+  });
+  it("never leaves an unknown without a next step", () => {
+    for (const s of SITUATIONS) for (const l of CHANGE_LINES[s]) {
+      const en = l.say({ lang: "en", parent: "f", child: "m" });
+      if (en.includes("I don't know")) expect(en).toMatch(/I will (tell you|stay with you)/);
+    }
+  });
+  it("has Arabic for every line, in all four gender mixes", () => {
+    for (const l of linesFor([...SITUATIONS])) for (const parent of ["m", "f"] as const) for (const child of ["m", "f"] as const) {
+      expect(l.say({ lang: "ar", parent, child })).toMatch(/^[^a-z]*[\u0600-\u06FF][^a-z]*$/i);
+    }
+  });
+});
+
+describe("the parent's own words", () => {
+  it.each(["The needle won't hurt", "I promise we are going to the park", "الحقنة مش هتوجع", "هتحب المكان الجديد", ""])(
+    "are not offered as a plan: %s", (text) => expect(canQuoteAsPlan(text)).toBe(false));
+});

@@ -17,10 +17,10 @@ export function LangProvider({ children }: { children: ReactNode }) {
 }
 
 const T = {
-  en: { name: "A Promise You Can Keep", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/cards", "My cards"], ["/evidence", "Test results"]],
+  en: { name: "A Promise You Can Keep", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/change", "Explain a change"], ["/cards", "My cards"], ["/evidence", "Test results"]],
     other: "عربي", skip: "Skip to content", menu: "Pages",
     foot: "The wording is a draft. No autism specialist has reviewed it yet, so please do not use it with a child. Every name and story here is made up." },
-  ar: { name: "وعد تقدري عليه", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/cards", "كروتي"], ["/evidence", "نتايج التجارب"]],
+  ar: { name: "وعد تقدري عليه", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/change", "احكي عن تغيير"], ["/cards", "كروتي"], ["/evidence", "نتايج التجارب"]],
     other: "English", skip: "روح للمحتوى", menu: "الصفحات",
     foot: "الكلام هنا مسودة. لسه مفيش متخصص في التوحد راجعه، فمن فضلك متستخدموش مع طفل. كل الأسماء والحكايات هنا من الخيال." },
 } as const;

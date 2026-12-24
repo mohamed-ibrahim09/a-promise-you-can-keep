@@ -80,6 +80,10 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .questions button { margin-inline-end: .5rem; }
 .questions button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .found .offer { display: grid; gap: .4rem; width: 100%; }
+.made { display: grid; gap: 1.2rem; margin-top: 1.4rem; }
+.kinds legend { padding: 0; margin-bottom: .6rem; font-weight: 500; }
+.kinds button { margin: 0 0 .5rem; margin-inline-end: .5rem; border-color: #5d7d96; font-weight: 400; }
+.kinds button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 500; }
 .problem { color: #8c2b2f; font-weight: 500; }
 
 .card { min-height: 78vh; display: grid; align-content: center; justify-items: center; gap: 1.4rem; text-align: center; padding-block: 1rem; }
