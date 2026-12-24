@@ -8,9 +8,9 @@ import { useSettings } from "../../lang";
 import { HEADS } from "./child-cards";
 
 const T = {
-  en: { title: "Add what is sure this time", starters: "Tap only what is true. These come from you, so they never depend on a guest.", write: "Write a line of your own", where: "Where does it go?", line: "Your line", note: "Your own words are not checked.",
+  en: { title: "Add what is sure this time", starters: "Tap only what is true. These come from you, so they depend on nobody else.", write: "Write a line of your own", where: "Where does it go?", line: "Your line", note: "Your own words are not checked.",
     add: "Add this line", warn: "This sounds like something other people decide. Check it as a promise first, or reword it.", anyway: "Add it anyway", cancel: "Cancel" },
-  ar: { title: "إضافة اللي أكيد المرة دي", starters: "المهم الجملة تبقى حقيقية. الجمل دي منك، فمش متوقفة على أي ضيف.", write: "كتابة جملة من عندك", where: "مكانها فين؟", line: "الجملة", note: "الكلام اللي من عندك ما بنراجعوش.",
+  ar: { title: "إضافة اللي أكيد المرة دي", starters: "المهم الجملة تبقى حقيقية. الجمل دي منك، فمش متوقفة على حد تاني.", write: "كتابة جملة من عندك", where: "مكانها فين؟", line: "الجملة", note: "الكلام اللي من عندك ما بنراجعوش.",
     add: "إضافة الجملة", warn: "الجملة دي شكلها حاجة ناس تانية بتقررها. الأحسن تتراجع كوعد الأول، أو الكلام يتغير.", anyway: "إضافتها برضه", cancel: "إلغاء" },
 } as const;
 

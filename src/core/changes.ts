@@ -1,5 +1,5 @@
 import type { Mode } from "../ai/label";
-import type { Card, Section } from "./card";
+import { SECTIONS, type Card, type Section } from "./card";
 import { parseLines } from "./saved";
 import { SUPPORT_LINES, swapSentence } from "./wording";
 import { SUPPORTS, type ClaimType, type Gender, type Lang, type Support, type Voice } from "./types";
@@ -112,13 +112,16 @@ export interface ChangeWork {
   /** Both go by the offered sentence, so a different sentence starts fresh. */
   edits: Record<string, string>;
   removed: string[];
+  /** Lines the parent wrote, or took from the starters. A starter follows who speaks and who listens. */
+  own: { section: Section; line: string; starter?: number }[];
   /** What the child saw last. */
   shown: Card | null;
 }
-export const newChange = (text: string, mode: Mode, kinds: Situation[]): ChangeWork => ({ text, mode, kinds, answers: {}, edits: {}, removed: [], shown: null });
+export const newChange = (text: string, mode: Mode, kinds: Situation[]): ChangeWork => ({ text, mode, kinds, answers: {}, edits: {}, removed: [], own: [], shown: null });
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const listOf = (v: unknown, allowed?: readonly string[]): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string" && (!allowed || allowed.includes(x)));
+const isOwn = (o: unknown) => isRecord(o) && listOf([o.section], SECTIONS) && typeof o.line === "string" && o.line.trim() !== "" && (o.starter === undefined || Number.isInteger(o.starter));
 /** Read back from this tab's own storage, so it is checked like any outside input. */
 export function parseChangeWork(raw: string | null): ChangeWork | null {
   let v: unknown;
@@ -126,11 +129,12 @@ export function parseChangeWork(raw: string | null): ChangeWork | null {
   if (!isRecord(v) || typeof v.text !== "string" || !v.text.trim() || !["example", "ai", "basic"].includes(String(v.mode))) return null;
   if (!listOf(v.kinds, SITUATIONS) || !listOf(v.removed) || !isRecord(v.edits) || !listOf(Object.values(v.edits)) || !isRecord(v.answers)) return null;
   if (!listOf(Object.keys(v.answers), SUPPORTS) || !Object.values(v.answers).every((a) => typeof a === "boolean")) return null;
+  if (!Array.isArray(v.own) || !v.own.every(isOwn)) return null;
   let shown: Card | null = null;
   if (v.shown !== null) {
     const lines = isRecord(v.shown) ? parseLines(v.shown.lines) : null;
     if (!isRecord(v.shown) || !lines || !Number.isInteger(v.shown.version)) return null;
     shown = { version: v.shown.version as number, lines, shownAt: typeof v.shown.shownAt === "string" ? v.shown.shownAt : null, opening: null };
   }
-  return { text: v.text, mode: v.mode as Mode, kinds: v.kinds as Situation[], answers: v.answers as ChangeWork["answers"], edits: v.edits as Record<string, string>, removed: v.removed, shown };
+  return { text: v.text, mode: v.mode as Mode, kinds: v.kinds as Situation[], answers: v.answers as ChangeWork["answers"], edits: v.edits as Record<string, string>, removed: v.removed, own: v.own as ChangeWork["own"], shown };
 }

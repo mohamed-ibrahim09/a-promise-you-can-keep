@@ -38,7 +38,7 @@ On **Explain a change**, a parent describes what will be different: *"We are not
 - **The AI only picks.** It chooses up to three kinds of change from a fixed list of eight. Any other answer is thrown away. The parent can correct the choice.
 - **The sentences are in [`src/core/changes.ts`](src/core/changes.ts).** The one exception is a card that quotes the parent's own words as the plan, marked as not checked. It is left out when a simple keyword check finds something no plan can decide, such as pain or when guests leave.
 - **A card that promises something waits** until the parent says it is true this time.
-- **The parent reads every card first,** and can reword it or take it out.
+- **The parent reads every card first,** can reword it or take it out, and can add lines of their own.
 
 How often the AI picks the right kind has not been measured yet. Until it is available, simple keyword rules pick. On 60 sentences they were not written with, they got 24 exactly right, found nothing in 32, so the parent has to pick, found only part in 2 and picked a wrong kind in 2. The same AI wrote those sentences and the rules, so this is not a blind test. The sentences are in [`eval/changes-new-2.json`](eval/changes-new-2.json).
 

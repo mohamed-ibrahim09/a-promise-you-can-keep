@@ -105,7 +105,7 @@ describe("the parent's own words", () => {
 
 describe("what the tab keeps of a parent's work", () => {
   const lines = { changes: ["We had a plan."], stays: [], ends: [], choice: ["You can tell me."] };
-  const work: ChangeWork = { ...newChange("No club on Friday", "basic", [...SITUATIONS]), answers: { TELL_CHANGES: true, ROOM_FREE: false }, edits: { "We had a plan.": "The club is closed." }, removed: ["You can tell me."],
+  const work: ChangeWork = { ...newChange("No club on Friday", "basic", [...SITUATIONS]), answers: { TELL_CHANGES: true, ROOM_FREE: false }, edits: { "We had a plan.": "The club is closed." }, removed: ["You can tell me."], own: [{ section: "stays", line: "Teta will call you at six." }, { section: "choice", line: "You can say no to hugs.", starter: 3 }],
     shown: { version: 2, lines, shownAt: "2026-12-24T18:00:00.000Z", opening: null } };
   const kept = (part: object) => parseChangeWork(JSON.stringify({ ...work, ...part }));
   it("comes back as it was, also with more kinds than the AI may pick", () => {
@@ -114,7 +114,7 @@ describe("what the tab keeps of a parent's work", () => {
   });
   it.each([
     [{ text: "" }], [{ text: 5 }], [{ mode: "magic" }], [{ kinds: ["PARTY"] }], [{ kinds: "VISITORS" }], [{ answers: { MOON: true } }], [{ answers: { ROOM_FREE: "yes" } }],
-    [{ edits: { a: 1 } }], [{ removed: [1] }], [{ shown: {} }], [{ shown: { version: 1, lines: { ...lines, ends: "x" } } }], [{ shown: { version: "1", lines } }],
+    [{ edits: { a: 1 } }], [{ removed: [1] }], [{ own: undefined }], [{ own: [{ section: "later", line: "x" }] }], [{ own: [{ section: "stays", line: " " }] }], [{ own: [{ section: "stays", line: "x", starter: "1" }] }], [{ shown: {} }], [{ shown: { version: 1, lines: { ...lines, ends: "x" } } }], [{ shown: { version: "1", lines } }],
   ])("is dropped whole when a part of it is wrong: %j", (part) => expect(kept(part)).toBeNull());
   it("is nothing when nothing was kept", () => { for (const raw of [null, "", "null", "{", "[]"]) expect(parseChangeWork(raw)).toBeNull(); });
 });

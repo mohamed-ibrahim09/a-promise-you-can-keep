@@ -8,11 +8,12 @@ import { linesFor, newChange, parseChangeWork, SITUATION_NAMES, SITUATIONS, supp
 import { fromEditable } from "@/core/saved";
 import type { Support, Voice } from "@/core/types";
 import { langOf, yes } from "@/core/work";
-import { swapSentence } from "@/core/wording";
+import { STARTERS, swapSentence } from "@/core/wording";
 import { CHANGE_WORK, lastSaved, putDraft, tab } from "../../draft";
 import { PeoplePicker, useSettings } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
+import { AddLine } from "../check/add-line";
 import { ChildCards, HEADS, Picture, Sentences } from "../check/child-cards";
 
 const MAX = 300, WAIT_MS = 15_000;
@@ -23,7 +24,7 @@ const T = {
     sent: "When the AI is on, your words go to Amazon Bedrock to be sorted. We do not store them.",
     try: "Or try one of these", result: "Cards for this change", again: "Edit what I wrote", fresh: "Explain another change", toCards: "Back to the cards",
     mode: { example: "A stored example, so the AI was not used.", ai: "The AI only picked the kind of change. It did not write any line here.", basic: "Basic check only. The AI is not available now, so we only look for certain words and will miss more." },
-    kinds: "Kind of change", fix: "Not right? Change it", unknown: "We could not tell what kind of change this is. Pick what fits.",
+    kinds: "Kind of change", fix: "Not right? Change it", unknown: "We could not tell what kind of change this is. Pick what fits, or write your own lines below.",
     ask: "Some cards promise something, so we need to know what is true this time.", waiting: (n: number) => `Cards still waiting for a yes: ${n}`,
     review: "Read every card before your child does.", own: "Your own words. Not checked.",
     notOwn: "We left your own words out, because they say something no plan can decide.", toCheck: "Check them as a promise",
@@ -36,7 +37,7 @@ const T = {
     sent: "لما الذكاء الاصطناعي يكون شغال، كلامك بيروح Amazon Bedrock علشان يتصنف. إحنا مش بنحفظه.",
     try: "أو جربي واحدة من دول", result: "كروت التغيير ده", again: "تعديل اللي كتبته", fresh: "احكي عن تغيير تاني", toCards: "رجوع للكروت",
     mode: { example: "مثال محفوظ، فالذكاء الاصطناعي ما اشتغلش هنا.", ai: "الذكاء الاصطناعي اختار نوع التغيير بس. مفيش جملة هنا من كتابته.", basic: "مراجعة بسيطة بس. الذكاء الاصطناعي مش متاح دلوقتي، فبندور على كلمات معينة وهتفوتنا حاجات أكتر." },
-    kinds: "نوع التغيير", fix: "مش مظبوط؟ تغييره", unknown: "مش قادرين نحدد نوع التغيير. ممكن اختيار اللي ينطبق.",
+    kinds: "نوع التغيير", fix: "مش مظبوط؟ تغييره", unknown: "مش قادرين نحدد نوع التغيير. ممكن اختيار اللي ينطبق، أو كتابة جمل من عندك تحت.",
     ask: "فيه كروت بتوعد بحاجة، فمحتاجين نعرف إيه اللي هيحصل فعلًا المرة دي.", waiting: (n: number) => `كروت لسه مستنية إجابة بأيوه: ${n}`,
     review: "كل كارت محتاج قراية منك قبل طفلك.", own: "ده كلامك. ما راجعناهوش.",
     notOwn: "ما حطيناش كلامك في كارت، لأن فيه حاجة مفيش خطة تقدر تحددها.", toCheck: "مراجعته كوعد",
@@ -102,16 +103,19 @@ export function Change() {
   function again() { setWriting(true); setTimeout(() => { window.scrollTo(0, 0); box.current?.focus(); }); }
   function startOver() { setFound(null); tab.drop(CHANGE_WORK); setText(""); again(); }
 
-  const { text: said, kinds, answers, edits, removed, shown } = found ?? newChange("", "basic", []);
+  const { text: said, kinds, answers, edits, removed, own, shown } = found ?? newChange("", "basic", []);
   const voice: Voice = { lang: langOf(said), ...people }, confirmed = yes(answers);
   const quotable = canQuoteAsPlan(said);
   const picked = linesFor(SITUATIONS.filter((s) => kinds.includes(s)));
-  const own: ChangeLine = { section: "changes", need: "TELL_CHANGES", say: (v) => swapSentence("PLAN", "TELL_CHANGES", v, said) };
-  const all = quotable && picked.length ? [own, ...picked] : picked;
-  const rows = SECTIONS.flatMap((s) => all.filter((l) => l.section === s && (!l.need || confirmed.has(l.need)))).map((l): Row => {
-    const from = l.say(voice);
-    return { from, line: edits[from] ?? from, section: l.section, need: l.need, own: l === own };
-  });
+  const quote: ChangeLine = { section: "changes", need: "TELL_CHANGES", say: (v) => swapSentence("PLAN", "TELL_CHANGES", v, said) };
+  const all = quotable && picked.length ? [quote, ...picked] : picked;
+  const offered = SECTIONS.flatMap((s) => all.filter((l) => l.section === s && (!l.need || confirmed.has(l.need))));
+  const row = (from: string, r: Omit<Row, "from" | "line">): Row => ({ from, line: edits[from] ?? from, ...r });
+  const rows = [
+    ...offered.map((l) => row(l.say(voice), { section: l.section, need: l.need, own: l === quote })),
+    // Last, so a new one shows up right above the place it was written.
+    ...own.map((o) => row(STARTERS[o.starter ?? -1]?.line(voice) ?? o.line, { section: o.section, need: null, own: o.starter === undefined })),
+  ].filter((r, i, list) => list.findIndex((x) => x.from === r.from) === i);
   const { lines, needs } = fromEditable(rows.filter((r) => !removed.includes(r.from)));
   const now = JSON.stringify(lines), left = MAX - text.length;
 
@@ -132,6 +136,8 @@ export function Change() {
     if (words === null) delete next[from]; else next[from] = words;
     change({ edits: next });
   }
+  /** The same words again bring their card back. */
+  const add = (section: Section, line: string, starter?: number) => change({ own: [...own.filter((o) => o.line !== line), { section, line, starter }], removed: removed.filter((r) => r !== line) });
   const setOut = (from: string, out: boolean) => change({ removed: [...removed.filter((r) => r !== from), ...(out ? [from] : [])] });
 
   return <>
@@ -179,19 +185,20 @@ export function Change() {
           </div>}
         </section>
 
-        {all.length > 0 && <>
+        {all.length + own.length > 0 && <>
           <p className="who">{t.review}</p>
-          {!quotable && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
+          {!quotable && all.length > 0 && <p>{t.notOwn} <Link href="/check">{t.toCheck}</Link></p>}
           <ol className="deck">
             {rows.map((r) => <Slip key={r.from} row={r} head={HEADS[lang][r.section]} t={t} gone={removed.includes(r.from)}
               edit={(words) => edit(r.from, words)} setOut={(out) => setOut(r.from, out)} />)}
           </ol>
-          <div role="status">{all.length > rows.length && <p>{t.waiting(all.length - rows.length)}</p>}</div>
-          {allLines(lines).length > 0 && <div className="finish">
-            <button ref={showButton} type="button" className="main" onClick={showCard}>{t.cards}</button>
-            {saved === now ? <p role="status">{t.kept}</p> : <><button type="button" onClick={save}>{t.save}</button><p>{t.saveHelp}</p></>}
-          </div>}
+          <div role="status">{all.length > offered.length && <p>{t.waiting(all.length - offered.length)}</p>}</div>
         </>}
+        <AddLine lineLang={voice.lang} has={rows.filter((r) => !removed.includes(r.from)).map((r) => r.from)} onAdd={add} />
+        {allLines(lines).length > 0 && <div className="finish">
+          <button ref={showButton} type="button" className="main" onClick={showCard}>{t.cards}</button>
+          {saved === now ? <p role="status">{t.kept}</p> : <><button type="button" onClick={save}>{t.save}</button><p>{t.saveHelp}</p></>}
+        </div>}
       </>}
     </div>
   </>;
