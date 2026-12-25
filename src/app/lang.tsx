@@ -45,7 +45,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
 const OURS = {
   en: { parent: "I am the", f: "mother", m: "father", child: "My child is a", girl: "girl", boy: "boy" },
-  ar: { parent: "أنا", f: "الأم", m: "الأب", child: "عندي", girl: "بنت", boy: "ولد" },
+  ar: { parent: "أنا", f: "الأم", m: "الأب", child: "طفلي", girl: "بنت", boy: "ولد" },
 } as const;
 export type PeopleTexts = Same<(typeof OURS)["en"]>;
 const T: Readonly<Record<Lang, PeopleTexts>> = { ...OURS, ...others };
