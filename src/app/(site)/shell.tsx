@@ -21,6 +21,16 @@ const T: Readonly<Record<Lang, ShellTexts>> = { ...OURS, ...shell };
 /** Every page in the menu, with its name. */
 export const useMenu = (): readonly (readonly [string, string])[] => useTexts(T).nav;
 
+/** One drawing per page, so the menu can be read at a glance. */
+const ICONS: Record<string, string> = {
+  "/": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01",
+  "/check": "M5 4h14v16H5ZM8.5 12l2.5 2.5 4.5-5",
+  "/change": "M4 8h13l-3-3M20 16H7l3 3",
+  "/medicine": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",
+  "/cards": "M7 7h13v13H7ZM4 17V4h13",
+  "/guide": "M12 6c-2-2-5-2-8-1v14c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1v14",
+};
+
 export function Shell({ children }: { children: ReactNode }) {
   const { lang, setLang } = useSettings();
   const path = usePathname();
@@ -40,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{LANGS.map((l) => <option key={l} value={l} lang={l}>{NAMES[l]}</option>)}</select>
         </label>
         <nav aria-label={t.menu}>
-          {t.nav.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
+          {t.nav.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[href]} /></svg><span>{label}</span></Link>)}
         </nav>
       </header>
       <main id="main" tabIndex={-1}>{children}</main>
