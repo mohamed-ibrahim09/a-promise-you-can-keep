@@ -357,3 +357,20 @@ details h4 { margin-top: 1rem; }
 .tray .slip, .tray .main { box-shadow: 0 4px 0 var(--night-rule); }
 @media (max-width: 62rem) { .top nav a { font-size: .64rem; overflow-wrap: break-word; letter-spacing: -.01em; } }
 @media (max-width: 24rem) { .name { font-size: 1.1rem; white-space: nowrap; } .lang select { font-size: .9rem; } }
+
+/* ---------- Sign-in, the guest page, a missing page and the results, in the same card stock ---------- */
+.sign { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-l); box-shadow: var(--lift); padding: 1.5rem; margin-bottom: 5px; max-width: 30rem; justify-items: stretch; }
+.sign h2 { background: var(--accent); border: 2px solid var(--ink); border-radius: var(--r-s); padding: .7rem 1rem; }
+.sign input { border: 2px solid var(--ink); border-radius: var(--r-s); background: var(--white); }
+.sign > .main { font-size: 1.2rem; }
+.guest { max-width: 36rem; }
+.guest h1 { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 2.8rem); font-weight: 800; background: var(--sun); border: 2px solid var(--ink); border-radius: var(--r-l); box-shadow: var(--lift); padding: 1.5rem; }
+.guest [role="status"] > p, .guest > p { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-m); padding: 1rem 1.2rem; }
+.guest [role="status"] > p.request, .guest > p.request { background: var(--blue); box-shadow: var(--lift); }
+.guest > p:has(.main) { background: none; border: 0; padding: 0; }
+.guest .answers button { border-radius: var(--r-m); }
+.guest .answers button:nth-child(1) { background: var(--mint); }
+.guest .answers button:nth-child(2) { background: var(--sun); }
+.guest .answers button:nth-child(3) { background: var(--coral); }
+.tally { border: 2px solid var(--ink); border-radius: var(--r-m); box-shadow: var(--lift); margin-bottom: 5px; }
+.evidence summary { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-s); padding: .7rem 1rem; }
