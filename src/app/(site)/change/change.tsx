@@ -13,7 +13,7 @@ import { STARTERS, swapSentence } from "@/core/wording";
 import { change as others } from "@/texts";
 import type { Same } from "@/texts/shape";
 import { CHANGE_WORK, lastSaved, putDraft, tab } from "../../draft";
-import { PeoplePicker, useSettings } from "../../lang";
+import { PeoplePicker, useSettings, useTexts } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
 import { AddLine } from "../check/add-line";
@@ -35,14 +35,14 @@ const OURS = {
     cards: "Show the card", save: "Save for later", saveHelp: "Keeps it in My cards. Needs an account.", kept: "This card is already saved in My cards.",
   },
   ar: {
-    title: "إيه اللي هيتغير؟", label: "احكي التغيير بكلامك", go: "اعملي الكروت", busy: "بنجهز", empty: "اكتبي التغيير الأول.",
-    left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف. جربي تغيير واحد في المرة.`),
+    title: "إيه اللي هيتغير؟", label: "احكي التغيير بكلامك", go: "{اعملي|اعمل} الكروت", busy: "بنجهز", empty: "{اكتبي|اكتب} التغيير الأول.",
+    left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف. {جربي|جرب} تغيير واحد في المرة.`),
     sent: "لما الذكاء الاصطناعي يكون شغال، كلامك بيروح Amazon Bedrock علشان يتصنف. إحنا مش بنحفظه.",
-    try: "أو جربي واحدة من دول", result: "كروت التغيير ده", again: "تعديل اللي كتبته", fresh: "احكي عن تغيير تاني", toCards: "رجوع للكروت",
+    try: "أو {جربي|جرب} واحدة من دول", result: "كروت التغيير ده", again: "تعديل اللي كتبته", fresh: "احكي عن تغيير تاني", toCards: "رجوع للكروت",
     mode: { example: "مثال محفوظ، فالذكاء الاصطناعي ما اشتغلش هنا.", ai: "الذكاء الاصطناعي اختار نوع التغيير بس. مفيش جملة هنا من كتابته.", basic: "مراجعة بسيطة بس. الذكاء الاصطناعي مش متاح دلوقتي، فبندور على كلمات معينة وهتفوتنا حاجات أكتر." },
     kinds: "نوع التغيير", fix: "مش مظبوط؟ تغييره", unknown: "مش قادرين نحدد نوع التغيير. ممكن اختيار اللي ينطبق، أو كتابة جمل من عندك تحت.",
     ask: "فيه كروت بتوعد بحاجة، فمحتاجين نعرف إيه اللي هيحصل فعلًا المرة دي.", waiting: (n: number) => `كروت لسه مستنية إجابة بأيوه: ${n}`,
-    review: "كل كارت محتاج قراية منك قبل طفلك.", own: "ده كلامك. ما راجعناهوش.",
+    review: "كل كارت محتاج قراية منك قبل [بنتك|طفلك].", own: "ده كلامك. ما راجعناهوش.",
     notOwn: "ما حطيناش كلامك في كارت، لأن فيه حاجة مفيش خطة تقدر تحددها.", toCheck: "مراجعته كوعد",
     edit: "تغيير الكلام", editLabel: "الجملة بكلامك", edited: "الجملة اتغيرت، والنسخة الجديدة ما راجعناهاش.", undo: "رجوع لجملتنا", out: "حذف الكارت", back: "رجوع الكارت",
     cards: "عرض الكارت", save: "حفظ لبعدين", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
@@ -55,7 +55,7 @@ interface Row { from: string; line: string; section: Section; need: Support | nu
 
 export function Change() {
   const { lang, people } = useSettings();
-  const t = T[lang];
+  const t = useTexts(T);
   const router = useRouter();
   const [text, setText] = useState("");
   const [state, setState] = useState<"" | "busy" | "empty">("");

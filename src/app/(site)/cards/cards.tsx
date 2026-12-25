@@ -10,7 +10,7 @@ import { backend, changeCard, deleteAccount, deleteCard, loadCards, markCardShow
 import { cards as others } from "@/texts";
 import type { Same } from "@/texts/shape";
 import { askedToSave, dropDraft, forgetEverything, markSaved, putDraft, readDraft } from "../../draft";
-import { useLang, useSettings } from "../../lang";
+import { useLang, useSettings, useTexts } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
 import { AddLine } from "../check/add-line";
@@ -34,16 +34,16 @@ const OURS = {
   },
   ar: {
     title: "كروتي", wait: "بنشوف الدخول", loading: "بنجيب كروتك", waiting: "الجمل دي هتتحفظ:", dontSave: "بلاش حفظ", unsaved: "الجمل دي لسه ما اتحفظتش:", saveThese: "حفظ الجمل دي",
-    down: "مش عارفين نوصل للكروت المحفوظة دلوقتي. لسه تقدري تراجعي وعد.", again: "جربي تاني",
-    empty: "لسه مفيش كروت. راجعي وعد، استخدمي جملة، وبعدين دوسي «حفظ لبعدين».", check: "راجعي وعد",
+    down: "مش عارفين نوصل للكروت المحفوظة دلوقتي. لسه {تقدري تراجعي|تقدر تراجع} وعد.", again: "{جربي|جرب} تاني",
+    empty: "لسه مفيش كروت. {راجعي|راجع} وعد، {استخدمي|استخدم} جملة، وبعدين {دوسي|دوس} «حفظ لبعدين».", check: "{راجعي|راجع} وعد",
     notes: { saved: "اتحفظت.", changed: "اتغير.", removed: "اتمسح.", out: "تم تسجيل الخروج.", gone: "حسابك وكل اللي فيه اتمسحوا." },
-    seen: "اتعرض قبل كده. لو اتغير، طفلك هيشوف إيه اللي اختلف.", notSeen: "لسه ما اتعرضش.", newer: "نسخة جديدة. بتبدأ باللي اتغير.",
+    seen: "اتعرض قبل كده. لو اتغير، [بنتك هتشوف|طفلك هيشوف] إيه اللي اختلف.", notSeen: "لسه ما اتعرضش.", newer: "نسخة جديدة. بتبدأ باللي اتغير.",
     still: "الكلام ده صح المرة دي؟", blocked: "فيه جملة هنا محتاجة إن الكلام ده يبقى صح. لازم الكارت يتغير قبل ما يتعرض.", first: "لازم إجابة قبل عرض الكارت.",
     show: "عرض الكارت", change: "تغيير الكارت", remove: "مسح", sure: "نمسح الكارت ده نهائي؟", sureYes: "أيوه، امسحوه", back: "خليه",
-    editHelp: "إحنا مش بنراجع التغييرات دي، فمحتاجة قراية تاني منك.", editSeen: "طفلك شاف النسخة القديمة، فدي هتبقى نسخة جديدة وهتبدأ باللي اتغير.",
+    editHelp: "إحنا مش بنراجع التغييرات دي، فمحتاجة قراية تاني منك.", editSeen: "[بنتك شافت|طفلك شاف] النسخة القديمة، فدي هتبقى نسخة جديدة وهتبدأ باللي اتغير.",
     keepAsking: "اسألوني تاني قبل العرض:", drop: "حذف الجملة", pending: "الجملة الجديدة لسه ما اتضافتش. لازم إضافة أو إلغاء الأول.", save: "حفظ التغييرات", cancel: "إلغاء", choice: "لازم تفضل جملة واحدة على الأقل تحت «اختيارك».", needLine: "الكارت محتاج جملة واحدة على الأقل.",
     out: "تسجيل الخروج", account: "مسح حسابي", accountSure: "ده هيمسح حسابك وكل الكروت وكل لينكات الضيوف وكل مواعيد الدوا نهائي.", accountYes: "امسحوا كل حاجة", accountBack: "خلوا حسابي",
-    problems: { card_stale: "الكارت ده اتغير من شاشة تانية. دي أحدث نسخة.", card_limit: "عندك 40 كارت، وده أقصى عدد. امسحي واحد الأول.", card_full: "الكارت ده اتغير 25 مرة، وده أقصى عدد. اعملي كارت جديد.", card_big: "الجمل دي أطول من كارت واحد. ممكن تتقصر، أو تبقى كارتين.", other: "حصلت مشكلة. اتأكدي من النت وجربي تاني." },
+    problems: { card_stale: "الكارت ده اتغير من شاشة تانية. دي أحدث نسخة.", card_limit: "عندك 40 كارت، وده أقصى عدد. {امسحي|امسح} واحد الأول.", card_full: "الكارت ده اتغير 25 مرة، وده أقصى عدد. {اعملي|اعمل} كارت جديد.", card_big: "الجمل دي أطول من كارت واحد. ممكن تتقصر، أو تبقى كارتين.", other: "حصلت مشكلة. {اتأكدي|اتأكد} من النت {وجربي|وجرب} تاني." },
   },
 } as const;
 export type CardsTexts = Same<(typeof OURS)["en"]>;
@@ -63,7 +63,7 @@ const Lines = ({ lines }: { lines: CardLines }) => {
 
 export function Cards() {
   const { lang } = useSettings();
-  const t = T[lang];
+  const t = useTexts(T);
   const [api, setApi] = useState<Backend | null>(null);
   const [state, setState] = useState<"wait" | "out" | "loading" | "in" | "down">("wait");
   const [cards, setCards] = useState<SavedCard[]>([]);
@@ -146,7 +146,7 @@ export function Cards() {
       </div>
       {state === "down" && <><p>{t.down}</p><p className="other"><button type="button" className="main" onClick={() => void start()}>{t.again}</button><Link href="/check">{t.check}</Link></p></>}
       {state === "out" && api && <div className={draft ? "gate two" : "gate"}>
-        <SignIn api={api} lang={lang} resetToken={resetToken} isNew={!!draft} onDone={() => { setNote(null); setResetToken(null); askedToSave(); void open(api, true); }} />
+        <SignIn api={api} resetToken={resetToken} isNew={!!draft} onDone={() => { setNote(null); setResetToken(null); askedToSave(); void open(api, true); }} />
         {draft && <section className="slip waiting"><h2 className="small">{t.waiting}</h2><Lines lines={draft.lines} /><button type="button" className="quiet" onClick={drop}>{t.dontSave}</button></section>}
       </div>}
       {state === "in" && api && <>
@@ -212,7 +212,7 @@ function Saved({ saved, t, answers, setAnswers, show, change, remove }: {
               <label htmlFor={`${id}${i}`}>{HEADS[lang][r.section]}</label>
               <textarea className="grow" id={`${id}${i}`} autoFocus={i === 0} dir="auto" lang={langOf(r.line, lang)} rows={2} maxLength={600} value={r.line} onChange={(e) => set(i, { line: e.target.value, need: e.target.value.trim() === r.was ? need : r.need })} />
               {/* Our own line always needs its support. Only the parent can say whether their new wording does. */}
-              {need && r.line.trim() !== r.was && <label className="tick"><input type="checkbox" checked={r.need !== null} onChange={(e) => set(i, { need: e.target.checked ? need : null })} /><span>{t.keepAsking} {supportQuestion(need, lang, people.parent)}</span></label>}
+              {need && r.line.trim() !== r.was && <label className="tick"><input type="checkbox" checked={r.need !== null} onChange={(e) => set(i, { need: e.target.checked ? need : null })} /><span>{t.keepAsking} {supportQuestion(need, lang, people)}</span></label>}
               <button type="button" className="quiet" aria-describedby={`${id}${i}`} onClick={() => { setRows(rows.filter((_, j) => j !== i)); setTimeout(() => list.current?.querySelector("textarea")?.focus()); }}>{t.drop}</button>
             </div>
           );

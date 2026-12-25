@@ -1,7 +1,8 @@
 import { lines, words } from "../texts";
 import type { LineId } from "../texts/shape";
+import { sayTo } from "./forms";
 import { isAdded, type Added } from "./langs";
-import type { ClaimType, Gender, Lang, Support, Voice } from "./types";
+import type { ClaimType, Lang, People, Support, Voice } from "./types";
 
 /**
  * DRAFT WORDING. No autism specialist has reviewed these sentences yet.
@@ -81,14 +82,14 @@ export const SUPPORT_LINES: Record<Support, Line> = {
 };
 
 /** Asked before any line that leans on the support is shown. Each one asks for exactly what the line promises. */
-export function supportQuestion(s: Support, lang: Lang, parent: Gender): string {
-  const ar = (m: string, f: string) => pick(parent, m, f);
-  if (isAdded(lang)) return added(({ ROOM_FREE: "askRoom", PARENT_THERE: "askThere", TELL_CHANGES: "askTell", STEP_OUT: "askOut" } as const)[s], lang, { lang, parent, child: "m" });
+export function supportQuestion(s: Support, lang: Lang, people: People): string {
+  if (isAdded(lang)) return added(({ ROOM_FREE: "askRoom", PARENT_THERE: "askThere", TELL_CHANGES: "askTell", STEP_OUT: "askOut" } as const)[s], lang, { lang, ...people });
+  const ask = (en: string, ar: string) => (lang === "en" ? en : sayTo(ar, people));
   switch (s) {
-    case "ROOM_FREE": return lang === "en" ? "Is your child's room free the whole time, and can they go there whenever they want?" : "أوضة الطفل فاضية طول الوقت، ومسموح يروحها في أي وقت؟";
-    case "PARENT_THERE": return lang === "en" ? "Will you be next to your child the whole time?" : `${ar("هتبقى", "هتبقي")} جنب الطفل طول الوقت؟`;
-    case "TELL_CHANGES": return lang === "en" ? "Can you tell your child as soon as you know, and as soon as something changes?" : ar("تقدر تقول للطفل أول ما تعرف، وأول ما حاجة تتغير؟", "تقدري تقولي للطفل أول ما تعرفي، وأول ما حاجة تتغير؟");
-    case "STEP_OUT": return lang === "en" ? "Can you take your child outside as soon as they ask?" : ar("تقدر تاخد الطفل وتطلعوا بره أول ما يطلب؟", "تقدري تاخدي الطفل وتطلعوا بره أول ما يطلب؟");
+    case "ROOM_FREE": return ask("Is your child's room free the whole time, and can they go there whenever they want?", "أوضة [بنتك|الطفل] فاضية طول الوقت، ومسموح [تروحها|يروحها] في أي وقت؟");
+    case "PARENT_THERE": return ask("Will you be next to your child the whole time?", "{هتبقي|هتبقى} جنب [بنتك|الطفل] طول الوقت؟");
+    case "TELL_CHANGES": return ask("Can you tell your child as soon as you know, and as soon as something changes?", "{تقدري تقولي|تقدر تقول} [لبنتك|للطفل] أول ما {تعرفي|تعرف}، وأول ما حاجة تتغير؟");
+    case "STEP_OUT": return ask("Can you take your child outside as soon as they ask?", "{تقدري تاخدي|تقدر تاخد} [بنتك|الطفل] وتطلعوا بره أول ما [تطلب|يطلب]؟");
   }
 }
 

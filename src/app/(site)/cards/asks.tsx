@@ -7,7 +7,7 @@ import { yes, type Answers } from "@/core/work";
 import { createAsk, deleteAsk, loadAsks, type Ask, type Backend, type SavedCard } from "@/data/backend";
 import { asks as others } from "@/texts";
 import type { Same } from "@/texts/shape";
-import { PeoplePicker, useSettings } from "../../lang";
+import { PeoplePicker, useSettings, useTexts } from "../../lang";
 import { Questions } from "../../questions";
 import { Sentences } from "../check/child-cards";
 
@@ -21,12 +21,12 @@ const OURS = {
     same: "Whatever the guest answers, the part your child can count on comes from you.",
   },
   ar: {
-    title: "اسألي ضيف", help: "ابعتي طلب واحد لطيف. الضيف بيشوف الطلب بس، ويرد بدوسة واحدة. مفيش أي حاجة عن طفلك في الصفحة.",
+    title: "{اسألي|اسأل} ضيف", help: "{ابعتي|ابعت} طلب واحد لطيف. الضيف بيشوف الطلب بس، ويرد بدوسة واحدة. مفيش أي حاجة عن [بنتك|طفلك] في الصفحة.",
     which: "الطلب إيه؟", inLang: "لغة اللينك", make: "عمل لينك", copy: "نسخ اللينك", copied: "اتنسخ", share: "مشاركة", linkIs: "اللينك",
-    once: "انسخيه دلوقتي. إحنا مش بنحفظ اللينك، فبيظهر مرة واحدة بس. شغال لمدة 3 أيام.", failed: "حصلت مشكلة. اتأكدي من النت وجربي تاني.", limit: "عندك 10 لينكات شغالة، وده أقصى عدد. امسحي واحد الأول.",
-    answers: { yes: "قال حاضر.", try: "قال هيحاول.", cant: "مش هيقدر المرة دي." } as Record<GuestAnswer, string>, waiting: "لسه مفيش رد.", old: "مفيش رد، واللينك خلص.", refresh: "شوفي الردود",
-    line: "عمل جملة للكارت", remove: "مسح", back: "قفل", need: "إيه اللي صح المرة دي؟", hear: "طفلك هيسمع:", to: "تتحط على", fresh: "كارت جديد", add: "إضافة للكارت",
-    same: "أيًا كان رد الضيف، الجزء اللي طفلك يعتمد عليه منك.",
+    once: "{انسخيه|انسخه} دلوقتي. إحنا مش بنحفظ اللينك، فبيظهر مرة واحدة بس. شغال لمدة 3 أيام.", failed: "حصلت مشكلة. {اتأكدي|اتأكد} من النت {وجربي|وجرب} تاني.", limit: "عندك 10 لينكات شغالة، وده أقصى عدد. {امسحي|امسح} واحد الأول.",
+    answers: { yes: "قال حاضر.", try: "قال هيحاول.", cant: "مش هيقدر المرة دي." } as Record<GuestAnswer, string>, waiting: "لسه مفيش رد.", old: "مفيش رد، واللينك خلص.", refresh: "{شوفي|شوف} الردود",
+    line: "عمل جملة للكارت", remove: "مسح", back: "قفل", need: "إيه اللي صح المرة دي؟", hear: "[بنتك هتسمع|طفلك هيسمع]:", to: "تتحط على", fresh: "كارت جديد", add: "إضافة للكارت",
+    same: "أيًا كان رد الضيف، الجزء اللي [بنتك تعتمد|طفلك يعتمد] عليه منك.",
   },
 } as const;
 export type AsksTexts = Same<(typeof OURS)["en"]>;
@@ -34,7 +34,7 @@ const T: Readonly<Record<Lang, AsksTexts>> = { ...OURS, ...others };
 
 export function Asks({ api, cards, save }: { api: Backend; cards: readonly SavedCard[]; save: (line: EditableLine, to: SavedCard | null) => Promise<boolean> }) {
   const { lang } = useSettings();
-  const t = T[lang];
+  const t = useTexts(T);
   const [asks, setAsks] = useState<Ask[]>([]);
   const [request, setRequest] = useState<GuestRequest>("QUIET");
   const [linkLang, setLinkLang] = useState<Lang | null>(null);

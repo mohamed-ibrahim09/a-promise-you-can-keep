@@ -1,15 +1,20 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
-import { dirOf, isLang } from "@/core/langs";
-import type { Gender, Lang } from "@/core/types";
+import { inForms } from "@/core/forms";
+import { dirOf, GENDERED, isLang } from "@/core/langs";
+import type { Lang, People } from "@/core/types";
 import { people as others } from "@/texts";
 import type { Same } from "@/texts/shape";
 
-interface People { parent: Gender; child: Gender }
 interface Ctx { lang: Lang; setLang: (l: Lang) => void; /** For this page only, not remembered. */ showIn: (l: Lang) => void; people: People; setPeople: (p: People) => void }
 const Context = createContext<Ctx>({ lang: "en", setLang: () => {}, showIn: () => {}, people: { parent: "f", child: "m" }, setPeople: () => {} });
 export const useLang = () => useContext(Context).lang;
 export const useSettings = () => useContext(Context);
+/** The texts of a page in the language of the site, said to this parent about this child. */
+export function useTexts<T>(table: Readonly<Record<Lang, T>>): T {
+  const { lang, people } = useSettings();
+  return useMemo(() => (GENDERED.has(lang) ? inForms(table[lang], people) : table[lang]), [table, lang, people]);
+}
 
 export { langOf } from "@/core/work";
 

@@ -5,6 +5,7 @@ import { PASSWORD_MIN } from "@/core/limits";
 import type { Lang } from "@/core/types";
 import { signIn } from "@/texts";
 import type { Same } from "@/texts/shape";
+import { useTexts } from "../../lang";
 
 const OURS = {
   en: {
@@ -24,19 +25,19 @@ const OURS = {
     },
   },
   ar: {
-    in: "تسجيل الدخول", up: "حساب جديد", forgot: "نسيتي كلمة السر؟", email: "الإيميل", password: "كلمة السر", newPassword: "كلمة سر جديدة",
+    in: "تسجيل الدخول", up: "حساب جديد", forgot: "{نسيتي|نسيت} كلمة السر؟", email: "الإيميل", password: "كلمة السر", newPassword: "كلمة سر جديدة",
     hint: `${PASSWORD_MIN} حروف على الأقل.`, toUp: "أول مرة هنا؟ حساب جديد", toIn: "عندك حساب؟ تسجيل الدخول", busy: "لحظة واحدة",
-    send: "ابعتولي لينك", sent: "لو الإيميل ده له حساب، هيوصله لينك لكلمة سر جديدة. بصي في السبام كمان.",
-    set: "احفظي كلمة السر الجديدة", isSet: "كلمة السر الجديدة اتحفظت. ادخلي بيها دلوقتي.",
-    keep: "بنحفظ إيميلك وجمل الكروت وردود الضيوف ومواعيد الدوا اللي بتسجليها. بلاش أسامي. تقدري تمسحي كل حاجة في أي وقت.",
+    send: "ابعتولي لينك", sent: "لو الإيميل ده له حساب، هيوصله لينك لكلمة سر جديدة. {بصي|بص} في السبام كمان.",
+    set: "{احفظي|احفظ} كلمة السر الجديدة", isSet: "كلمة السر الجديدة اتحفظت. {ادخلي|ادخل} بيها دلوقتي.",
+    keep: "بنحفظ إيميلك وجمل الكروت وردود الضيوف ومواعيد الدوا اللي {بتسجليها|بتسجلها}. بلاش أسامي. {تقدري تمسحي|تقدر تمسح} كل حاجة في أي وقت.",
     errors: {
-      noEmail: "اكتبي الإيميل.", noPassword: "اكتبي كلمة السر.",
-      INVALID_EMAIL_OR_PASSWORD: "الإيميل أو كلمة السر مش صح. جربي تاني، أو اطلبي كلمة سر جديدة.",
-      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "الإيميل ده له حساب. ادخلي بيه.",
-      INVALID_EMAIL: "ده مش شكل إيميل. راجعيه وجربي تاني.",
+      noEmail: "{اكتبي|اكتب} الإيميل.", noPassword: "{اكتبي|اكتب} كلمة السر.",
+      INVALID_EMAIL_OR_PASSWORD: "الإيميل أو كلمة السر مش صح. {جربي|جرب} تاني، أو {اطلبي|اطلب} كلمة سر جديدة.",
+      USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "الإيميل ده له حساب. {ادخلي|ادخل} بيه.",
+      INVALID_EMAIL: "ده مش شكل إيميل. {راجعيه|راجعه} {وجربي|وجرب} تاني.",
       PASSWORD_TOO_SHORT: `كلمة السر لازم ${PASSWORD_MIN} حروف على الأقل.`,
-      INVALID_TOKEN: "اللينك ده قديم أو اتستخدم قبل كده. اطلبي واحد جديد.",
-      busy: "محاولات كتير. استني دقيقة وجربي تاني.", other: "حصلت مشكلة. اتأكدي من النت وجربي تاني.",
+      INVALID_TOKEN: "اللينك ده قديم أو اتستخدم قبل كده. {اطلبي|اطلب} واحد جديد.",
+      busy: "محاولات كتير. {استني|استنى} دقيقة {وجربي|وجرب} تاني.", other: "حصلت مشكلة. {اتأكدي|اتأكد} من النت {وجربي|وجرب} تاني.",
     },
   },
 } as const;
@@ -44,8 +45,8 @@ export type SignInTexts = Same<(typeof OURS)["en"]>;
 const T: Readonly<Record<Lang, SignInTexts>> = { ...OURS, ...signIn };
 type Mode = "in" | "up" | "forgot" | "reset";
 
-export function SignIn({ api, lang, resetToken, isNew, onDone }: { api: Backend; lang: Lang; resetToken: string | null; isNew: boolean; onDone: () => void }) {
-  const t = T[lang];
+export function SignIn({ api, resetToken, isNew, onDone }: { api: Backend; resetToken: string | null; isNew: boolean; onDone: () => void }) {
+  const t = useTexts(T);
   const [mode, setMode] = useState<Mode>(resetToken ? "reset" : isNew ? "up" : "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

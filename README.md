@@ -82,6 +82,7 @@ Egyptian Arabic and English came first. German, Spanish, French, Hindi, Italian,
 
 - **An AI wrote the nine drafts.** Nobody who grew up with one of those languages has read them yet, and the page says so in each language.
 - **The basic check knows far fewer words there,** and nobody has measured it. The results below are for Arabic and English only. A promise it does not recognise is marked "Not checked", and the app asks who decides it.
+- **Arabic and Hindi change with the parent and the child.** A text that needs it holds both forms, `{to a mother|to a father}` and `[about a girl|about a boy]`, and [`src/core/forms.ts`](src/core/forms.ts) shows the one that fits.
 - **The rules are the same in every language.** Each added language is one file in [`src/texts`](src/texts), with its sentences and the words the basic check looks for. [`tests/languages.test.ts`](tests/languages.test.ts) checks all nine.
 
 ## Run it

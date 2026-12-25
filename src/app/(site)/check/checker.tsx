@@ -16,7 +16,7 @@ import { soundsUnsure } from "@/core/words";
 import { checker } from "@/texts";
 import type { Same } from "@/texts/shape";
 import { CHECK_WORK as KEEP, lastSaved, putDraft } from "../../draft";
-import { PeoplePicker, useSettings } from "../../lang";
+import { PeoplePicker, useSettings, useTexts } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
 import { AddLine } from "./add-line";
@@ -41,20 +41,20 @@ const OURS = {
     tray: "Your child's card", trayEmpty: "Nothing here yet. Use a line above, or add something that is sure.", cards: "Show the card", save: "Save for later", fresh: "Start an empty card", saveHelp: "Keeps it in My cards. Needs an account.", kept: "This card is already saved in My cards.",
   },
   ar: {
-    title: "عايزة توعدي بإيه؟", label: "اكتبيها زي ما هتقوليها", go: "راجعي", busy: "بنراجع", empty: "اكتبي وعد الأول.",
-    left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف. جربي وعد أو اتنين.`),
+    title: "{عايزة توعدي|عايز توعد} بإيه؟", label: "{اكتبيها|اكتبها} زي ما {هتقوليها|هتقولها}", go: "{راجعي|راجع}", busy: "بنراجع", empty: "{اكتبي|اكتب} وعد الأول.",
+    left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف. {جربي|جرب} وعد أو اتنين.`),
     sent: "لما الذكاء الاصطناعي يكون شغال، كلامك بيروح Amazon Bedrock علشان يتصنف. إحنا مش بنحفظه.",
-    try: "أو جربي واحدة من دول", again: "راجعي حاجة تانية", result: "لقينا إيه",
+    try: "أو {جربي|جرب} واحدة من دول", again: "{راجعي|راجع} حاجة تانية", result: "لقينا إيه",
     mode: { example: "مثال محفوظ، فالذكاء الاصطناعي ما اشتغلش هنا.", ai: "الذكاء الاصطناعي صنّف كلامك بس. مفيش جملة هنا من كتابته.", basic: "مراجعة بسيطة بس. الذكاء الاصطناعي مش متاح دلوقتي، فبندور على كلمات معينة وهتفوتنا حاجات أكتر." },
     who: { other: "حد تاني هو اللي بيقرر ده، فهو بس اللي يقدر يوعد بيه.", nobody: "محدش يقدر يتأكد من ده.", parent: "ده قرارك، فالوعد ده في إيدك." },
-    maybe: "الجملة دي صريحة، وبتقول إن فيه حاجة مش معروفة. بس لازم معاها حاجة ثابتة الطفل يعتمد عليها.",
+    maybe: "الجملة دي صريحة، وبتقول إن فيه حاجة مش معروفة. بس لازم معاها حاجة ثابتة [بنتك تعتمد|الطفل يعتمد] عليها.",
     comfort: "دي جملة تتقال زي ما هي.", unchecked: "ما راجعناهاش. مش قادرين نحدد الجملة دي معناها إيه.",
     decides: "مين اللي بيقرر ده؟", me: "أنا", someone: "حد تاني", nobodyKnows: "محدش يعرف", notYours: "يبقى الأحسن ما يبقاش وعد.",
     ask: "علشان نقترح جملة، محتاجين نعرف إيه اللي هيحصل فعلًا المرة دي. إجابة واحدة بأيوه تكفي.", askOne: "علشان نقترح جملة، محتاجين نعرف إيه اللي هيحصل فعلًا المرة دي.",
     none: "لو مفيش حاجة من دول أكيدة، معندناش جملة للوعد ده. عادي إنه ما يتقالش.", dropped: "شلنا الجملة، لأنها كانت محتاجة ده يبقى صح.",
     offer: "الجملة المقترحة:", ownOffer: "ده كلامك. ما راجعناهوش.", edit: "تغيير الكلام", editLabel: "الجملة بكلامك", edited: "الجملة اتغيرت، والنسخة الجديدة ما راجعناهاش.", undo: "رجوع لجملتنا",
     use: "استخدام الجملة دي", used: "على الكارت", out: "حذف الجملة",
-    tray: "كارت طفلك", trayEmpty: "لسه مفيش حاجة هنا. ممكن استخدام جملة من فوق، أو إضافة حاجة أكيدة.", cards: "عرض الكارت", save: "حفظ لبعدين", fresh: "كارت جديد فاضي", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
+    tray: "كارت [بنتك|طفلك]", trayEmpty: "لسه مفيش حاجة هنا. ممكن استخدام جملة من فوق، أو إضافة حاجة أكيدة.", cards: "عرض الكارت", save: "حفظ لبعدين", fresh: "كارت جديد فاضي", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
   },
 } as const;
 export type CheckerTexts = Same<(typeof OURS)["en"]>;
@@ -78,7 +78,7 @@ function restore(): Kept | null {
 
 export function Checker() {
   const { lang, people } = useSettings();
-  const t = T[lang];
+  const t = useTexts(T);
   const router = useRouter();
   const [text, setText] = useState("");
   const [state, setState] = useState<"" | "busy" | "empty">("");
@@ -172,7 +172,7 @@ export function Checker() {
         </form>
         {(!found || !text.trim()) && <><h2 className="small">{t.try}</h2>
           <ul className="examples">
-            {EXAMPLES.filter((e) => e.lang === lang).map((e) => <li key={e.text}><button type="button" onClick={() => void check(e.text)}>{e.text}</button></li>)}
+            {EXAMPLES.filter((e) => e.lang === lang && (e.child ?? people.child) === people.child).map((e) => <li key={e.text}><button type="button" onClick={() => void check(e.text)}>{e.text}</button></li>)}
           </ul></>}
         {found && text.trim() && <button type="button" className="quiet" onClick={restart}>{t.again}</button>}
       </div>

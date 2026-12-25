@@ -13,7 +13,7 @@ const T: Readonly<Record<Lang, QuestionsTexts>> = { ...OURS, ...questions };
 export function Questions({ ask, answers, answer }: { ask: readonly Support[]; answers: Answers; answer: (s: Support, yes: boolean) => void }) {
   const { lang, people } = useSettings();
   return ask.map((s) => (
-    <fieldset key={s} className="question"><legend>{supportQuestion(s, lang, people.parent)}</legend>
+    <fieldset key={s} className="question"><legend>{supportQuestion(s, lang, people)}</legend>
       <button type="button" aria-pressed={answers[s] === true} onClick={() => answer(s, true)}>{T[lang].yes}</button>
       <button type="button" aria-pressed={answers[s] === false} onClick={() => answer(s, false)}>{T[lang].no}</button>
     </fieldset>

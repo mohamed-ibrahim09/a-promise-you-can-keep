@@ -7,7 +7,7 @@ import { backend, deleteMedicine, loadMedicines, newPress, recordDose, removeDos
 import { medicine as others } from "@/texts";
 import type { Same } from "@/texts/shape";
 import { lastGiver, rememberGiver } from "../../draft";
-import { langOf, useLang } from "../../lang";
+import { langOf, useLang, useTexts } from "../../lang";
 import { SignIn } from "../cards/sign-in";
 
 const OURS = {
@@ -36,7 +36,7 @@ const OURS = {
   ar: {
     title: "مواعيد الدوا", lede: "كل جرعة تتسجل هنا الأول، وبعدين تتدي. لو حد سبق وسجلها، هتظهر هنا.",
     limits: "ده تسجيل بس. مش بيفكّر بالمواعيد، ومش بيقول الجرعة قد إيه ولا تتدي ولا لأ. الأسئلة دي للدكتور أو الصيدلي، ولسه محدش منهم راجع الصفحة دي.",
-    wait: "بنشوف الدخول", loading: "بنجيب مواعيد الدوا", down: "مش عارفين نوصل لمواعيد الدوا دلوقتي، فمش هنقدر نقول إيه اللي اتسجل.", again: "جربي تاني",
+    wait: "بنشوف الدخول", loading: "بنجيب مواعيد الدوا", down: "مش عارفين نوصل لمواعيد الدوا دلوقتي، فمش هنقدر نقول إيه اللي اتسجل.", again: "{جربي|جرب} تاني",
     example: "مثال", samples: ["شراب الصبح", "شراب بالليل"],
     today: "النهارده", yesterday: (n: number) => (n ? `امبارح: ${n} مش متسجلة` : "امبارح: كله متسجل"), earlier: "الأيام اللي قبلها، اللي اتسجل بس",
     checked: (at: string) => `آخر مراجعة الساعة ${at}.`, old: (at: string) => `ده اللي كان متسجل الساعة ${at}. لازم مراجعة تاني قبل أي جرعة.`, failed: (at: string) => `ما قدرناش نراجع تاني. ده اللي كان متسجل الساعة ${at}.`, refresh: "مراجعة تاني",
@@ -51,7 +51,7 @@ const OURS = {
       dose_recorded: "استنوا. الجرعة دي متسجلة قبل كده، فالتسجيل الجديد ما اتحفظش.", dose_changed: "ما اتمسحش حاجة. التسجيل ده اتغير من موبايل تاني، فمحتاج نظرة تاني.", noWho: "لازم اختيار مين بيديها.", future: "الساعة دي لسه ما جتش.", noName: "لازم اسم للدوا.", noTime: "لازم ميعاد واحد على الأقل.",
       medicine_limit: "عندك 20 دوا، وده أقصى عدد. لازم واحد يتمسح الأول.", medicine_missing: "الدوا ده اتمسح من موبايل تاني.", medicine_name_taken: "فيه دوا بالاسم ده خلاص. لو ده دوا تاني، محتاج اسم مختلف.",
       dose_slot: "مواعيد الدوا ده اتغيرت من موبايل تاني. دي القايمة الجديدة.", dose_time: "الساعة دي ما ينفعش تتسجل. ممكن ساعة الموبايل مش مظبوطة.", dose_limit: "الدوا ده له 12 تسجيل في اليوم ده، وده أقصى عدد.",
-      unknown: "مش عارفين اتسجلت ولا لأ. لازم مراجعة تاني قبل أي جرعة.", other: "ما اتحفظش. ممكن المشكلة في النت، جربي تاني.",
+      unknown: "مش عارفين اتسجلت ولا لأ. لازم مراجعة تاني قبل أي جرعة.", other: "ما اتحفظش. ممكن المشكلة في النت، {جربي|جرب} تاني.",
     },
     busy: "لحظة واحدة", account: "تسجيل الخروج ومسح الحساب من", cards: "كروتي",
   },
@@ -84,7 +84,7 @@ const inTime = <R,>(work: Promise<R>) => new Promise<R>((yes, no) => {
 });
 
 export function MedicineTimes() {
-  const lang = useLang(), t = T[lang];
+  const lang = useLang(), t = useTexts(T);
   const [api, setApi] = useState<Backend | null>(null);
   const [state, setState] = useState<"wait" | "out" | "loading" | "in" | "down">("wait");
   const [data, setData] = useState<Data | null>(null);
@@ -189,7 +189,7 @@ export function MedicineTimes() {
       <div role="alert">{lost && <p className="problem">{t.problems[problem.what]}</p>}</div>
       {state === "down" && <><p>{t.down}</p><p><button type="button" className="main" onClick={() => void start()}>{t.again}</button></p></>}
       {state === "out" && api && <div className="gate two">
-        <SignIn api={api} lang={lang} resetToken={null} isNew={false} onDone={() => void open(api)} />
+        <SignIn api={api} resetToken={null} isNew={false} onDone={() => void open(api)} />
         <Example t={t} lang={lang} />
       </div>}
       {state === "in" && data && api && <div className={data.medicines.length ? "board" : "board first"}>

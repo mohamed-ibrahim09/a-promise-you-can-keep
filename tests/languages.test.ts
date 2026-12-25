@@ -11,6 +11,7 @@ import { canQuoteAsPlan } from "../src/ai/change";
 import { basicClaims } from "../src/ai/keywords";
 import { linesFor, SITUATIONS, type Situation } from "../src/core/changes";
 import { checkCoverage } from "../src/core/coverage";
+import { sayTo } from "../src/core/forms";
 import { isAdded, LANGS, langOf, type Added } from "../src/core/langs";
 import { decide } from "../src/core/rules";
 import { SUPPORTS, type ClaimType, type Voice } from "../src/core/types";
@@ -249,6 +250,14 @@ describe("every text is there, in its own language", () => {
     const left = [...seen].filter(([at]) => !SAME.test(at)).flatMap(([at, by]) => [...by].filter(([l, t]) => t.length > 14 && [...by].some(([other, u]) => other !== l && u === t)).map(([l, t]) => `${l} ${at}: ${t}`));
     expect(left).toEqual([]);
   });
+  it("holds two forms only in Hindi, and only for the child", () => {
+    const has = (l: Added, mark: RegExp, child: "f" | "m" | null) => [...seen].flatMap(([at, by]) => { const t = by.get(l)!; return mark.test(child ? sayTo(t, { parent: "m", child }) : t) ? [at] : []; });
+    for (const l of ADDED) expect([l, has(l, l === "hi" ? /[{}]/u : /[{}[\]|]/u, null)]).toEqual([l, []]);
+    for (const child of ["f", "m"] as const) expect(has("hi", /[[\]|]/u, child)).toEqual([]);
+    expect(has("hi", /(?:आप|अप)(?:का|के|ने) बच्च[ाे]/u, "f")).toEqual([]);
+    expect(has("hi", /बच्ची/u, "m")).toEqual([]);
+    expect(has("hi", /बच्ची/u, "f").length).toBeGreaterThan(15);
+  });
 });
 
 it("the guide covers every page in the menu but itself, in the same order", () => {
@@ -274,8 +283,8 @@ describe.each(ADDED)("the sentences for a child in %s", (lang) => {
 
 it("Hindi follows who speaks and who listens", () => {
   const said = (parent: "f" | "m", child: "f" | "m") => everyLine({ lang: "hi", parent, child }).join("\n");
-  expect(said("f", "f")).not.toMatch(/ूँगा|आप [^?]*(?:रहेंगे|पाएँगे)|सकते हो|मिलते हो|जानते हो/u);
-  expect(said("m", "m")).not.toMatch(/ूँगी|आप [^?]*(?:रहेंगी|पाएँगी)|सकती हो|मिलती हो|जानती हो/u);
+  expect(said("f", "f")).not.toMatch(/ूँगा|आप [^?]*(?:रहेंगे|पाएँगे)|सकते हो|मिलते हो|जानते हो|बच्च[ाे]/u);
+  expect(said("m", "m")).not.toMatch(/ूँगी|आप [^?]*(?:रहेंगी|पाएँगी)|सकती हो|मिलती हो|जानती हो|बच्ची/u);
 });
 
 describe.each(ADDED)("the basic check in %s", (lang) => {

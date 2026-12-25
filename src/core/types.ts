@@ -30,7 +30,8 @@ export type Support = (typeof SUPPORTS)[number];
 
 export type Gender = "m" | "f";
 /** Arabic and Hindi need both genders; the others ignore them. */
-export interface Voice { lang: Lang; parent: Gender; child: Gender }
+export interface People { parent: Gender; child: Gender }
+export interface Voice extends People { lang: Lang }
 
 export type Decision =
   | { kind: "keep"; sentence: string }

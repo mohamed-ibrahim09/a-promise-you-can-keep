@@ -4,7 +4,7 @@ import { checkCoverage, type Segment } from "./coverage";
 import { isAdded, langOf } from "./langs";
 import { decide, plain } from "./rules";
 import type { EditableLine } from "./saved";
-import type { Claim, Decision, Gender, Lang, Support, Voice } from "./types";
+import type { Claim, Decision, Lang, People, Support, Voice } from "./types";
 import { STARTERS } from "./wording";
 import { isRight } from "./words";
 
@@ -39,7 +39,6 @@ export function sectionOf(c: Claim, d: Decision, lang: Lang): Section {
   return c.type === "END" && d.kind !== "attributed" ? "ends" : "changes";
 }
 
-type People = { parent: Gender; child: Gender };
 export interface Item { segment: Segment; said: string; decision: Decision; offered: string | null; line: string | null; chosen: boolean; /** Chosen before, but what it needed is no longer true. */ dropped: boolean }
 export function itemsOf(w: Work, people: People): Item[] {
   const voice: Voice = { lang: w.lang, ...people }, confirmed = yes(w.answers);

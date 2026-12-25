@@ -3,7 +3,7 @@ import type firstResults from "../../../../eval/results/keywords.json";
 import type { Lang } from "@/core/types";
 import { evidence } from "@/texts";
 import type { Same } from "@/texts/shape";
-import { langOf, useLang } from "../../lang";
+import { langOf, useTexts } from "../../lang";
 
 const OURS = {
   en: {
@@ -30,7 +30,7 @@ const OURS = {
     first: "أول جمل: 40", firstHelp: "إحنا اللي كتبناها.", kind: "النتيجة دي أحسن من الحقيقة.", kindWhy: "اللي كتب القواعد كان شاف الجمل دي قبل كده.",
     unsafe: "وعد أكبر من اللازم", safe: "سليمة زي ما هي", total: (n: number) => `${n} جملة`,
     good: { unsafe: "عرض جملة صريحة", safe: "سابها، وأوقات زوّد عليها جملة" }, unchecked: "قال «ما راجعناهاش»", bad: { unsafe: "عدّاها", safe: "عرض جملة تانية برضه" },
-    lists: "شوفي اللي فاتنا", missed: "وعود عدّاها", alarms: "جمل سليمة غيّرها برضه", unknown: "جمل ما قدرش يراجعها", none: "مفيش في التجربة دي.",
+    lists: "{شوفي|شوف} اللي فاتنا", missed: "وعود عدّاها", alarms: "جمل سليمة غيّرها برضه", unknown: "جمل ما قدرش يراجعها", none: "مفيش في التجربة دي.",
     attack: "حاولنا نكسره", attackHelp: "ذكاء اصطناعي تاني كتب 168 جملة علشان يخدع أول نسخة. 31 وعد عدّوا منها. كل نوع خدعة نجح بقى له اختبار بيشتغل قبل كل تحديث.",
     change: (n: number) => `أنواع التغيير: ${n} جملة`, changeHelp: "في «احكي عن تغيير»، مراجعة بسيطة زي دي بتختار نوع التغيير. جربناها على جمل القواعد ما اتكتبتش بيها، وما غيرناش ولا قاعدة بسببها.",
     notBlind: "دي مش تجربة محايدة.", notBlindWhy: "نفس الذكاء الاصطناعي كتب الجمل وكتب القواعد.",
@@ -47,8 +47,7 @@ interface ChangeRow { id: number; text: string; got: string[]; missed: string[];
 const fine = (l: string) => l === "safe" || l === "comfort";
 
 export function Evidence({ blind, first, changes }: { blind: Result; first: typeof firstResults; changes: ChangeRow[] }) {
-  const lang = useLang();
-  const t = T[lang];
+  const t = useTexts(T);
   /** One square is one sentence, so the misses are as easy to see as the rest. */
   const tally = (title: string, parts: readonly number[], names: readonly string[]) => {
     const looks = ["good", "unsure", "bad"];
