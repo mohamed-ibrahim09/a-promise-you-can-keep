@@ -1,22 +1,22 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ABOUT_MAX, parseAsked, type About, type Asked, type Guidance, type NoSteps } from "@/core/guidance";
+import { ABOUT_MAX, isRecent, parseAsked, type About, type Asked, type Guidance, type NoSteps } from "@/core/guidance";
 import { GENDERED } from "@/core/langs";
 import type { Lang } from "@/core/types";
 import { langOf } from "@/core/work";
 import { guidance as others } from "@/texts";
 import type { Same } from "@/texts/shape";
-import { GUIDANCE_WORK, keptAbout, keepAbout, tab } from "../../draft";
-import { PeoplePicker, useSettings } from "../../lang";
+import { GUIDANCE_WORK, keptAbout, keepAbout, tab } from "../draft";
+import { PeoplePicker, useSettings } from "../lang";
 
 /** Longer than the other pages wait. They have simple rules to fall back on, and here there is only the AI. */
 const MAX = 300, WAIT_MS = 24_000;
 const OURS = {
   en: {
-    title: "What is happening?", lede: "When it gets hard, outside or at home, say what is happening. An AI writes you a few short steps.",
+    title: "What do I do?", lede: "Say what is happening, and an AI writes you a few short steps.",
     danger: "If anyone is in danger, call your local emergency number first.",
-    label: "In your own words: where you are, and what your child is doing", go: "Get steps", busy: "Writing the steps", empty: "Say what is happening first.",
+    label: "Where are you, and what is your child doing?", go: "Get steps", busy: "Writing the steps", empty: "Say what is happening first.",
     left: (n: number) => (n >= 0 ? `${n} characters left` : `Too long by ${-n} characters.`),
     about: "About your child, if you want", calms: "What calms your child?", upsets: "What makes it harder?", keep: "Keep these two on this device",
     sent: "What you write here goes to Amazon Bedrock, so that the AI can answer. We do not store it. Please leave out names.",
@@ -32,9 +32,9 @@ const OURS = {
     say: "Want to tell your child something? Check the sentence first.", again: "Edit what I wrote", fresh: "Another moment",
   },
   ar: {
-    title: "إيه اللي بيحصل؟", lede: "لما الموقف يصعب، برّه البيت أو جواه، احكي اللي بيحصل. الذكاء الاصطناعي هيكتب لك خطوات قصيرة.",
+    title: "أعمل إيه؟", lede: "احكي اللي بيحصل، والذكاء الاصطناعي هيكتب لك خطوات قصيرة.",
     danger: "لو فيه حد في خطر، كلمي رقم الطوارئ في بلدك الأول.",
-    label: "بكلامك: إنتوا فين، وطفلك بيعمل إيه", go: "اكتب لي خطوات", busy: "بيكتب الخطوات", empty: "احكي اللي بيحصل الأول.",
+    label: "إنتوا فين، وطفلك بيعمل إيه؟", go: "اكتب لي خطوات", busy: "بيكتب الخطوات", empty: "احكي اللي بيحصل الأول.",
     left: (n: number) => (n >= 0 ? `باقي ${n} حرف` : `أطول من اللازم بـ ${-n} حرف.`),
     about: "عن طفلك، لو تحبي", calms: "إيه اللي بيهدّي طفلك؟", upsets: "إيه اللي بيضايق طفلك؟", keep: "خلّي الإجابتين دول على الجهاز ده",
     sent: "اللي بتكتبيه هنا بيروح Amazon Bedrock علشان الذكاء الاصطناعي يرد. إحنا مش بنحفظه. بلاش أسامي.",
@@ -73,10 +73,17 @@ export function HardMoment() {
     const mine = keptAbout(), last = parseAsked(tab.get(GUIDANCE_WORK));
     const told = mine ?? last?.about;
     if (told) { setAbout(told); setKeep(!!mine); setOpen(!!(told.calms || told.upsets)); } // what will be sent is in plain sight
-    if (last) { setFound(last); setText(last.text); setWriting(false); }
+    if (last) setFound(last); // an older answer stays one press away
+    if (last && isRecent(last)) { setText(last.text); setWriting(false); }
     // Said before anyone types: there is no other answer here than the AI's.
     fetch("/api/guidance", { signal: AbortSignal.timeout(WAIT_MS) }).then((r) => r.json()).then((s: { on?: unknown }) => setOff(s.on !== true)).catch(() => { /* asking will tell */ });
   }, []);
+  /** A phone can keep this tab open for days. */
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === "visible" && found && !writing && !isRecent(found)) { setText(""); setWriting(true); } };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [found, writing]);
   useEffect(() => { if (jump) { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); } }, [jump]);
 
   /** Kept on the device only while the box is ticked. */
@@ -92,7 +99,7 @@ export function HardMoment() {
     } catch { got = { kind: "off" }; }
     if (mine !== latest.current) return;
     if (got.kind !== "steps") return setState(got.kind);
-    const asked: Asked = { text, lang: saidIn, about, steps: got.steps };
+    const asked: Asked = { text, lang: saidIn, about, steps: got.steps, at: Date.now() };
     tab.set(GUIDANCE_WORK, JSON.stringify(asked));
     setFound(asked); setState(""); setOff(false); setWriting(false); setJump((n) => n + 1);
   }
@@ -113,7 +120,10 @@ export function HardMoment() {
     const saidIn = { lang: found.lang, dir: found.lang === "ar" ? "rtl" : "ltr" };
     return (
       <div className="guidance">
-        <h1 ref={heading} tabIndex={-1}>{t.result}</h1>
+        <div className="told">
+          <h1 ref={heading} tabIndex={-1}>{t.result}</h1>
+          <button type="button" className="quiet" onClick={startOver}>{t.fresh}</button>
+        </div>
         <ol className="steps" {...saidIn}>{lines(now)}</ol>
         <p className="fine">{t.by}</p>
         <div className="aside">
@@ -124,7 +134,7 @@ export function HardMoment() {
         <p><Link href="/check">{t.say}</Link></p>
         <div className="told">
           <p dir="auto" lang={found.lang}>{found.text}</p>
-          <p className="other"><button type="button" onClick={again}>{t.again}</button><button type="button" onClick={startOver}>{t.fresh}</button></p>
+          <button type="button" onClick={again}>{t.again}</button>
         </div>
       </div>
     );
@@ -141,11 +151,7 @@ export function HardMoment() {
           <label htmlFor="moment">{t.label}</label>
           <textarea ref={box} id="moment" dir="auto" lang={langOf(text, lang)} rows={3} value={text} aria-describedby="limit sent" aria-invalid={left < 0} onChange={(e) => { setText(e.target.value); setState((s) => (s === "busy" ? s : "")); }} />
           <p id="limit" className={left < 0 ? "problem" : left > 60 ? "unseen" : ""}>{t.left(left)}</p>
-          <details className="about" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t.about}</summary>
-            {(["calms", "upsets"] as const).map((k) => <label key={k} className="to">{t[k]}<input dir="auto" maxLength={ABOUT_MAX} value={about[k]} onChange={(e) => tell({ ...about, [k]: e.target.value })} /></label>)}
-            <label className="tick"><input type="checkbox" checked={keep} onChange={(e) => tell(about, e.target.checked)} />{t.keep}</label>
-          </details>
-          {(GENDERED.has(lang) || GENDERED.has(langOf(text, lang))) && <PeoplePicker />}
+          {/* Right under the words, so that both are in sight above a phone's keyboard. What is optional comes after it. */}
           <button className="main" aria-disabled={state === "busy" || left < 0}>{state === "busy" ? t.busy : t.go}</button>
           {found && <button type="button" className="quiet" onClick={() => { latest.current++; setState(""); setText(found.text); setWriting(false); setJump((n) => n + 1); }}>{t.result}</button>}
           <div role="status">
@@ -153,6 +159,11 @@ export function HardMoment() {
             {state === "busy" && <p className="unseen">{t.busy}</p>}
             {answer && <p className={state === "danger" ? "alarm" : "slip"}>{answer}</p>}
           </div>
+          <details className="about" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t.about}</summary>
+            {(["calms", "upsets"] as const).map((k) => <label key={k} className="to">{t[k]}<input dir="auto" maxLength={ABOUT_MAX} value={about[k]} onChange={(e) => tell({ ...about, [k]: e.target.value })} /></label>)}
+            <label className="tick"><input type="checkbox" checked={keep} onChange={(e) => tell(about, e.target.checked)} />{t.keep}</label>
+          </details>
+          {(GENDERED.has(lang) || GENDERED.has(langOf(text, lang))) && <PeoplePicker />}
           <p id="sent" className="fine">{t.sent}</p>
         </form>
       </div>

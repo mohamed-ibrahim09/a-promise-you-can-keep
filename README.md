@@ -2,21 +2,29 @@
 
 **زي ما اتفقنا**
 
-Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep.
+Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep. It opens on [What do I do?](#what-do-i-do), for the moments that cannot wait.
 
 **Try it: [preview-gxhr--promise-you-can-keep.amplify.app](https://preview-gxhr--promise-you-can-keep.amplify.app)**
 
 The web address, this repository and the AWS stack keep the project's first name, *A Promise You Can Keep*.
 
-A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when the guests will leave. You can say goodbye and go to your room whenever you want."* At 9:20 the guests are still there. The first promise is broken. The second still holds.
-
-Works in Egyptian Arabic (right to left) and English, with first drafts in [nine more languages](#languages). An entry for AWS **Amplify Your Ideas**, Social Good.
+Works in Egyptian Arabic (right to left) and English, with first drafts in [nine more languages](#languages). The last page in the app, **Guide**, says how to use each of the others. An entry for AWS **Amplify Your Ideas**, Social Good.
 
 > **Please do not use this with a child yet.** The wording is a draft and no autism specialist has reviewed it. No child or family has used the app. Every name and story here is made up.
 
+## The idea: same guests, two evenings
+
+The guests arrive at seven. A parent types: *"I promise the guests leave at nine."* Only the guests can promise that. The app offers: *"I don't know when the guests will leave. You can say goodbye and go to your room whenever you want."*
+
+At 9:20 the guests are still there. The first promise is broken, and Yousef is still waiting. The second still holds: he is in his room.
+
+<img src="docs/two-evenings.png" width="560" alt="Two drawings of the same house at 9:20, with the guests still downstairs in both. On the left, the sentence 'I promise the guests leave at nine' is torn in two, and Yousef is still waiting next to the guests. On the right, 'I don't know when the guests will leave. You can say goodbye and go to your room whenever you want' is whole, and Yousef is in his room with the light on. Below: The guests did the same thing both evenings. Only your sentence was different.">
+
+[The same picture in Arabic](docs/two-evenings-ar.png)
+
 ## How it works
 
-**The AI labels. Code decides. Sentences written in advance do the talking.** No AI text ever reaches a child. On one page, [A hard moment](#a-hard-moment), the AI also writes, and only to the parent.
+**The AI labels. Code decides. Sentences written in advance do the talking.** No AI text ever reaches a child. On one page, [What do I do?](#what-do-i-do), the AI also writes, and only to the parent.
 
 1. Amazon Bedrock labels each claim: what it is about, who controls it, how certain it sounds. The answer must match a strict format or it is thrown away.
 2. [`src/core/rules.ts`](src/core/rules.ts), plain TypeScript, decides what to do.
@@ -31,9 +39,22 @@ Works in Egyptian Arabic (right to left) and English, with first drafts in [nine
 
 A wrong label alone cannot get a promise kept as typed: the words themselves must also show the parent speaking for themselves, or a comfort we know, whatever the AI says.
 
-The AI is not available on the live site yet, so today every typed check uses simple keyword rules.
+The AI is not available on the live site yet. So today every typed check uses simple keyword rules, and What do I do? says that it cannot answer.
 
-If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. The demo needs neither the AI nor the database. Only [A hard moment](#a-hard-moment) cannot answer without the AI.
+If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. Checking a promise needs neither the AI nor the database. Only [What do I do?](#what-do-i-do) cannot answer without the AI.
+
+## What do I do?
+
+A child is on the floor of a shop, and people are staring. The app opens here, so that nobody has to look for it: a parent says what is happening, and an AI writes a few short steps.
+
+- **The steps are for the parent.** They never go on a card or on the child's screen. For anything to tell the child, the page leads to the check.
+- **Every answer comes from the AI.** No ready-made answer stands in for it, so while the AI is not available the page says that it cannot answer.
+- **It starts from this child.** The parent can add what calms their child and what makes it harder. The AI is told to build on that, and never to say what autistic children are like.
+- **Code reads every line first.** It leaves out lines about medicine, holding or forcing a child, punishment, leaving a child alone, or a promise. These are lists of words, in [`src/ai/guidance-words.ts`](src/ai/guidance-words.ts), so a bad line can still get past them.
+- **Danger and medicine get a line we wrote:** call the emergency number, or ask the doctor or pharmacist.
+- **Old steps do not greet a new moment.** After an hour the page opens empty, with the last steps one press away.
+
+**No autism specialist has reviewed what we ask the AI to do, and nobody has read a real answer yet.** Our instructions to it draw on what the [National Autistic Society](https://www.autism.org.uk/advice-and-guidance/topics/behaviour/meltdowns/all-audiences) and the [Child Mind Institute](https://childmind.org/article/how-to-de-escalate-an-autistic-meltdown/) tell families about meltdowns. It is not a treatment plan. When the AI is available, `npm run eval:guidance` asks it about [24 made-up moments](eval/guidance.json) and prints every line for a person to read.
 
 ## Explaining a change
 
@@ -45,18 +66,6 @@ On **Explain a change**, a parent describes what will be different: *"We are not
 - **The parent reads every card first,** can reword it or take it out, and can add lines of their own.
 
 How often the AI picks the right kind has not been measured yet. Until it is available, simple keyword rules pick. On 60 sentences they were not written with, they got 24 exactly right, found nothing in 32, so the parent has to pick, found only part in 2 and picked a wrong kind in 2. The same AI wrote those sentences and the rules, so this is not a blind test. The sentences are in [`eval/changes-new-2.json`](eval/changes-new-2.json).
-
-## A hard moment
-
-A child is on the floor of a shop, and people are staring. On **A hard moment**, a parent says what is happening, and an AI writes a few short steps.
-
-- **The steps are for the parent.** They never go on a card or on the child's screen. For anything to tell the child, the page leads to the check.
-- **Every answer comes from the AI.** No ready-made answer stands in for it, so while the AI is not available the page says that it cannot answer.
-- **It starts from this child.** The parent can add what calms their child and what makes it harder. The AI is told to build on that, and never to say what autistic children are like.
-- **Code reads every line first.** It leaves out lines about medicine, holding or forcing a child, punishment, leaving a child alone, or a promise. These are lists of words, in [`src/ai/guidance-words.ts`](src/ai/guidance-words.ts), so a bad line can still get past them.
-- **Danger and medicine get a line we wrote:** call the emergency number, or ask the doctor or pharmacist.
-
-**No autism specialist has reviewed what we ask the AI to do, and nobody has read a real answer yet.** Our instructions to it draw on what the [National Autistic Society](https://www.autism.org.uk/advice-and-guidance/topics/behaviour/meltdowns/all-audiences) and the [Child Mind Institute](https://childmind.org/article/how-to-de-escalate-an-autistic-meltdown/) tell families about meltdowns. It is not a treatment plan. When the AI is available, `npm run eval:guidance` asks it about [24 made-up moments](eval/guidance.json) and prints every line for a person to read.
 
 ## Medicine times
 
@@ -171,16 +180,16 @@ The synced stack also holds production's settings, and CloudFormation does not w
 |---|---|---|
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
-| Pages | Almost no compute | All are static files; only a typed check, or opening A hard moment, saved cards or medicine times, runs code |
+| Pages | Almost no compute | All are static files; only a typed check or question, or opening the first page, saved cards or medicine times, runs code |
 | AI | At most about $3.30 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.11 in and $0.55 out per million tokens (Claude Haiku 5.5, US profile, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
 
 ## Privacy
 
-Our servers store and log nothing the parent typed into the check, Explain a change or A hard moment. The browser tab keeps it until the tab is closed. What calms or upsets the child can stay on the device for the next time, only if the parent ticks a box. The limit keeps a hash of the visitor's IP address, made with a random value that is replaced each day.
+Our servers store and log nothing the parent typed into What do I do?, the check or Explain a change. The browser tab keeps it until the tab is closed. What calms or upsets the child can stay on the device for the next time, only if the parent ticks a box. The limit keeps a hash of the visitor's IP address, made with a random value that is replaced each day.
 
-When the AI is on, the text is sent to Amazon Bedrock to be labelled or, on A hard moment, answered, and the page says so.
+When the AI is on, the text is sent to Amazon Bedrock to be labelled or, on What do I do?, answered, and the page says so.
 
 An account holds an email, a password hash, sign-in sessions (which can include an IP address and browser type), the card lines the parent chose to save, which can include their own words, any guest requests with their answers, and the medicine times: what the family calls each medicine, its times, and when each dose was given and by whom (mother, father or someone else). Dose records older than about a week are deleted the next time the family records one. The app asks for no names, no photos, no diagnosis and no age, and a medicine does not have to go by its real name. **Delete my account** removes all of it from the live database at once.
 

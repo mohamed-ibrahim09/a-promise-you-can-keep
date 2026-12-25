@@ -20,7 +20,7 @@ const OURS = {
     notBlind: "This is not a blind test.", notBlindWhy: "The same AI wrote the sentences and the rules.",
     kinds: "How it did", picks: ["Every kind right", "Found nothing, so it asks the parent", "Missed one, or picked a wrong one"], nothing: "Sentences where it found nothing", wrongKind: "Sentences it got wrong",
     todo: "Not tested yet",
-    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "The steps the AI writes on \"A hard moment\". Nobody has read a real one yet, and no autism specialist has reviewed what we ask it to do.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app.", "Medicine times, with a doctor or a pharmacist.", "The other nine languages, with people who grew up with them. An AI translated the site, and its basic check knows far fewer words there."],
+    todos: ["The AI labels and the kinds of change it picks, on Amazon Bedrock. No score is shown until we have run them there.", "\"What do I do?\": the steps the AI writes there. Nobody has read a real one yet, and no autism specialist has reviewed what we ask it to do.", "A plain AI prompt that may ask the parent one question. If it does as well as this app, we will say so here.", "Labels from a second person. So far they come from us and from an AI.", "The wording, with an autism specialist. No child or family has used this app.", "Medicine times, with a doctor or a pharmacist.", "The other nine languages, with people who grew up with them. An AI translated the site, and its basic check knows far fewer words there."],
   },
   ar: {
     title: "جربنا إيه، وفاتنا إيه",
@@ -36,7 +36,7 @@ const OURS = {
     notBlind: "دي مش تجربة محايدة.", notBlindWhy: "نفس الذكاء الاصطناعي كتب الجمل وكتب القواعد.",
     kinds: "النتيجة", picks: ["كل الأنواع صح", "ما لقاش حاجة، فبيسأل الأهل", "فاته نوع، أو اختار نوع غلط"], nothing: "جمل ما لقاش فيها حاجة", wrongKind: "جمل غلط فيها",
     todo: "لسه ما اتجربش",
-    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "الخطوات اللي الذكاء الاصطناعي بيكتبها في «موقف صعب». لسه محدش قرا رد حقيقي منه، ومفيش متخصص في التوحد راجع اللي بنطلبه منه.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج.", "مواعيد الدوا مع دكتور أو صيدلي.", "التسع لغات التانية مع ناس اتربوا عليها. ذكاء اصطناعي هو اللي ترجم الموقع، والمراجعة البسيطة تعرف فيها كلمات أقل بكتير."],
+    todos: ["تصنيف الذكاء الاصطناعي واختياره لنوع التغيير على Amazon Bedrock. مش هنعرض نتيجة قبل ما نجربه هناك.", "«أعمل إيه؟»: الخطوات اللي الذكاء الاصطناعي بيكتبها هناك. لسه محدش قرا رد حقيقي منه، ومفيش متخصص في التوحد راجع اللي بنطلبه منه.", "ذكاء اصطناعي عادي مسموح له يسأل الأهل سؤال واحد. لو طلع زي البرنامج ده هنقول هنا.", "تصنيف من شخص تاني. لحد دلوقتي التصنيف مننا ومن ذكاء اصطناعي.", "الكلام مع متخصص في التوحد. مفيش طفل أو أسرة استخدموا البرنامج.", "مواعيد الدوا مع دكتور أو صيدلي.", "التسع لغات التانية مع ناس اتربوا عليها. ذكاء اصطناعي هو اللي ترجم الموقع، والمراجعة البسيطة تعرف فيها كلمات أقل بكتير."],
   },
 } as const;
 export type EvidenceTexts = Same<(typeof OURS)["en"]>;

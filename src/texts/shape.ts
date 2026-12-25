@@ -8,9 +8,9 @@ import type { ChangeTexts } from "../app/(site)/change/change";
 import type { AddLineTexts } from "../app/(site)/check/add-line";
 import type { CheckerTexts } from "../app/(site)/check/checker";
 import type { ChildCardsTexts, Heads } from "../app/(site)/check/child-cards";
-import type { EveningsTexts } from "../app/(site)/evenings";
 import type { EvidenceTexts } from "../app/(site)/evidence/evidence";
-import type { GuidanceTexts } from "../app/(site)/guidance/guidance";
+import type { GuidanceTexts } from "../app/(site)/guidance";
+import type { GuideTexts } from "../app/(site)/guide/guide";
 import type { MedicineTexts } from "../app/(site)/medicine/medicine";
 import type { ShellTexts } from "../app/(site)/shell";
 import type { GuestTexts } from "../app/guest/guest";
@@ -66,7 +66,7 @@ export interface Texts {
   examples: readonly { text: string; claims: Claim[] }[];
   changeExamples: readonly { text: string; situations: Situation[] }[];
   heads: Heads;
-  shell: ShellTexts; evenings: EveningsTexts; people: PeopleTexts; questions: QuestionsTexts; missing: MissingTexts;
-  checker: CheckerTexts; childCards: ChildCardsTexts; addLine: AddLineTexts; change: ChangeTexts; guidance: GuidanceTexts;
+  shell: ShellTexts; people: PeopleTexts; questions: QuestionsTexts; missing: MissingTexts;
+  checker: CheckerTexts; childCards: ChildCardsTexts; addLine: AddLineTexts; change: ChangeTexts; guidance: GuidanceTexts; guide: GuideTexts;
   cards: CardsTexts; asks: AsksTexts; signIn: SignInTexts; medicine: MedicineTexts; guest: GuestTexts; evidence: EvidenceTexts;
 }

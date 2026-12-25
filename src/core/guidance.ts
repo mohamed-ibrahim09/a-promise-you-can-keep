@@ -24,13 +24,15 @@ export function aboutIn(v: unknown): About {
   return { calms: text(calms), upsets: text(upsets) };
 }
 
-/** The last answer, kept in the tab so that a look at another page does not lose it. */
-export interface Asked { text: string; lang: Lang; about: About; steps: Steps }
+/** The last answer and when it came, kept in the tab so that a look at another page does not lose it. */
+export interface Asked { text: string; lang: Lang; about: About; steps: Steps; at: number }
+/** The app opens on this page, so steps from an earlier moment must not greet a parent as what to do now. */
+export const isRecent = (asked: Asked, now = Date.now()) => now - asked.at < 3_600_000;
 export function parseAsked(raw: string | null): Asked | null {
   try {
     const kept = JSON.parse(raw ?? "null") as Partial<Record<keyof Asked, unknown>> | null;
     const steps = stepsIn(kept?.steps);
-    return typeof kept?.text === "string" && isLang(kept.lang) && steps?.now.length ? { text: kept.text, lang: kept.lang, about: aboutIn(kept.about), steps } : null;
+    return typeof kept?.text === "string" && typeof kept.at === "number" && isLang(kept.lang) && steps?.now.length ? { text: kept.text, lang: kept.lang, about: aboutIn(kept.about), steps, at: kept.at } : null;
   } catch {
     return null;
   }

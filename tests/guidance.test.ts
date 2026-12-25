@@ -3,7 +3,7 @@ import { askGuidance, guidanceSystem, readGuidance } from "../src/ai/guidance";
 import { isUnfit } from "../src/ai/guidance-words";
 import { wake } from "../src/ai/label";
 import { aiIsOn } from "../src/ai/usage";
-import { ABOUT_MAX, aboutIn, parseAsked } from "../src/core/guidance";
+import { ABOUT_MAX, aboutIn, isRecent, parseAsked } from "../src/core/guidance";
 import { langOf, LANGS, type Lang } from "../src/core/langs";
 
 beforeEach(wake);
@@ -131,9 +131,13 @@ describe("what the AI is told", () => {
 });
 
 describe("what the page keeps", () => {
-  const steps = { now: ["Stay close."], people: [], later: [] }, kept = { text: "Loud shop", lang: "en" as const, about: { calms: "Music", upsets: "" }, steps };
+  const steps = { now: ["Stay close."], people: [], later: [] }, kept = { text: "Loud shop", lang: "en" as const, about: { calms: "Music", upsets: "" }, steps, at: 1_000 };
   it("reads its own answer back", () => expect(parseAsked(JSON.stringify(kept))).toEqual(kept));
-  it.each([["nothing", null], ["broken text", "{"], ["no steps", JSON.stringify({ ...kept, steps: { ...steps, now: [] } })], ["another language", JSON.stringify({ ...kept, lang: "xx" })], ["other data", JSON.stringify({ ...kept, steps: "Stay" })]])("ignores %s", (_, raw) => expect(parseAsked(raw)).toBeNull());
+  it.each([["nothing", null], ["broken text", "{"], ["no steps", JSON.stringify({ ...kept, steps: { ...steps, now: [] } })], ["another language", JSON.stringify({ ...kept, lang: "xx" })], ["no time", JSON.stringify({ ...kept, at: undefined })], ["other data", JSON.stringify({ ...kept, steps: "Stay" })]])("ignores %s", (_, raw) => expect(parseAsked(raw)).toBeNull());
+  it("opens on the last steps for an hour, and then on an empty page", () => {
+    expect(isRecent(kept, 1_000 + 59 * 60_000)).toBe(true);
+    expect(isRecent(kept, 1_000 + 60 * 60_000)).toBe(false);
+  });
   it("takes only short text about the child", () => {
     expect(aboutIn({ calms: "x".repeat(ABOUT_MAX + 20), upsets: 3, name: "Sami" })).toEqual({ calms: "x".repeat(ABOUT_MAX), upsets: "" });
     expect(aboutIn(null)).toEqual({ calms: "", upsets: "" });

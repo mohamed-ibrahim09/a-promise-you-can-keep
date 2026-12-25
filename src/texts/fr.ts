@@ -112,27 +112,9 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Ce qui change", stays: "Ce qui reste pareil", ends: "Quand ça finit", choice: "À toi de choisir" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Deux soirées"], ["/check", "Vérifier une promesse"], ["/change", "Un changement"], ["/guidance", "Moment difficile"], ["/medicine", "Médicaments"], ["/cards", MINE]], tested: "Ce que nous avons testé, et ce qui nous a échappé",
+  name: "As Promised", nav: [["/", "Que faire\u00a0?"], ["/check", "Vérifier une promesse"], ["/change", "Un changement"], ["/medicine", "Médicaments"], ["/cards", MINE], ["/guide", "Guide"]], tested: "Ce que nous avons testé, et ce qui nous a échappé",
   language: "Langue", skip: "Aller au contenu", menu: "Pages",
   foot: "Ces phrases sont des brouillons. Aucun spécialiste de l'autisme ne les a encore relues, et personne de langue française n'a relu cette traduction. Merci de ne pas les utiliser avec un enfant. Tous les noms et toutes les histoires sont inventés.",
-};
-export const evenings: Texts["evenings"] = {
-  title: "Les invités arrivent à sept heures. Que dites-vous à votre enfant ?",
-  lede: "Avant que votre enfant entende une promesse, vérifiez qui peut vraiment la tenir.",
-  typed: ["Je te promets que ", "les invités partiront à neuf heures", "."], who: "Seuls les invités peuvent le promettre.", offer: "Vous pouvez dire ceci à la place :",
-  own: "Vérifier une de vos promesses", see: "Voir les deux soirées",
-  play: "Mêmes invités. Deux soirées.", playHelp: "Choisissez une heure et voyez quelle phrase est encore vraie.",
-  a: "Si vous dites la première phrase", b: "Si vous dites la deuxième phrase",
-  left: ["Personne ne sait encore si c'est vrai.", "Il est neuf heures. Les invités parlent encore.", "Ce n'était pas vrai. Youssef attend toujours."],
-  right: ["La chambre est prête, donc c'est déjà vrai.", "Il est neuf heures. Youssef monte quand il veut.", "Toujours vrai. Youssef est dans sa chambre."],
-  state: { wait: "On ne sait pas encore", strain: "Près de se briser", broken: "Brisée", holds: "Toujours vraie" },
-  point: "Les invités ont fait la même chose les deux soirs. Seule votre phrase était différente.",
-  askTitle: "Et si vous demandiez d'abord à l'invité ?",
-  askHelp: "Vous pouvez envoyer à un invité une demande aimable, par un lien. Touchez une réponse pour voir ce que votre enfant entendrait.",
-  request: requests.QUIET,
-  answers: { yes: "Oui", try: "Je vais essayer", cant: "Pas cette fois" }, card: "La carte de votre enfant",
-  same: "Quelle que soit la réponse de l'invité, votre enfant peut toujours aller dans sa chambre. Cette partie vient de vous.",
-  why: "Youssef est un enfant inventé. Même quand l'IA est active, elle n'écrit jamais une phrase pour votre enfant. Nos phrases ont toutes été écrites à l'avance. Vous en choisissez une, vous la modifiez, ou vous utilisez vos propres mots.",
 };
 export const people: Texts["people"] = { parent: "Je suis", f: "la mère", m: "le père", child: "Mon enfant est", girl: "une fille", boy: "un garçon" };
 export const questions: Texts["questions"] = { yes: "Oui", no: "Non, ou je ne sais pas" };
@@ -173,9 +155,9 @@ export const change: Texts["change"] = {
   cards: "Montrer la carte", save: SAVE, saveHelp: `Elle sera dans « ${MINE} ». Il faut un compte.`, kept: `Cette carte est déjà dans « ${MINE} ».`,
 };
 export const guidance: Texts["guidance"] = {
-  title: "Que se passe-t-il ?", lede: "Quand tout devient difficile, dehors ou à la maison, dites ce qui se passe. Une IA vous écrit quelques étapes courtes.",
+  title: "Que faire\u00a0?", lede: "Dites ce qui se passe, et une IA vous écrit quelques étapes courtes.",
   danger: "Si quelqu'un est en danger, appelez d'abord le numéro d'urgence de votre pays.",
-  label: "Avec vos mots : où vous êtes, et ce que fait votre enfant", go: "Recevoir des étapes", busy: "Les étapes arrivent", empty: "Dites d'abord ce qui se passe.",
+  label: "Où êtes-vous, et que fait votre enfant ?", go: "Recevoir des étapes", busy: "Les étapes arrivent", empty: "Dites d'abord ce qui se passe.",
   left: (n) => (n >= 0 ? `${n} caractères restants` : `Trop long de ${-n} caractères.`),
   about: "À propos de votre enfant, si vous voulez", calms: "Qu'est-ce qui apaise votre enfant ?", upsets: "Qu'est-ce qui rend les choses plus difficiles ?", keep: "Garder ces deux réponses sur cet appareil",
   sent: "Ce que vous écrivez ici est envoyé à Amazon Bedrock pour que l'IA puisse répondre. Nous ne le conservons pas. Merci de n'écrire aucun nom.",
@@ -189,6 +171,16 @@ export const guidance: Texts["guidance"] = {
   result: "Ce que vous pouvez faire maintenant", people: "Pour les gens autour de vous", later: "Quand ce sera plus calme",
   by: "Une IA a écrit ces étapes pour vous. Elle peut se tromper, et ce n'est pas un plan de traitement. Personne ne connaît votre enfant mieux que vous : laissez ce qui ne convient pas.",
   say: "Vous voulez dire quelque chose à votre enfant ? Vérifiez d'abord la phrase.", again: "Modifier ce que j'ai écrit", fresh: "Un autre moment",
+};
+export const guide: Texts["guide"] = {
+  lede: "À quoi sert chaque page, et comment l'utiliser.", account: "Il faut un compte",
+  pages: {
+    "/": { when: "Dans un moment difficile, à la maison ou dehors.", how: ["Écrivez où vous êtes et ce que fait votre enfant.", "Une IA vous écrit quelques étapes courtes.", "Commencez par la première, et laissez ce qui ne convient pas."] },
+    "/check": { when: "Avant de promettre quelque chose à votre enfant.", how: ["Écrivez la promesse comme vous la diriez.", "Voyez qui peut la tenir, et dites ce qui est vrai cette fois.", "Mettez sur la carte une phrase que vous pouvez tenir."] },
+    "/change": { when: "Quand quelque chose va changer, comme une sortie annulée ou une visite chez le dentiste.", how: ["Décrivez le changement avec vos mots.", "Dites ce qui est vrai cette fois.", "Lisez d'abord chaque carte, et retirez ce qui ne convient pas."] },
+    "/medicine": { when: "Quand plusieurs personnes donnent le médicament. C'est seulement un carnet, il ne vous rappelle rien.", how: ["Regardez d'abord la liste du jour.", "Notez la prise, puis donnez-la.", "En cas de doute, demandez à la personne qui était là."] },
+    "/cards": { when: "Pour garder une carte pour un autre jour.", how: [`Appuyez sur « ${SAVE} » quand une carte est prête.`, "Avant de la montrer, redites ce qui est vrai cette fois.", "Vous pouvez aussi envoyer à un invité une demande aimable par lien."] },
+  },
 };
 export const cards: Texts["cards"] = {
   title: MINE, wait: "Vérification de la connexion", loading: "Chargement de vos cartes", waiting: "Ces phrases seront enregistrées :", dontSave: "Ne pas les enregistrer", unsaved: "Ces phrases ne sont pas encore enregistrées :", saveThese: "Les enregistrer",
@@ -251,7 +243,7 @@ export const medicine: Texts["medicine"] = {
 };
 export const guest: Texts["guest"] = {
   title: "Une petite demande avant la visite", wait: "Ouverture de la demande", any: "Toutes les réponses conviennent.",
-  answers: evenings.answers, thanks: "Merci. Votre réponse :", sent: "Vous pouvez fermer cette page.",
+  answers: { yes: "Oui", try: "Je vais essayer", cant: "Pas cette fois" }, thanks: "Merci. Votre réponse :", sent: "Vous pouvez fermer cette page.",
   gone: "Ce lien ne fonctionne plus. Demandez-en un nouveau à la personne qui vous l'a envoyé.", failed: FAILED, again: "Réessayer",
   keep: "Nous enregistrons seulement votre réponse. La personne qui a envoyé ce lien la verra.",
 };
@@ -269,5 +261,5 @@ export const evidence: Texts["evidence"] = {
   notBlind: "Ce n'est pas un test à l'aveugle.", notBlindWhy: "La même IA a écrit les phrases et les règles.",
   kinds: "Résultats", picks: ["Tous les types corrects", "Rien trouvé, donc le parent choisit", "Un type oublié, ou un type faux"], nothing: "Phrases où elle n'a rien trouvé", wrongKind: "Phrases où elle s'est trompée",
   todo: "Pas encore testé",
-  todos: ["Les étiquettes de l'IA et les types de changement qu'elle choisit, sur Amazon Bedrock. Nous ne montrons aucun résultat tant que nous ne l'avons pas testée là-bas.", "Les étapes que l'IA écrit dans « Moment difficile ». Personne n'a encore lu une vraie réponse, et aucun spécialiste de l'autisme n'a relu ce que nous lui demandons.", "Une simple consigne donnée à une IA, qui peut poser une question au parent. Si elle fait aussi bien que cette application, nous le dirons ici.", "Les étiquettes d'une deuxième personne. Pour l'instant, elles viennent de nous et d'une IA.", "Les phrases, avec un spécialiste de l'autisme. Aucun enfant et aucune famille n'a utilisé cette application.", "Les heures des médicaments, avec un médecin ou un pharmacien.", "Les neuf langues autres que l'arabe et l'anglais, avec des personnes dont c'est la langue."],
+  todos: ["Les étiquettes de l'IA et les types de changement qu'elle choisit, sur Amazon Bedrock. Nous ne montrons aucun résultat tant que nous ne l'avons pas testée là-bas.", "« Que faire ? » : les étapes que l'IA y écrit. Personne n'a encore lu une vraie réponse, et aucun spécialiste de l'autisme n'a relu ce que nous lui demandons.", "Une simple consigne donnée à une IA, qui peut poser une question au parent. Si elle fait aussi bien que cette application, nous le dirons ici.", "Les étiquettes d'une deuxième personne. Pour l'instant, elles viennent de nous et d'une IA.", "Les phrases, avec un spécialiste de l'autisme. Aucun enfant et aucune famille n'a utilisé cette application.", "Les heures des médicaments, avec un médecin ou un pharmacien.", "Les neuf langues autres que l'arabe et l'anglais, avec des personnes dont c'est la langue."],
 };

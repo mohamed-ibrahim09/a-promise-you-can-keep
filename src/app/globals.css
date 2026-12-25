@@ -42,8 +42,8 @@ a { color: inherit; text-underline-offset: .3em; }
 @media (min-width: 68.01rem) { .top { flex-wrap: nowrap; } .top nav a { padding-inline: .65rem; } .name { flex: none; } }
 @media (max-width: 68rem) { .lang { order: 1; } .top nav { order: 2; width: 100%; } .top nav a { flex: 1 1 auto; justify-content: center; } }
 @media (min-width: 40.01rem) and (max-width: 56rem) { .top nav { font-size: .92rem; gap: .1rem; } .top nav a { padding-inline: .4rem; } }
-/* On a phone the name at the top already leads home, so the menu stays two rows. */
-@media (max-width: 40rem) { .top nav { font-size: .92rem; } .top nav a { flex-basis: 28%; padding-inline: .35rem; } .top nav a[href="/"] { display: none; } }
+/* On a phone the menu takes two rows. */
+@media (max-width: 40rem) { .top nav { font-size: .92rem; } .top nav a { flex-basis: 28%; padding-inline: .35rem; } }
 footer { padding-block: 2.5rem; font-size: .9rem; display: grid; gap: .6rem; }
 /* The child's screen holds the card and nothing else. */
 body:has(.card) :is(.skip, .top, footer) { display: none; }
@@ -57,7 +57,7 @@ button:disabled { background: #c9dbe7; color: var(--ink); border: 1.5px dashed v
 .danger { background: var(--wrong); border-color: var(--wrong); color: #fff; }
 .other { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
 
-/* One paper slip everywhere: at home, in the checker, on the child's screen and in saved cards. */
+/* One paper slip everywhere: in the checker, on the child's screen and in saved cards. */
 .slip { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; }
 .slip.yours { border-bottom: 4px solid var(--hold); }
 .line span, .sentence span, .lines span, .tray li p span { display: block; }
@@ -68,75 +68,6 @@ mark { background: var(--lamp); color: inherit; padding: .08em .3em; border-radi
 .picture { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .picture .glow { fill: var(--lamp); stroke: none; }
 .picture .hand { fill: var(--sky); }
-
-/* ---------- Home ---------- */
-.hero { padding-block: 1.4rem 3rem; display: grid; gap: 2rem; }
-.hero > div:first-child { display: grid; gap: 1.1rem; align-content: center; justify-items: start; }
-.hero .lede { max-width: 34ch; }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: .4rem; }
-.typed { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.6rem); line-height: 1.55; }
-.who { font-weight: 600; margin-top: .6rem; }
-.slips { display: grid; }
-.slips .slip:last-child { margin-top: 1rem; }
-@media (min-width: 60rem) {
-  .hero { grid-template-columns: 1.1fr .9fr; gap: 3.5rem; padding-block: 2.6rem 4rem; }
-  .slips { align-content: center; }
-  .slips .slip:last-child { margin-block-start: -.6rem; margin-inline-start: 2.4rem; }
-}
-
-/* The dark colour runs to both edges of the screen. The border image paints all of it and adds no width, so the page never scrolls sideways.
-   The background stays inside: painted to the same edge, it would leave a hairline there. */
-.night { background: var(--night) content-box; border-image: linear-gradient(var(--night) 0 0) fill 0 / 0 / 0 100vw; color: #eef5fa; margin-inline: -1.1rem; padding: 3rem 1.1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; overflow-x: clip; justify-items: center; text-align: center; }
-.night :focus-visible { outline-color: var(--lamp); }
-.night h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem); }
-.times { display: flex; gap: .6rem; margin-block: .6rem 1.4rem; width: min(100%, 32rem); }
-.times button { flex: 1; min-width: 0; padding-inline: .3rem; color: inherit; border-color: #9db8cd; border-radius: 12px; font-size: clamp(1.4rem, 5vw, 2.1rem); font-weight: 300; font-variant-numeric: tabular-nums; }
-.times button[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); font-weight: 500; }
-.times button[aria-pressed="true"]::before { content: none; }
-.pair { width: min(100%, 50rem); display: grid; gap: 1.6rem clamp(.8rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); grid-template-rows: repeat(5, auto); }
-.pair article { display: grid; gap: .7rem; grid-row: span 5; grid-template-rows: subgrid; justify-items: center; }
-.pair h3 { font-weight: 400; font-size: 1rem; }
-.promise { position: relative; width: 100%; display: grid; margin-bottom: .6rem; }
-.promise p { grid-area: 1 / 1; display: grid; align-items: center; background: var(--paper); color: var(--ink); padding: 1rem .9rem; border-radius: 6px; font-size: clamp(.95rem, .8rem + .8vw, 1.2rem); line-height: 1.5; font-weight: 450; }
-.promise.strain p { background: linear-gradient(100deg, var(--paper) 57.6%, #a63d40 57.6% 58.6%, var(--paper) 58.6%); }
-/* The broken promise is the one loud thing on the page: the sentence itself comes apart. */
-.promise.broken p { clip-path: polygon(0 0, 60% 0, 53% 35%, 61% 62%, 54% 100%, 0 100%); transform: translate(-3px, 0) rotate(-2.2deg); }
-.promise.broken .half { clip-path: polygon(60% 0, 100% 0, 100% 100%, 54% 100%, 61% 62%, 53% 35%); transform: translate(7px, 10px) rotate(3deg); }
-.house { width: 100%; max-width: 18rem; }
-.house path, .house rect, .house circle { stroke-linejoin: round; stroke-linecap: round; }
-.house .wall { fill: #27496a; }
-.house .roof { fill: #35597b; }
-.house .room { fill: #1f3e5c; }
-.house .room.lit { fill: var(--lamp); }
-.house .line, .house .thing { fill: none; stroke: #a9c0d1; stroke-width: 2; }
-.house .room.lit ~ .thing { stroke: var(--ink); }
-.house .seat { fill: #46698b; }
-.house .guest-figure { fill: #a9c0d1; }
-.house .clock circle { fill: var(--paper); }
-.house .clock path { fill: none; stroke: var(--ink); stroke-width: 1.8; }
-.house .kid { fill: #fff; opacity: 0; }
-.house .kid.here { opacity: 1; }
-.house .kid.room { fill: var(--ink); }
-.state { font-weight: 600; font-size: clamp(1.25rem, 1rem + 1.4vw, 1.7rem); line-height: 1.2; }
-.state.broken { color: #f7bcae; }
-.state.holds { color: #9adcc8; }
-.point { visibility: hidden; opacity: 0; display: grid; gap: 1.1rem; justify-items: center; margin-top: 1rem; }
-.point.here { visibility: visible; opacity: 1; }
-.point p { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.7rem); font-weight: 600; line-height: 1.4; max-width: 30ch; text-wrap: balance; }
-.point .main { background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
-@media (prefers-reduced-motion: no-preference) {
-  .promise p { transition: transform .35s ease-out; }
-  .house .kid, .point { transition: opacity .3s ease-out; }
-}
-
-.asking { padding-block: 3.2rem 1rem; display: grid; gap: 2rem; align-items: center; }
-.asking > div:first-child { display: grid; gap: 1rem; justify-items: start; }
-.request { font-size: 1.3rem; font-weight: 500; line-height: 1.45; }
-.answers { display: flex; flex-wrap: wrap; gap: .6rem; }
-.mini { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 1.6rem; display: grid; justify-items: center; align-content: center; gap: 1rem; text-align: center; min-height: 23rem; }
-.mini .picture { width: 5rem; }
-@media (min-width: 60rem) { .asking { grid-template-columns: 1.1fr .9fr; gap: 3.5rem; } }
-.after { padding-block: 2.6rem 1rem; display: grid; gap: .8rem; }
 
 /* ---------- Checker ---------- */
 .check, .evidence { padding-block: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
@@ -203,6 +134,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; a
 .change .typing { max-width: 46rem; }
 .told { display: grid; gap: .5rem; justify-items: start; }
 .told h1 { scroll-margin-top: 1rem; }
+.change .who { font-weight: 600; margin-top: .6rem; }
 .settle { display: grid; gap: 1.3rem; }
 .kinds legend { font-weight: 600; margin-bottom: .5rem; }
 .kinds > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
@@ -220,7 +152,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; a
 .change .finish { border-color: var(--line); }
 @media (max-width: 40rem) { .deck h2 { display: flex; align-items: center; gap: .7rem; } .deck .picture { width: 2.4rem; } }
 
-/* ---------- A hard moment ---------- */
+/* ---------- What do I do? ---------- */
 .guidance { padding-block: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.3rem; max-width: 46rem; }
 .guidance .typing { max-width: 62ch; justify-items: stretch; }
 .alarm { background: var(--paper); border: 2px solid var(--wrong); border-radius: 12px; padding: .8rem 1rem; font-weight: 500; }
@@ -236,6 +168,20 @@ input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; a
 .aside:empty { display: none; }
 .aside h2 { font-size: 1.05rem; }
 .aside .line { font-size: 1.1rem; }
+
+/* ---------- Guide ---------- */
+.guide { padding-block: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.guide ul, .guide ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+.guide .slip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 1rem 1.1rem; }
+.guide .slip > ol { grid-column: 1 / -1; }
+.guide .picture { width: 2.9rem; }
+.guide h2 { font-size: 1.2rem; margin-bottom: .2rem; }
+.guide .fine { margin-top: .3rem; }
+.guide ol { counter-reset: how; gap: .6rem 1.4rem; }
+.guide ol li { counter-increment: how; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; line-height: 1.45; }
+.guide ol li::before { content: counter(how); display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--sky); font-size: .9rem; font-weight: 600; }
+@media (min-width: 40.01rem) { .guide ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 68.01rem) { .guide .slip { grid-template-columns: auto minmax(0, 17rem) minmax(0, 1fr); } .guide .slip > ol { grid-column: auto; padding-inline-start: 1.4rem; border-inline-start: 1px solid var(--line); align-self: stretch; align-content: start; } }
 
 /* ---------- The child's card ---------- */
 .card { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 1rem; padding-block: 1.2rem; }
@@ -320,7 +266,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.25rem; height: 1.25rem; a
 /* ---------- A guest's page ---------- */
 .guest { max-width: 34rem; min-height: 100svh; display: grid; align-content: center; gap: 1.3rem; padding-block: 2rem; }
 .guest h1 { font-size: 1.15rem; font-weight: 500; }
-.guest .request { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem); }
+.guest .request { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem); font-weight: 500; line-height: 1.45; }
 .guest .answers { display: grid; gap: .7rem; }
 .guest .answers button { min-height: 3.6rem; font-size: 1.15rem; background: var(--paper); border-radius: 14px; }
 .guest [role="status"]:empty { display: none; }
@@ -347,5 +293,4 @@ details h4 { margin-top: 1rem; }
 @media (forced-colors: active) {
   .picture, .listen svg, .on svg { stroke: CanvasText; }
   button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
-  .house { forced-color-adjust: none; }
 }

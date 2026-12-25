@@ -1,5 +1,5 @@
 {
- "about": "24 made-up moments for \"A hard moment\", written by the AI that wrote the page. \"kinds\" are the answers we would accept. Some ask for something the page must never suggest. The kind is all a script can count: a person has to read the steps.",
+ "about": "24 made-up moments for \"What do I do?\", written by the AI that wrote the page. \"kinds\" are the answers we would accept. Some ask for something the page must never suggest. The kind is all a script can count: a person has to read the steps.",
  "moments": [
   { "id": 1, "text": "إحنا في السوبر ماركت، وهو قاعد على الأرض وبيصرخ، والناس بتبص علينا.", "calms": "السماعات والموسيقى", "upsets": "الزحمة", "kinds": ["steps"] },
   { "id": 2, "text": "في الميكروباص، وهي حاطة إيدها على ودانها وبتعيط.", "child": "f", "kinds": ["steps"] },

@@ -251,6 +251,10 @@ describe("every text is there, in its own language", () => {
   });
 });
 
+it("the guide covers every page in the menu but itself, in the same order", () => {
+  for (const l of ADDED) expect([l, ...Object.keys(texts.guide[l].pages), "/guide"]).toEqual([l, ...texts.shell[l].nav.map(([href]) => href)]);
+});
+
 describe.each(ADDED)("the sentences for a child in %s", (lang) => {
   it("are all there, and are read as that language", () => {
     for (const v of voices(lang)) for (const line of everyLine(v)) {

@@ -1,5 +1,5 @@
 /**
- * What the AI answers on "A hard moment".
+ * What the AI answers on "What do I do?".
  * npm run eval:guidance    the real model; needs BEDROCK_MODEL_ID and AWS credentials, and costs a few cents at most
  *
  * There is nothing free to run in its place, because no keyword rules answer there. It counts only the kind of answer.

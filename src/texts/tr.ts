@@ -114,27 +114,9 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Ne değişiyor", stays: "Ne aynı kalıyor", ends: "Ne zaman bitiyor", choice: "Sen seçersin" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "İki akşam"], ["/check", "Bir sözü kontrol et"], ["/change", "Bir değişikliği anlat"], ["/guidance", "Zor bir an"], ["/medicine", "İlaç saatleri"], ["/cards", MINE]], tested: "Neyi denedik, neyi gözden kaçırdık",
+  name: "As Promised", nav: [["/", "Ne yapmalıyım?"], ["/check", "Bir sözü kontrol et"], ["/change", "Bir değişikliği anlat"], ["/medicine", "İlaç saatleri"], ["/cards", MINE], ["/guide", "Kılavuz"]], tested: "Neyi denedik, neyi gözden kaçırdık",
   language: "Dil", skip: "İçeriğe geç", menu: "Sayfalar",
   foot: "Bu cümleler taslaktır. Henüz hiçbir otizm uzmanı bunları incelemedi ve ana dili Türkçe olan kimse bu çeviriyi okumadı. Lütfen bir çocukla kullanmayın. Buradaki bütün isimler ve hikâyeler uydurmadır.",
-};
-export const evenings: Texts["evenings"] = {
-  title: "Misafirler yedide geliyor. Çocuğunuza ne söylersiniz?",
-  lede: "Çocuğunuz bir söz duymadan önce, o sözü gerçekten kimin tutabileceğine bakın.",
-  typed: ["Söz veriyorum, ", "misafirler dokuzda gidecek", "."], who: "Bunun sözünü yalnızca misafirler verebilir.", offer: "Bunun yerine şunu söyleyebilirsiniz:",
-  own: "Kendi sözünüzü kontrol edin", see: "İki akşamı da görün",
-  play: "Aynı misafirler. İki akşam.", playHelp: "Bir saat seçin ve hangi cümlenin hâlâ doğru olduğunu görün.",
-  a: "İlk cümleyi söylerseniz", b: "İkinci cümleyi söylerseniz",
-  left: ["Doğru olup olmadığını henüz kimse bilmiyor.", "Saat dokuz. Misafirler hâlâ konuşuyor.", "Doğru değilmiş. Yusuf hâlâ bekliyor."],
-  right: ["Oda hazır, yani bu şimdiden doğru.", "Saat dokuz. Yusuf istediği zaman yukarı çıkıyor.", "Hâlâ doğru. Yusuf odasında."],
-  state: { wait: "Henüz bilinmiyor", strain: "Bozulmak üzere", broken: "Bozuldu", holds: "Tutuldu" },
-  point: "Misafirler iki akşam da aynı şeyi yaptı. Farklı olan yalnızca sizin cümlenizdi.",
-  askTitle: "Ya önce misafire sorsanız?",
-  askHelp: "Bir misafire bağlantıyla nazik bir rica gönderebilirsiniz. Çocuğunuzun ne duyacağını görmek için bir cevaba dokunun.",
-  request: requests.QUIET,
-  answers: { yes: "Evet", try: "Deneyeceğim", cant: "Bu sefer yapamam" }, card: "Çocuğunuzun kartı",
-  same: "Misafir ne cevap verirse versin, çocuğunuz yine odasına gidebilir. O kısım size bağlı.",
-  why: "Yusuf uydurma bir çocuk. Yapay zekâ açıkken bile çocuğunuz için asla cümle yazmaz. Bütün cümlelerimiz önceden yazıldı. Birini seçer, değiştirir ya da kendi sözlerinizi kullanırsınız.",
 };
 export const people: Texts["people"] = { parent: "Ben", f: "annesiyim", m: "babasıyım", child: "Çocuğum", girl: "kız", boy: "erkek" };
 export const questions: Texts["questions"] = { yes: "Evet", no: "Hayır ya da emin değilim" };
@@ -175,9 +157,9 @@ export const change: Texts["change"] = {
   cards: "Kartı göster", save: SAVE, saveHelp: `“${MINE}” sayfasında saklanır. Hesap gerekir.`, kept: `Bu kart zaten “${MINE}” sayfasında kayıtlı.`,
 };
 export const guidance: Texts["guidance"] = {
-  title: "Şu an ne oluyor?", lede: "Dışarıda ya da evde işler zorlaştığında ne olduğunu yazın. Yapay zekâ size birkaç kısa adım yazar.",
+  title: "Ne yapmalıyım?", lede: "Ne olduğunu yazın, yapay zekâ size birkaç kısa adım yazsın.",
   danger: "Birisi tehlikedeyse önce ülkenizdeki acil yardım numarasını arayın.",
-  label: "Kendi sözlerinizle: neredesiniz ve çocuğunuz ne yapıyor", go: "Adımları al", busy: "Adımlar yazılıyor", empty: "Önce ne olduğunu yazın.",
+  label: "Neredesiniz ve çocuğunuz ne yapıyor?", go: "Adımları al", busy: "Adımlar yazılıyor", empty: "Önce ne olduğunu yazın.",
   left: (n) => (n >= 0 ? `${n} karakter kaldı` : `${-n} karakter fazla.`),
   about: "Çocuğunuz hakkında, isterseniz", calms: "Çocuğunuzu ne sakinleştirir?", upsets: "Ne daha da zorlaştırır?", keep: "Bu iki cevabı bu cihazda sakla",
   sent: "Buraya yazdıklarınız, yapay zekâ cevap verebilsin diye Amazon Bedrock'a gönderilir. Biz onları saklamıyoruz. Lütfen isim yazmayın.",
@@ -191,6 +173,16 @@ export const guidance: Texts["guidance"] = {
   result: "Şimdi ne yapabilirsiniz", people: "Çevrenizdeki insanlar için", later: "Ortam sakinleşince",
   by: "Bu adımları sizin için bir yapay zekâ yazdı. Yanılabilir ve bu bir tedavi planı değildir. Çocuğunuzu en iyi siz tanırsınız, uymayanı atlayın.",
   say: "Çocuğunuza bir şey mi söyleyeceksiniz? Önce cümleyi kontrol edin.", again: "Yazdığımı düzenle", fresh: "Başka bir an",
+};
+export const guide: Texts["guide"] = {
+  lede: "Her sayfa ne işe yarar ve nasıl kullanılır.", account: "Hesap gerekir",
+  pages: {
+    "/": { when: "Evde ya da dışarıda, zor bir anda.", how: ["Nerede olduğunuzu ve çocuğunuzun ne yaptığını yazın.", "Yapay zekâ size birkaç kısa adım yazar.", "İlkinden başlayın, uymayanı atlayın."] },
+    "/check": { when: "Çocuğunuza bir söz vermeden önce.", how: ["Sözü, söyleyeceğiniz gibi yazın.", "Bu sözü kimin tutabileceğine bakın ve bu sefer neyin doğru olduğunu söyleyin.", "Karta, tutabileceğiniz bir cümle koyun."] },
+    "/change": { when: "Bir şey değişeceğinde, örneğin bir gezi iptal olduğunda ya da diş hekimine gidileceğinde.", how: ["Değişikliği kendi sözlerinizle anlatın.", "Bu sefer neyin doğru olduğunu söyleyin.", "Önce her kartı okuyun, uymayanı çıkarın."] },
+    "/medicine": { when: "İlacı birden fazla kişi verdiğinde. Bu yalnızca bir kayıt, size hatırlatma yapmaz.", how: ["Önce bugünün listesine bakın.", "Dozu yazın, sonra verin.", "Emin değilseniz orada olan kişiye sorun."] },
+    "/cards": { when: "Bir kartı başka bir gün için saklamak istediğinizde.", how: [`Kart hazır olunca “${SAVE}” düğmesine basın.`, "Göstermeden önce bu sefer neyin doğru olduğunu yeniden söyleyin.", "Bir misafire bağlantıyla nazik bir rica da gönderebilirsiniz."] },
+  },
 };
 export const cards: Texts["cards"] = {
   title: MINE, wait: "Oturum kontrol ediliyor", loading: "Kartlarınız getiriliyor", waiting: "Bu cümleler kaydedilecek:", dontSave: "Bunları kaydetme", unsaved: "Bu cümleler henüz kaydedilmedi:", saveThese: "Bunları kaydet",
@@ -253,7 +245,7 @@ export const medicine: Texts["medicine"] = {
 };
 export const guest: Texts["guest"] = {
   title: "Ziyaretten önce küçük bir rica", wait: "Rica açılıyor", any: "Her cevap olur.",
-  answers: evenings.answers, thanks: "Teşekkürler. Cevabınız:", sent: "Bu sayfayı kapatabilirsiniz.",
+  answers: { yes: "Evet", try: "Deneyeceğim", cant: "Bu sefer yapamam" }, thanks: "Teşekkürler. Cevabınız:", sent: "Bu sayfayı kapatabilirsiniz.",
   gone: "Bu bağlantı artık çalışmıyor. Gönderen kişiden yenisini isteyin.", failed: FAILED, again: "Yeniden dene",
   keep: "Yalnızca cevabınızı kaydediyoruz. Bu bağlantıyı gönderen kişi onu görecek.",
 };
@@ -271,5 +263,5 @@ export const evidence: Texts["evidence"] = {
   notBlind: "Bu kör bir test değil.", notBlindWhy: "Cümleleri de kuralları da aynı yapay zekâ yazdı.",
   kinds: "Nasıl sonuç verdi", picks: ["Bütün türler doğru", "Hiçbir şey bulamadı, bu yüzden ebeveyne soruyor", "Birini atladı ya da yanlış birini seçti"], nothing: "Hiçbir şey bulamadığı cümleler", wrongKind: "Yanıldığı cümleler",
   todo: "Henüz denenmedi",
-  todos: ["Yapay zekânın sınıflandırmaları ve seçtiği değişiklik türleri, Amazon Bedrock üzerinde. Orada denemeden hiçbir sonuç göstermiyoruz.", "Yapay zekânın “Zor bir an” sayfasında yazdığı adımlar. Henüz kimse gerçek bir cevabını okumadı ve ondan ne istediğimizi hiçbir otizm uzmanı incelemedi.", "Ebeveyne tek bir soru sorabilen sade bir yapay zekâ talimatı. Bu uygulama kadar iyi çıkarsa bunu burada söyleyeceğiz.", "İkinci bir kişinin sınıflandırmaları. Şimdiye kadar bizden ve bir yapay zekâdan geldiler.", "Cümleler, bir otizm uzmanıyla. Bu uygulamayı hiçbir çocuk ya da aile kullanmadı.", "İlaç saatleri, bir doktor ya da eczacıyla.", "Arapça ve İngilizce dışındaki dokuz dil, o dillerle büyümüş kişilerle."],
+  todos: ["Yapay zekânın sınıflandırmaları ve seçtiği değişiklik türleri, Amazon Bedrock üzerinde. Orada denemeden hiçbir sonuç göstermiyoruz.", "“Ne yapmalıyım?”: yapay zekânın orada yazdığı adımlar. Henüz kimse gerçek bir cevabını okumadı ve ondan ne istediğimizi hiçbir otizm uzmanı incelemedi.", "Ebeveyne tek bir soru sorabilen sade bir yapay zekâ talimatı. Bu uygulama kadar iyi çıkarsa bunu burada söyleyeceğiz.", "İkinci bir kişinin sınıflandırmaları. Şimdiye kadar bizden ve bir yapay zekâdan geldiler.", "Cümleler, bir otizm uzmanıyla. Bu uygulamayı hiçbir çocuk ya da aile kullanmadı.", "İlaç saatleri, bir doktor ya da eczacıyla.", "Arapça ve İngilizce dışındaki dokuz dil, o dillerle büyümüş kişilerle."],
 };
