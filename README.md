@@ -16,7 +16,7 @@ Works in Egyptian Arabic (right to left) and English, with first drafts in [nine
 
 ## How it works
 
-**The AI labels. Code decides. Sentences written in advance do the talking.** No AI text ever reaches a child.
+**The AI labels. Code decides. Sentences written in advance do the talking.** No AI text ever reaches a child. On one page, [A hard moment](#a-hard-moment), the AI also writes, and only to the parent.
 
 1. Amazon Bedrock labels each claim: what it is about, who controls it, how certain it sounds. The answer must match a strict format or it is thrown away.
 2. [`src/core/rules.ts`](src/core/rules.ts), plain TypeScript, decides what to do.
@@ -33,7 +33,7 @@ A wrong label alone cannot get a promise kept as typed: the words themselves mus
 
 The AI is not available on the live site yet, so today every typed check uses simple keyword rules.
 
-If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. The demo needs neither the AI nor the database.
+If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. The demo needs neither the AI nor the database. Only [A hard moment](#a-hard-moment) cannot answer without the AI.
 
 ## Explaining a change
 
@@ -45,6 +45,18 @@ On **Explain a change**, a parent describes what will be different: *"We are not
 - **The parent reads every card first,** can reword it or take it out, and can add lines of their own.
 
 How often the AI picks the right kind has not been measured yet. Until it is available, simple keyword rules pick. On 60 sentences they were not written with, they got 24 exactly right, found nothing in 32, so the parent has to pick, found only part in 2 and picked a wrong kind in 2. The same AI wrote those sentences and the rules, so this is not a blind test. The sentences are in [`eval/changes-new-2.json`](eval/changes-new-2.json).
+
+## A hard moment
+
+A child is on the floor of a shop, and people are staring. On **A hard moment**, a parent says what is happening, and an AI writes a few short steps.
+
+- **The steps are for the parent.** They never go on a card or on the child's screen. For anything to tell the child, the page leads to the check.
+- **Every answer comes from the AI.** No ready-made answer stands in for it, so while the AI is not available the page says that it cannot answer.
+- **It starts from this child.** The parent can add what calms their child and what makes it harder. The AI is told to build on that, and never to say what autistic children are like.
+- **Code reads every line first.** It leaves out lines about medicine, holding or forcing a child, punishment, leaving a child alone, or a promise. These are lists of words, in [`src/ai/guidance-words.ts`](src/ai/guidance-words.ts), so a bad line can still get past them.
+- **Danger and medicine get a line we wrote:** call the emergency number, or ask the doctor or pharmacist.
+
+**No autism specialist has reviewed what we ask the AI to do, and nobody has read a real answer yet.** Our instructions to it draw on what the [National Autistic Society](https://www.autism.org.uk/advice-and-guidance/topics/behaviour/meltdowns/all-audiences) and the [Child Mind Institute](https://childmind.org/article/how-to-de-escalate-an-autistic-meltdown/) tell families about meltdowns. It is not a treatment plan. When the AI is available, `npm run eval:guidance` asks it about [24 made-up moments](eval/guidance.json) and prints every line for a person to read.
 
 ## Medicine times
 
@@ -159,16 +171,16 @@ The synced stack also holds production's settings, and CloudFormation does not w
 |---|---|---|
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
-| Pages | Almost no compute | All are static files; only a typed check, or opening saved cards or medicine times, runs code |
+| Pages | Almost no compute | All are static files; only a typed check, or opening A hard moment, saved cards or medicine times, runs code |
 | AI | At most about $3.30 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.11 in and $0.55 out per million tokens (Claude Haiku 5.5, US profile, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
 
 ## Privacy
 
-Our servers store and log nothing the parent typed into the check or into Explain a change. The browser tab keeps it until the tab is closed. The limit keeps a hash of the visitor's IP address, made with a random value that is replaced each day.
+Our servers store and log nothing the parent typed into the check, Explain a change or A hard moment. The browser tab keeps it until the tab is closed. What calms or upsets the child can stay on the device for the next time, only if the parent ticks a box. The limit keeps a hash of the visitor's IP address, made with a random value that is replaced each day.
 
-When the AI is on, the text is sent to Amazon Bedrock to be labelled, and the page says so.
+When the AI is on, the text is sent to Amazon Bedrock to be labelled or, on A hard moment, answered, and the page says so.
 
 An account holds an email, a password hash, sign-in sessions (which can include an IP address and browser type), the card lines the parent chose to save, which can include their own words, any guest requests with their answers, and the medicine times: what the family calls each medicine, its times, and when each dose was given and by whom (mother, father or someone else). Dose records older than about a week are deleted the next time the family records one. The app asks for no names, no photos, no diagnosis and no age, and a medicine does not have to go by its real name. **Delete my account** removes all of it from the live database at once.
 

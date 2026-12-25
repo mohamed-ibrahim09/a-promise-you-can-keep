@@ -113,7 +113,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Was sich ändert", stays: "Was gleich bleibt", ends: "Wann es zu Ende ist", choice: "Du entscheidest" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Zwei Abende"], ["/check", "Versprechen prüfen"], ["/change", "Änderung erklären"], ["/medicine", "Medikamente"], ["/cards", MINE]], tested: "Was wir getestet haben und was uns entgangen ist",
+  name: "As Promised", nav: [["/", "Zwei Abende"], ["/check", "Versprechen prüfen"], ["/change", "Änderung erklären"], ["/guidance", "Schwieriger Moment"], ["/medicine", "Medikamente"], ["/cards", MINE]], tested: "Was wir getestet haben und was uns entgangen ist",
   language: "Sprache", skip: "Zum Inhalt", menu: "Seiten",
   foot: "Diese Sätze sind ein Entwurf. Noch hat sie niemand mit Fachwissen über Autismus geprüft, und noch hat niemand mit Deutsch als Muttersprache diese Übersetzung gelesen. Bitte benutzen Sie sie nicht mit einem Kind. Alle Namen und Geschichten sind erfunden.",
 };
@@ -133,7 +133,7 @@ export const evenings: Texts["evenings"] = {
   request: requests.QUIET,
   answers: { yes: "Ja", try: "Ich versuche es", cant: "Dieses Mal geht es nicht" }, card: "Die Karte für Ihr Kind",
   same: "Egal, was der Gast antwortet: Ihr Kind kann immer in sein Zimmer gehen. Dieser Teil kommt von Ihnen.",
-  why: "Yousef ist ein erfundenes Kind. Wenn die KI an ist, ordnet sie nur ein, was Sie schreiben. Sie schreibt nie einen Satz. Alle unsere Sätze wurden vorher geschrieben. Sie wählen einen aus, ändern ihn oder nehmen Ihre eigenen Worte.",
+  why: "Yousef ist ein erfundenes Kind. Auch wenn die KI an ist, schreibt sie nie einen Satz für Ihr Kind. Alle unsere Sätze wurden vorher geschrieben. Sie wählen einen aus, ändern ihn oder nehmen Ihre eigenen Worte.",
 };
 export const people: Texts["people"] = { parent: "Ich bin", f: "die Mutter", m: "der Vater", child: "Mein Kind ist", girl: "ein Mädchen", boy: "ein Junge" };
 export const questions: Texts["questions"] = { yes: "Ja", no: "Nein, oder nicht sicher" };
@@ -172,6 +172,24 @@ export const change: Texts["change"] = {
   notOwn: "Wir haben Ihre eigenen Worte weggelassen, weil sie etwas sagen, das kein Plan entscheiden kann.", toCheck: "Als Versprechen prüfen",
   edit: "Worte ändern", editLabel: "Ihre Fassung", edited: "Sie haben diesen Satz geändert. Er wurde nicht geprüft.", undo: "Wieder unsere Fassung nehmen", out: "Herausnehmen", back: "Wieder hineinnehmen",
   cards: "Karte zeigen", save: SAVE, saveHelp: `Kommt in „${MINE}“. Dafür brauchen Sie ein Konto.`, kept: `Diese Karte ist schon in „${MINE}“ gespeichert.`,
+};
+export const guidance: Texts["guidance"] = {
+  title: "Was passiert gerade?", lede: "Wenn es unterwegs oder zu Hause schwierig wird, schreiben Sie, was gerade passiert. Eine KI schreibt Ihnen ein paar kurze Schritte.",
+  danger: "Wenn jemand in Gefahr ist, rufen Sie zuerst den Notruf in Ihrem Land an.",
+  label: "Mit eigenen Worten: Wo sind Sie, und was macht Ihr Kind?", go: "Schritte bekommen", busy: "Die Schritte werden geschrieben", empty: "Schreiben Sie zuerst, was gerade passiert.",
+  left: (n) => (n >= 0 ? `Noch ${n} Zeichen` : `${-n} Zeichen zu lang.`),
+  about: "Über Ihr Kind, wenn Sie möchten", calms: "Was beruhigt Ihr Kind?", upsets: "Was macht es schwerer?", keep: "Diese beiden Antworten auf diesem Gerät behalten",
+  sent: "Was Sie hier schreiben, geht an Amazon Bedrock, damit die KI antworten kann. Wir speichern es nicht. Bitte schreiben Sie keine Namen.",
+  none: {
+    off: "Die KI ist gerade nicht verfügbar, deshalb kann diese Seite nicht antworten. Wir zeigen stattdessen keine vorgefertigte Antwort.",
+    danger: "Vielleicht ist jemand in Gefahr. Rufen Sie jetzt den Notruf in Ihrem Land an, oder bitten Sie jemanden in der Nähe darum. Sie können später hierher zurückkommen.",
+    doctor: "Das ist eine Frage für die Arztpraxis Ihres Kindes oder für die Apotheke. Diese Seite antwortet nicht auf Fragen zu Medikamenten, Behandlung oder Diagnose.",
+    outside: "Diese Seite hilft nur in einem schwierigen Moment mit Ihrem Kind. Schreiben Sie, wo Sie sind und was Ihr Kind macht.",
+    unsafe: "Die Antwort der KI hat unsere Prüfung nicht bestanden, deshalb zeigen wir sie nicht. Versuchen Sie es mit anderen Worten.",
+  },
+  result: "Was Sie jetzt tun können", people: "Für die Menschen um Sie herum", later: "Wenn es ruhiger ist",
+  by: "Eine KI hat diese Schritte für Sie geschrieben. Sie kann sich irren, und das ist kein Behandlungsplan. Sie kennen Ihr Kind am besten: Lassen Sie weg, was nicht passt.",
+  say: "Möchten Sie Ihrem Kind etwas sagen? Prüfen Sie den Satz zuerst.", again: "Meinen Text ändern", fresh: "Ein anderer Moment",
 };
 export const cards: Texts["cards"] = {
   title: MINE, wait: "Anmeldung wird geprüft", loading: "Ihre Karten werden geholt", waiting: "Diese Sätze werden gespeichert:", dontSave: "Nicht speichern", unsaved: "Diese Sätze sind noch nicht gespeichert:", saveThese: "Speichern",
@@ -252,5 +270,5 @@ export const evidence: Texts["evidence"] = {
   notBlind: "Das ist kein Blindtest.", notBlindWhy: "Dieselbe KI hat die Sätze und die Regeln geschrieben.",
   kinds: "Ergebnis", picks: ["Alle Arten richtig", "Nichts gefunden, also werden die Eltern gefragt", "Eine übersehen oder eine falsche gewählt"], nothing: "Sätze, bei denen nichts gefunden wurde", wrongKind: "Sätze, die falsch eingeordnet wurden",
   todo: "Noch nicht getestet",
-  todos: ["Wie die KI auf Amazon Bedrock einordnet und welche Art von Änderung sie auswählt. Wir zeigen kein Ergebnis, bevor wir es dort getestet haben.", "Eine einfache Anweisung an eine KI, die den Eltern eine Frage stellen darf. Wenn sie genauso gut ist wie diese App, sagen wir es hier.", "Einordnungen von einer zweiten Person. Bisher stammen sie von uns und von einer KI.", "Die Sätze, mit einer Fachperson für Autismus. Kein Kind und keine Familie hat diese App benutzt.", "Die Medikamentenzeiten, mit einer Arztpraxis oder Apotheke.", "Die neun Sprachen außer Arabisch und Englisch, mit Menschen, die damit aufgewachsen sind."],
+  todos: ["Wie die KI auf Amazon Bedrock einordnet und welche Art von Änderung sie auswählt. Wir zeigen kein Ergebnis, bevor wir es dort getestet haben.", "Die Schritte, die die KI bei „Schwieriger Moment“ schreibt. Noch hat niemand eine echte Antwort gelesen, und keine Fachperson für Autismus hat geprüft, was wir von ihr verlangen.", "Eine einfache Anweisung an eine KI, die den Eltern eine Frage stellen darf. Wenn sie genauso gut ist wie diese App, sagen wir es hier.", "Einordnungen von einer zweiten Person. Bisher stammen sie von uns und von einer KI.", "Die Sätze, mit einer Fachperson für Autismus. Kein Kind und keine Familie hat diese App benutzt.", "Die Medikamentenzeiten, mit einer Arztpraxis oder Apotheke.", "Die neun Sprachen außer Arabisch und Englisch, mit Menschen, die damit aufgewachsen sind."],
 };

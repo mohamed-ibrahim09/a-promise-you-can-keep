@@ -3,15 +3,14 @@ import { CERTAINTIES, CLAIM_TYPES, CONTROLLERS, type Claim } from "../core/types
 const MAX_CLAIMS = 12;
 const oneOf = <T extends string>(list: readonly T[], v: unknown): v is T => list.includes(v as T);
 
+/** The JSON in a model's answer, with or without a code block around it. Null when it is anything else. */
+export function jsonIn(raw: string): unknown {
+  try { return JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { return null; }
+}
+
 /** Returns null unless every claim is valid. One bad claim rejects the whole answer. */
 export function parseClaims(raw: string, input: string): Claim[] | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
-  } catch {
-    return null;
-  }
-  const list = (data as { claims?: unknown } | null)?.claims;
+  const list = (jsonIn(raw) as { claims?: unknown } | null)?.claims;
   if (!Array.isArray(list) || list.length > MAX_CLAIMS) return null;
 
   const claims: Claim[] = [];

@@ -111,7 +111,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "什么会变", stays: "什么不变", ends: "什么时候结束", choice: "你来选" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "两个晚上"], ["/check", "检查一个承诺"], ["/change", "解释一个变化"], ["/medicine", "吃药时间"], ["/cards", MINE]], tested: "我们测试了什么，漏掉了什么",
+  name: "As Promised", nav: [["/", "两个晚上"], ["/check", "检查一个承诺"], ["/change", "解释一个变化"], ["/guidance", "艰难时刻"], ["/medicine", "吃药时间"], ["/cards", MINE]], tested: "我们测试了什么，漏掉了什么",
   language: "语言", skip: "跳到正文", menu: "页面",
   foot: "这些句子还是草稿。还没有自闭症专业人士审阅过，也还没有以中文为母语的人看过这份翻译，所以请不要对孩子使用。这里所有的名字和故事都是虚构的。",
 };
@@ -131,7 +131,7 @@ export const evenings: Texts["evenings"] = {
   request: requests.QUIET,
   answers: { yes: "可以", try: "我尽量", cant: "这次不行" }, card: "孩子的卡片",
   same: "不管客人怎么回答，孩子都可以回自己的房间。这一部分由你来保证。",
-  why: "优素福是一个虚构的孩子。AI 开启时，只会给你写的话归类，从不写句子。我们的句子都是提前写好的。你可以选一句，改一改，或者用你自己的话。",
+  why: "优素福是一个虚构的孩子。AI 即使开启，也从不为孩子写句子。我们的句子都是提前写好的。你可以选一句，改一改，或者用你自己的话。",
 };
 export const people: Texts["people"] = { parent: "我是", f: "妈妈", m: "爸爸", child: "我的孩子是", girl: "女孩", boy: "男孩" };
 export const questions: Texts["questions"] = { yes: "是", no: "不是，或者不确定" };
@@ -170,6 +170,24 @@ export const change: Texts["change"] = {
   notOwn: "我们没有放上你自己的话，因为里面有计划决定不了的事。", toCheck: "当作承诺来检查",
   edit: "改一改", editLabel: "你的说法", edited: "你改了这句话，所以它没有经过检查。", undo: "换回我们的说法", out: "拿掉", back: "放回来",
   cards: "展示卡片", save: SAVE, saveHelp: `会放在“${MINE}”里。需要账号。`, kept: `这张卡片已经保存在“${MINE}”里了。`,
+};
+export const guidance: Texts["guidance"] = {
+  title: "现在发生了什么？", lede: "无论在外面还是在家里，遇到难处时，说说发生了什么。AI 会给你写几个简短的步骤。",
+  danger: "如果有人有危险，请先拨打你所在国家的紧急电话。",
+  label: "用你自己的话：你们在哪里，孩子在做什么", go: "看看步骤", busy: "正在写步骤", empty: "请先说说发生了什么。",
+  left: (n) => (n >= 0 ? `还可以写 ${n} 个字` : `多了 ${-n} 个字。`),
+  about: "关于你的孩子，可以不填", calms: "什么能让孩子平静下来？", upsets: "什么会让情况更难？", keep: "把这两个回答留在这台设备上",
+  sent: "你在这里写的内容会发送到 Amazon Bedrock，让 AI 来回答。我们不保存这些内容。请不要写名字。",
+  none: {
+    off: "AI 现在不可用，所以这个页面无法回答。我们不会用现成的回答来代替。",
+    danger: "可能有人正处在危险中。请现在就拨打你所在国家的紧急电话，或者请身边的人帮忙打。之后你可以再回到这里。",
+    doctor: "这个问题要问孩子的医生或药师。这个页面不回答关于药物、治疗或诊断的问题。",
+    outside: "这个页面只在你和孩子遇到难处时帮忙。请说说你们在哪里，孩子在做什么。",
+    unsafe: "AI 的回答没有通过我们的检查，所以我们不显示它。请换一种说法试试。",
+  },
+  result: "现在你可以做什么", people: "对周围的人", later: "平静一些之后",
+  by: "这些步骤是 AI 为你写的。它可能出错，这也不是治疗方案。你最了解自己的孩子，不合适的就跳过。",
+  say: "想对孩子说点什么？先检查一下这句话。", again: "修改我写的内容", fresh: "另一个时刻",
 };
 export const cards: Texts["cards"] = {
   title: MINE, wait: "正在检查登录", loading: "正在读取你的卡片", waiting: "将要保存这些句子：", dontSave: "不保存", unsaved: "这些句子还没有保存：", saveThese: "保存",
@@ -250,5 +268,5 @@ export const evidence: Texts["evidence"] = {
   notBlind: "这不是盲测。", notBlindWhy: "句子和规则是同一个 AI 写的。",
   kinds: "结果怎么样", picks: ["所有种类都对", "什么都没找到，所以会问家长", "漏了一个，或者选错了一个"], nothing: "什么都没找到的句子", wrongKind: "判断错的句子",
   todo: "还没有测试的",
-  todos: ["AI 在 Amazon Bedrock 上的归类，以及它选择的变化种类。在那里测试之前，我们不显示任何分数。", "一个可以问家长一个问题的普通 AI 提示词。如果它做得和这个应用一样好，我们会在这里说明。", "第二个人的标注。到目前为止，标注来自我们自己和一个 AI。", "请自闭症专业人士看看这些句子。还没有孩子或家庭用过这个应用。", "请医生或药师看看吃药时间。", "阿拉伯语和英语以外的九种语言，请从小说这些语言的人来看看。"],
+  todos: ["AI 在 Amazon Bedrock 上的归类，以及它选择的变化种类。在那里测试之前，我们不显示任何分数。", "AI 在“艰难时刻”页面上写的步骤。还没有人读过它真正的回答，也没有自闭症专业人士审阅过我们对它的要求。", "一个可以问家长一个问题的普通 AI 提示词。如果它做得和这个应用一样好，我们会在这里说明。", "第二个人的标注。到目前为止，标注来自我们自己和一个 AI。", "请自闭症专业人士看看这些句子。还没有孩子或家庭用过这个应用。", "请医生或药师看看吃药时间。", "阿拉伯语和英语以外的九种语言，请从小说这些语言的人来看看。"],
 };

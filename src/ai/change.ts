@@ -7,6 +7,7 @@ import { changeExamples } from "../texts";
 import { basicSituations } from "./change-words";
 import { basicClaims } from "./keywords";
 import { askWithinLimit, type Deps, type Mode } from "./label";
+import { jsonIn } from "./parse";
 import { SPOKEN } from "./prompt";
 
 export { basicSituations };
@@ -42,13 +43,7 @@ export const storedChange = (text: string) => CHANGE_EXAMPLES.find((e) => e.text
 
 /** Returns null unless the answer is a short list of known situations. Nothing else in it is read. */
 export function parseSituations(raw: string): Situation[] | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
-  } catch {
-    return null;
-  }
-  const list = (data as { situations?: unknown } | null)?.situations;
+  const list = (jsonIn(raw) as { situations?: unknown } | null)?.situations;
   if (!Array.isArray(list) || list.length > MAX_SITUATIONS) return null;
   if (!list.every((s): s is Situation => (SITUATIONS as readonly unknown[]).includes(s))) return null;
   return [...new Set(list)];

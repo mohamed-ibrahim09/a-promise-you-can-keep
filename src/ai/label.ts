@@ -16,17 +16,19 @@ export interface Deps {
 
 const REST_MS = 5 * 60_000;
 let restUntil = 0;
+/** True for a while after the AI fails. */
+export const resting = (now = Date.now()) => now < restUntil;
 /** For tests. */
 export const wake = () => { restUntil = 0; };
 
 /**
- * The AI's raw answer, or null when the simple rules should answer instead.
+ * The AI's raw answer. With null, the simple rules answer instead, or the page says that it cannot.
  * It is called only after the limit says yes. If the limit cannot be read,
  * the answer is no: an outage must never turn into an open bill.
  */
 export async function askWithinLimit(text: string, deps: Deps, now = Date.now()): Promise<string | null> {
   // After the AI fails, the simple rules answer straight away for a while. Nobody waits for something that is down.
-  if (now < restUntil) return null;
+  if (resting(now)) return null;
   let asked = false;
   try {
     if (await deps.allow()) {

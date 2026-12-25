@@ -113,7 +113,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Qué cambia", stays: "Qué sigue igual", ends: "Cuándo termina", choice: "Tú eliges" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Dos noches"], ["/check", "Revisar una promesa"], ["/change", "Explicar un cambio"], ["/medicine", "Medicinas"], ["/cards", MINE]], tested: "Qué probamos y qué se nos escapó",
+  name: "As Promised", nav: [["/", "Dos noches"], ["/check", "Revisar una promesa"], ["/change", "Explicar un cambio"], ["/guidance", "Un momento difícil"], ["/medicine", "Medicinas"], ["/cards", MINE]], tested: "Qué probamos y qué se nos escapó",
   language: "Idioma", skip: "Ir al contenido", menu: "Páginas",
   foot: "Estas frases son un borrador. Ningún especialista en autismo las ha revisado todavía, y ninguna persona que hable español desde la infancia ha revisado esta traducción. Por favor, no las uses con un niño o una niña. Todos los nombres y las historias son inventados.",
 };
@@ -133,7 +133,7 @@ export const evenings: Texts["evenings"] = {
   request: requests.QUIET,
   answers: { yes: "Sí", try: "Lo intentaré", cant: "Esta vez no puedo" }, card: "La tarjeta de tu hijo o hija",
   same: "Responda lo que responda el invitado, tu hijo o hija puede ir a su habitación. Esa parte depende de ti.",
-  why: "Yousef es un niño inventado. Cuando la IA está activa, solo clasifica lo que escribes. Nunca escribe una frase. Todas nuestras frases se escribieron de antemano. Tú eliges una, la cambias o usas tus propias palabras.",
+  why: "Yousef es un niño inventado. Aunque la IA esté activa, nunca escribe una frase para tu hijo o hija. Todas nuestras frases se escribieron de antemano. Tú eliges una, la cambias o usas tus propias palabras.",
 };
 export const people: Texts["people"] = { parent: "Soy", f: "la madre", m: "el padre", child: "Tengo", girl: "una hija", boy: "un hijo" };
 export const questions: Texts["questions"] = { yes: "Sí", no: "No, o no estoy segura o seguro" };
@@ -172,6 +172,24 @@ export const change: Texts["change"] = {
   notOwn: "No incluimos tus palabras, porque dicen algo que ningún plan puede decidir.", toCheck: "Revisarlas como promesa",
   edit: "Cambiar las palabras", editLabel: "Tu versión", edited: "Cambiaste esta frase, así que no está revisada.", undo: "Volver a nuestra versión", out: "Quitar", back: "Volver a ponerla",
   cards: "Mostrar la tarjeta", save: SAVE, saveHelp: `La guarda en «${MINE}». Necesitas una cuenta.`, kept: `Esta tarjeta ya está guardada en «${MINE}».`,
+};
+export const guidance: Texts["guidance"] = {
+  title: "¿Qué está pasando?", lede: "Cuando todo se pone difícil, en la calle o en casa, cuenta qué está pasando. Una IA te escribe unos pasos cortos.",
+  danger: "Si alguien está en peligro, llama primero al número de emergencias de tu país.",
+  label: "Con tus palabras: dónde estás y qué hace tu hijo o hija", go: "Recibir pasos", busy: "Escribiendo los pasos", empty: "Primero cuenta qué está pasando.",
+  left: (n) => (n >= 0 ? `Quedan ${n} caracteres` : `Sobran ${-n} caracteres.`),
+  about: "Sobre tu hijo o hija, si quieres", calms: "¿Qué ayuda a que se calme?", upsets: "¿Qué lo hace más difícil?", keep: "Guardar estas dos respuestas en este dispositivo",
+  sent: "Lo que escribes aquí se envía a Amazon Bedrock para que la IA pueda responder. No lo guardamos. Por favor, no escribas nombres.",
+  none: {
+    off: "La IA no está disponible ahora, así que esta página no puede responder. No ponemos en su lugar una respuesta ya preparada.",
+    danger: "Puede que alguien esté en peligro. Llama ahora al número de emergencias de tu país, o pide a alguien cercano que llame. Puedes volver aquí más tarde.",
+    doctor: "Esta pregunta es para el médico de tu hijo o hija, o para un farmacéutico. Esta página no responde sobre medicinas, tratamientos ni diagnósticos.",
+    outside: "Esta página solo ayuda en un momento difícil con tu hijo o hija. Cuenta dónde estás y qué está haciendo.",
+    unsafe: "La respuesta de la IA no pasó nuestra revisión, así que no la mostramos. Prueba a contarlo de otra manera.",
+  },
+  result: "Qué puedes hacer ahora", people: "Para la gente de alrededor", later: "Cuando haya más calma",
+  by: "Una IA escribió estos pasos para ti. Puede equivocarse, y esto no es un plan de tratamiento. Nadie conoce a tu hijo o hija como tú, así que salta lo que no encaje.",
+  say: "¿Quieres decirle algo a tu hijo o hija? Revisa antes la frase.", again: "Editar lo que escribí", fresh: "Otro momento",
 };
 export const cards: Texts["cards"] = {
   title: MINE, wait: "Comprobando la sesión", loading: "Buscando tus tarjetas", waiting: "Se guardarán estas frases:", dontSave: "No guardarlas", unsaved: "Estas frases aún no están guardadas:", saveThese: "Guardarlas",
@@ -252,5 +270,5 @@ export const evidence: Texts["evidence"] = {
   notBlind: "Esta no es una prueba a ciegas.", notBlindWhy: "La misma IA escribió las frases y las reglas.",
   kinds: "Cómo le fue", picks: ["Todos los tipos correctos", "No encontró nada, así que pregunta al padre o a la madre", "Le faltó uno, o eligió uno equivocado"], nothing: "Frases en las que no encontró nada", wrongKind: "Frases en las que se equivocó",
   todo: "Todavía sin probar",
-  todos: ["Las etiquetas de la IA y los tipos de cambio que elige, en Amazon Bedrock. No mostramos ningún resultado hasta haberla probado allí.", "Una simple instrucción a una IA que pueda hacer una pregunta al padre o a la madre. Si lo hace tan bien como esta aplicación, lo diremos aquí.", "Etiquetas de una segunda persona. Hasta ahora son nuestras y de una IA.", "Las frases, con un especialista en autismo. Ningún niño, niña ni familia ha usado esta aplicación.", "Las horas de las medicinas, con un médico o un farmacéutico.", "Los nueve idiomas que no son árabe ni inglés, con personas que los hablan desde la infancia."],
+  todos: ["Las etiquetas de la IA y los tipos de cambio que elige, en Amazon Bedrock. No mostramos ningún resultado hasta haberla probado allí.", "Los pasos que la IA escribe en «Un momento difícil». Nadie ha leído todavía una respuesta real, y ningún especialista en autismo ha revisado lo que le pedimos.", "Una simple instrucción a una IA que pueda hacer una pregunta al padre o a la madre. Si lo hace tan bien como esta aplicación, lo diremos aquí.", "Etiquetas de una segunda persona. Hasta ahora son nuestras y de una IA.", "Las frases, con un especialista en autismo. Ningún niño, niña ni familia ha usado esta aplicación.", "Las horas de las medicinas, con un médico o un farmacéutico.", "Los nueve idiomas que no son árabe ni inglés, con personas que los hablan desde la infancia."],
 };

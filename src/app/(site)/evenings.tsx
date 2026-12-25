@@ -32,7 +32,7 @@ const OURS = {
     request: "Could you use a quiet voice during the visit?",
     answers: { yes: "Yes", try: "I'll try", cant: "I can't this time" }, card: "Your child's card",
     same: "Whatever the guest answers, your child can still go to the room. That part comes from you.",
-    why: "Yousef is a made-up child. When the AI is on, it only sorts what you type. It never writes a line. Our lines were all written in advance. You choose one, change it, or use your own words.",
+    why: "Yousef is a made-up child. Even when the AI is on, it never writes a line for your child. Our lines were all written in advance. You choose one, change it, or use your own words.",
   },
   ar: {
     title: "الضيوف جايين الساعة سبعة. هتقولي إيه لابنك؟",
@@ -50,7 +50,7 @@ const OURS = {
     request: "ممكن الصوت يبقى واطي وقت الزيارة؟",
     answers: { yes: "حاضر", try: "هحاول", cant: "مش هقدر المرة دي" }, card: "كارت طفلك",
     same: "أيًا كان رد الضيف، طفلك لسه يقدر يروح أوضته. الجزء ده منك إنتي.",
-    why: "يوسف طفل من الخيال. لما الذكاء الاصطناعي يكون شغال، بيصنف كلامك بس، ومش بيكتب أي جملة. الجمل بتاعتنا كلها مكتوبة من قبل كده. ممكن تختاري جملة، أو تغيريها، أو تكتبي من عندك.",
+    why: "يوسف طفل من الخيال. حتى لما الذكاء الاصطناعي يكون شغال، مش بيكتب أي جملة لطفلك. الجمل بتاعتنا كلها مكتوبة من قبل كده. ممكن تختاري جملة، أو تغيريها، أو تكتبي من عندك.",
   },
 } as const;
 export type EveningsTexts = Same<(typeof OURS)["en"]>;

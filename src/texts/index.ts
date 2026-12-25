@@ -31,6 +31,7 @@ export const checker: By<"checker"> = { de: de.checker, es: es.checker, fr: fr.c
 export const childCards: By<"childCards"> = { de: de.childCards, es: es.childCards, fr: fr.childCards, hi: hi.childCards, it: it.childCards, pt: pt.childCards, ru: ru.childCards, tr: tr.childCards, zh: zh.childCards };
 export const addLine: By<"addLine"> = { de: de.addLine, es: es.addLine, fr: fr.addLine, hi: hi.addLine, it: it.addLine, pt: pt.addLine, ru: ru.addLine, tr: tr.addLine, zh: zh.addLine };
 export const change: By<"change"> = { de: de.change, es: es.change, fr: fr.change, hi: hi.change, it: it.change, pt: pt.change, ru: ru.change, tr: tr.change, zh: zh.change };
+export const guidance: By<"guidance"> = { de: de.guidance, es: es.guidance, fr: fr.guidance, hi: hi.guidance, it: it.guidance, pt: pt.guidance, ru: ru.guidance, tr: tr.guidance, zh: zh.guidance };
 export const cards: By<"cards"> = { de: de.cards, es: es.cards, fr: fr.cards, hi: hi.cards, it: it.cards, pt: pt.cards, ru: ru.cards, tr: tr.cards, zh: zh.cards };
 export const asks: By<"asks"> = { de: de.asks, es: es.asks, fr: fr.asks, hi: hi.asks, it: it.asks, pt: pt.asks, ru: ru.asks, tr: tr.asks, zh: zh.asks };
 export const signIn: By<"signIn"> = { de: de.signIn, es: es.signIn, fr: fr.signIn, hi: hi.signIn, it: it.signIn, pt: pt.signIn, ru: ru.signIn, tr: tr.signIn, zh: zh.signIn };

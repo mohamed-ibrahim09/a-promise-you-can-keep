@@ -9,10 +9,10 @@ import { KeepFocus } from "../keep-focus";
 import { useSettings } from "../lang";
 
 const OURS = {
-  en: { name: "As Promised", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/change", "Explain a change"], ["/medicine", "Medicine times"], ["/cards", "My cards"]], tested: "What we tested, and what we missed",
+  en: { name: "As Promised", nav: [["/", "Two evenings"], ["/check", "Check a promise"], ["/change", "Explain a change"], ["/guidance", "A hard moment"], ["/medicine", "Medicine times"], ["/cards", "My cards"]], tested: "What we tested, and what we missed",
     language: "Language", skip: "Skip to content", menu: "Pages",
     foot: "The wording is a draft. No autism specialist has reviewed it yet, so please do not use it with a child. Every name and story here is made up." },
-  ar: { name: "زي ما اتفقنا", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/change", "احكي عن تغيير"], ["/medicine", "مواعيد الدوا"], ["/cards", "كروتي"]], tested: "جربنا إيه، وفاتنا إيه",
+  ar: { name: "زي ما اتفقنا", nav: [["/", "ليلتين"], ["/check", "راجعي وعد"], ["/change", "احكي عن تغيير"], ["/guidance", "موقف صعب"], ["/medicine", "مواعيد الدوا"], ["/cards", "كروتي"]], tested: "جربنا إيه، وفاتنا إيه",
     language: "اللغة", skip: "على المحتوى على طول", menu: "الصفحات",
     foot: "الكلام هنا مسودة. لسه مفيش متخصص في التوحد راجعه، فبلاش استخدامه مع طفل. كل الأسماء والحكايات هنا من الخيال." },
 } as const;
