@@ -81,10 +81,11 @@ describe("one dose, one record", () => {
 });
 
 describe("one medicine, one list of doses", () => {
-  it("refuses the same name twice, so two phones cannot list each dose twice", async () => {
+  // The name must be the whole message: the data service hides the words of the index, so those would never reach the page.
+  it("refuses the same name twice and says so by name, so two phones cannot list each dose twice", async () => {
     const id = await add("Evening syrup"), drops = await add("Drops");
-    await expect(add("evening Syrup", ["09:00"])).rejects.toThrow(/medicine_name_taken/);
-    await expect(db.query("update public.medicines set name = 'EVENING SYRUP' where id = $1", [drops])).rejects.toThrow(/medicine_name_taken/);
+    await expect(add("evening Syrup", ["09:00"])).rejects.toThrow(/^medicine_name_taken$/);
+    await expect(db.query("update public.medicines set name = 'EVENING SYRUP' where id = $1", [drops])).rejects.toThrow(/^medicine_name_taken$/);
     await db.query("update public.medicines set name = 'Evening syrup', times = '{21:00}' where id = $1", [id]);
     await as("authenticated", "family-b");
     await add("Evening syrup");
