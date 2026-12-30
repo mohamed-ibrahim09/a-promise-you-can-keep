@@ -4,7 +4,7 @@
 
 Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep. It opens on [What do I do?](#what-do-i-do), for the moments that cannot wait.
 
-**Try it: [preview-gxhr--promise-you-can-keep.amplify.app](https://preview-gxhr--promise-you-can-keep.amplify.app)**
+**Try it: [preview-ndhj--promise-you-can-keep-v0c5sw.amplify.app](https://preview-ndhj--promise-you-can-keep-v0c5sw.amplify.app)**
 
 The web address, this repository and the AWS stack keep the project's first name, *A Promise You Can Keep*.
 
@@ -39,7 +39,7 @@ At 9:20 the guests are still there. The first promise is broken, and Yousef is s
 
 A wrong label alone cannot get a promise kept as typed: the words themselves must also show the parent speaking for themselves, or a comfort we know, whatever the AI says.
 
-The AI is not available on the live site yet. So today every typed check uses simple keyword rules, and What do I do? says that it cannot answer.
+The AI on the live site is Amazon Nova Micro, turned on for the first time on 30 December 2026. We have not measured its answers yet: every published score is for the simple keyword rules.
 
 If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. Checking a promise needs neither the AI nor the database. Only [What do I do?](#what-do-i-do) cannot answer without the AI.
 
@@ -54,7 +54,7 @@ A child is on the floor of a shop, and people are staring. The app opens here, s
 - **Danger and medicine get a line we wrote:** call the emergency number, or ask the doctor or pharmacist.
 - **Old steps do not greet a new moment.** After an hour the page opens empty, with the last steps one press away.
 
-**No autism specialist has reviewed what we ask the AI to do, and nobody has read a real answer yet.** Our instructions to it draw on what the [National Autistic Society](https://www.autism.org.uk/advice-and-guidance/topics/behaviour/meltdowns/all-audiences) and the [Child Mind Institute](https://childmind.org/article/how-to-de-escalate-an-autistic-meltdown/) tell families about meltdowns. It is not a treatment plan. When the AI is available, `npm run eval:guidance` asks it about [24 made-up moments](eval/guidance.json) and prints every line for a person to read.
+**No autism specialist has reviewed what we ask the AI to do, and we have read only one real answer so far.** Our instructions to it draw on what the [National Autistic Society](https://www.autism.org.uk/advice-and-guidance/topics/behaviour/meltdowns/all-audiences) and the [Child Mind Institute](https://childmind.org/article/how-to-de-escalate-an-autistic-meltdown/) tell families about meltdowns. It is not a treatment plan. When the AI is available, `npm run eval:guidance` asks it about [24 made-up moments](eval/guidance.json) and prints every line for a person to read.
 
 ## Explaining a change
 
@@ -182,7 +182,7 @@ The synced stack also holds production's settings, and CloudFormation does not w
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
 | Pages | Almost no compute | All are static files; only a typed check or question, or opening the first page, saved cards or medicine times, runs code |
-| AI | At most about $3.30 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.11 in and $0.55 out per million tokens (Claude Haiku 5.5, US profile, December 2026). Typical use is far lower |
+| AI | At most about $0.90 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.035 in and $0.14 out per million tokens (Amazon Nova Micro, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
 
