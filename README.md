@@ -39,7 +39,7 @@ At 9:20 the guests are still there. The first promise is broken, and Yousef is s
 
 A wrong label alone cannot get a promise kept as typed: the words themselves must also show the parent speaking for themselves, or a comfort we know, whatever the AI says.
 
-The AI on the live site is Amazon Nova Micro, turned on for the first time on 30 December 2026. We have not measured its answers yet: every published score is for the simple keyword rules.
+The AI on the live site is Amazon Nova 2 Lite, since 30 December 2026. We compared it with Nova Micro on [our 56 sentences](eval/sentences.json). Neither let an unsafe promise through. Nova 2 Lite named the topic correctly in 13 and 14 of 16 (two runs), Nova Micro in 8, 8 and 9 (three runs). Nova 2 Lite left only 3 and 4 of 17 fine sentences alone. The simple rules left 12, but they were written with these sentences. The AI has not been tested on sentences the rules never saw, so every other score here is for the simple rules.
 
 If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. Checking a promise needs neither the AI nor the database. Only [What do I do?](#what-do-i-do) cannot answer without the AI.
 
@@ -182,7 +182,7 @@ The synced stack also holds production's settings, and CloudFormation does not w
 | Hosting, Postgres | $0 on the Amplify Basic plan | It pauses at its allowance and does not bill |
 | Builds | $0 on Amplify | They run on GitHub, because Amplify counts build time as compute |
 | Pages | Almost no compute | All are static files; only a typed check or question, or opening the first page, saved cards or medicine times, runs code |
-| AI | At most about $0.90 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.035 in and $0.14 out per million tokens (Amazon Nova Micro, December 2026). Typical use is far lower |
+| AI | At most about $15 a month | 220 calls a day across both environments, up to 700 output tokens each, at $0.33 in and $2.75 out per million tokens (Amazon Nova 2 Lite, US profile, December 2026). Typical use is far lower |
 
 The daily limit is counted in the database before each AI call. If it cannot be counted, the AI is not called.
 
