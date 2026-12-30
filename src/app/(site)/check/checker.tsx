@@ -10,7 +10,7 @@ import { NEVER_PARENT } from "@/core/rules";
 import { fromEditable } from "@/core/saved";
 import { GENDERED, isAdded, isLang } from "@/core/langs";
 import type { Claim, Decision, Lang, Support } from "@/core/types";
-import { itemsOf, langOf, linesOf, newWork, type Item, type Who, type Work } from "@/core/work";
+import { itemsOf, langOf, linesOf, newWork, TOPICS, type Item, type Topic, type Who, type Work } from "@/core/work";
 import { supportsFor } from "@/core/wording";
 import { soundsUnsure } from "@/core/words";
 import { checker } from "@/texts";
@@ -57,6 +57,11 @@ const OURS = {
     tray: "كارت [بنتك|طفلك]", trayEmpty: "لسه مفيش حاجة هنا. ممكن استخدام جملة من فوق، أو إضافة حاجة أكيدة.", cards: "عرض الكارت", save: "حفظ لبعدين", fresh: "كارت جديد فاضي", saveHelp: "هتلاقيه في كروتي. لازم حساب.", kept: "الكارت ده محفوظ خلاص في كروتي.",
   },
 } as const;
+/** The second tap. In the two languages a visitor can choose. */
+const TAPS: Record<"en" | "ar", { ask: string; topics: Record<Topic, string> }> = {
+  en: { ask: "What is it about?", topics: { END: "When it ends", NOISE: "Noise", PAIN: "Pain", TOUCH: "Hugs or touch", WAIT: "Waiting", RETURN: "Someone coming back", CROWD: "Lots of people", LIKING: "What people will like or feel", OTHER: "Something else" } },
+  ar: { ask: "الجملة دي عن إيه؟", topics: { END: "هيخلص إمتى", NOISE: "الصوت والدوشة", PAIN: "الوجع", TOUCH: "الأحضان أو اللمس", WAIT: "الانتظار", RETURN: "حد هيرجع إمتى", CROWD: "الزحمة", LIKING: "الناس هتحب أو تحس بإيه", OTHER: "حاجة تانية" } },
+};
 export type CheckerTexts = Same<(typeof OURS)["en"]>;
 const T: Readonly<Record<Lang, CheckerTexts>> = { ...OURS, ...checker };
 type Texts = CheckerTexts;
@@ -211,7 +216,8 @@ export function Checker() {
 }
 
 function Found({ n, item, t, ask, work, change, only }: { n: number; item: Item; t: Texts; ask: readonly Support[]; work: Work; change: (p: Partial<Work>) => void; only: boolean }) {
-  const { segment, said, decision, offered, chosen, dropped } = item;
+  const { segment, said, decision, offered, chosen, dropped, asked } = item;
+  const page = useSettings().lang, taps = TAPS[page === "ar" ? "ar" : "en"], notMine = asked && !!work.who[n] && work.who[n] !== "me", topic = work.about?.[n];
   const [editing, setEditing] = useState(false);
   const own = decision.kind === "not-checked", edited = chosen && work.picks[n]!.words !== null;
   const line = item.line ?? offered ?? "";
@@ -227,12 +233,15 @@ function Found({ n, item, t, ask, work, change, only }: { n: number; item: Item;
     <li className={decision.kind}>
       <h3 className="said" dir="auto" lang={lang} id={`said-${n}`}>{mark(decision) ? <mark>{said}</mark> : said}</h3>
       <p>{why}</p>
-      {own && <fieldset className="question"><legend>{t.decides}</legend>
+      {asked && <fieldset className="question"><legend>{t.decides}</legend>
         {([["me", t.me], ["other", t.someone], ["nobody", t.nobodyKnows]] as [Who, string][]).map(([w, label]) => (
-          <button key={w} type="button" aria-pressed={work.who[n] === w} onClick={() => change({ who: { ...work.who, [n]: w } })}>{label}</button>
+          <button key={w} type="button" aria-pressed={work.who[n] === w} onClick={() => { const picks = { ...work.picks }; delete picks[n]; change({ who: { ...work.who, [n]: w }, picks }); }}>{label}</button>
         ))}
-        {work.who[n] && work.who[n] !== "me" && <p role="status">{t.notYours}</p>}
       </fieldset>}
+      {notMine && <fieldset className="question"><legend>{taps.ask}</legend>
+        {TOPICS.map((k) => <button key={k} type="button" aria-pressed={topic === k} onClick={() => { const picks = { ...work.picks }; delete picks[n]; change({ about: { ...work.about, [n]: k }, picks }); }}>{taps.topics[k]}</button>)}
+      </fieldset>}
+      <div role="status">{notMine && topic === "OTHER" && <p>{t.notYours}</p>}</div>
       {ask.length > 0 && <div className="questions">
         {decision.kind === "needs-support" && <p>{only ? t.askOne : t.ask}</p>}
         <Questions ask={ask} answers={work.answers} answer={(s, y) => change({ answers: { ...work.answers, [s]: y } })} />

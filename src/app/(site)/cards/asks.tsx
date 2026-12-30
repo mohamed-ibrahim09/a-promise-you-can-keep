@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { guestLine, REQUESTS, REQUEST_TEXT, sectionFor, supportsForRequest, type GuestAnswer, type GuestRequest } from "@/core/guest";
-import { GENDERED, LANGS, NAMES, type Lang } from "@/core/langs";
+import { GENDERED, NAMES, SHOWN, type Lang } from "@/core/langs";
 import type { EditableLine } from "@/core/saved";
 import { yes, type Answers } from "@/core/work";
 import { createAsk, deleteAsk, loadAsks, type Ask, type Backend, type SavedCard } from "@/data/backend";
@@ -60,7 +60,7 @@ export function Asks({ api, cards, save }: { api: Backend; cards: readonly Saved
         {REQUESTS.map((r) => <label key={r}><input type="radio" name="request" checked={request === r} onChange={() => setRequest(r)} />{REQUEST_TEXT[r][lang]}</label>)}
       </fieldset>
       <label className="to">{t.inLang}
-        <select value={linkLang ?? lang} onChange={(e) => setLinkLang(e.target.value as Lang)}>{LANGS.map((l) => <option key={l} value={l} lang={l}>{NAMES[l]}</option>)}</select></label>
+        <select value={linkLang ?? lang} onChange={(e) => setLinkLang(e.target.value as Lang)}>{SHOWN.map((l) => <option key={l} value={l} lang={l}>{NAMES[l]}</option>)}</select></label>
       <p><button type="button" className="main" onClick={() => void act(async () => { setCopied(false); setLink(""); setLink(await createAsk(api, request, linkLang ?? lang)); })}>{t.make}</button></p>
       <div role="status">{problem && <p className="problem">{t[problem]}</p>}</div>
       {link && <div className="slip link"><label htmlFor="link">{t.linkIs}</label><input id="link" readOnly dir="ltr" value={link} onFocus={(e) => e.target.select()} />

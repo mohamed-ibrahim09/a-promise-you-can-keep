@@ -374,3 +374,65 @@ details h4 { margin-top: 1rem; }
 .guest .answers button:nth-child(3) { background: var(--coral); }
 .tally { border: 2px solid var(--ink); border-radius: var(--r-m); box-shadow: var(--lift); margin-bottom: 5px; }
 .evidence summary { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-s); padding: .7rem 1rem; }
+
+/* ---------- Home: the same guests, two evenings ---------- */
+.hero { padding-block: 1.4rem 2.4rem; display: grid; gap: 2rem; }
+.hero > div:first-child { display: grid; gap: 1.1rem; align-content: center; justify-items: start; }
+.hero h1 { font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.3rem); }
+.hero .lede { max-width: 34ch; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; }
+.typed { font-size: clamp(1.25rem, 1rem + 1vw, 1.5rem); line-height: 1.55; }
+.hero .who { font-weight: 600; margin-top: .6rem; }
+.slips { display: grid; gap: 1rem; align-content: center; }
+.night { background: var(--night); color: var(--on-night); border: 2px solid var(--ink); border-radius: var(--r-l); padding: 2.4rem clamp(.8rem, 3vw, 2.4rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; overflow-x: clip; justify-items: center; text-align: center; scroll-margin-top: 1rem; }
+.night :focus-visible { outline-color: var(--lamp); }
+.night h2 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.4rem); }
+.times { display: flex; gap: .6rem; margin-block: .6rem 1.2rem; width: min(100%, 32rem); }
+.times button { flex: 1; min-width: 0; padding-inline: .3rem; color: inherit; background: transparent; border-color: var(--night-line); border-radius: var(--r-s); box-shadow: none; font-size: clamp(1.4rem, 5vw, 2.1rem); font-variant-numeric: tabular-nums; }
+.times button[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.times button[aria-pressed="true"]::before { content: none; }
+.pair { width: min(100%, 50rem); display: grid; gap: 1.6rem clamp(.8rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.4rem), 1fr)); grid-template-rows: repeat(5, auto); }
+.pair article { display: grid; gap: .7rem; grid-row: span 5; grid-template-rows: subgrid; justify-items: center; }
+.pair h3 { font-weight: 600; font-size: 1rem; }
+.promise { position: relative; width: 100%; display: grid; margin-bottom: .6rem; }
+.promise p { grid-area: 1 / 1; display: grid; align-items: center; background: var(--paper); color: var(--ink); padding: 1rem .8rem; border-radius: 8px; font-size: clamp(.92rem, .8rem + .8vw, 1.2rem); line-height: 1.5; font-weight: 500; }
+.promise.strain p { background: linear-gradient(100deg, var(--paper) 57.6%, var(--crack) 57.6% 58.6%, var(--paper) 58.6%); }
+/* The broken promise is the one loud thing on the page: the sentence itself comes apart. */
+.promise.broken p { clip-path: polygon(0 0, 60% 0, 53% 35%, 61% 62%, 54% 100%, 0 100%); transform: translate(-3px, 0) rotate(-2.2deg); }
+.promise.broken .half { clip-path: polygon(60% 0, 100% 0, 100% 100%, 54% 100%, 61% 62%, 53% 35%); transform: translate(7px, 10px) rotate(3deg); }
+.house { width: 100%; max-width: 18rem; --wall: #3a4088; --roof: #565da8; --dark: #1d2150; --seat: #6a71bb; }
+.house path, .house rect, .house circle { stroke-linejoin: round; stroke-linecap: round; }
+.house .wall { fill: var(--wall); }
+.house .roof { fill: var(--roof); }
+.house .room { fill: var(--dark); }
+.house .room.lit { fill: var(--lamp); }
+.house .line, .house .thing { fill: none; stroke: var(--night-line); stroke-width: 2; }
+.house .room.lit ~ .thing { stroke: var(--ink); }
+.house .seat { fill: var(--seat); }
+.house .guest-figure { fill: var(--night-line); }
+.house .clock circle { fill: var(--paper); }
+.house .clock path { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.house .kid { fill: var(--white); opacity: 0; }
+.house .kid.here { opacity: 1; }
+.house .kid.room { fill: var(--ink); }
+.state { font-family: var(--font-head); font-weight: 800; font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem); line-height: 1.2; }
+.state.broken { color: var(--night-wrong); }
+.state.holds { color: var(--mint); }
+.point { visibility: hidden; opacity: 0; display: grid; gap: 1.1rem; justify-items: center; margin-top: 1rem; }
+.point.here { visibility: visible; opacity: 1; }
+.point p { font-family: var(--font-head); font-size: clamp(1.35rem, 1rem + 1.4vw, 1.9rem); font-weight: 700; line-height: 1.3; max-width: 30ch; text-wrap: balance; }
+.point .main { background: var(--lamp); color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .promise p { transition: transform .35s ease-out; }
+  .house .kid, .point { transition: opacity .3s ease-out; }
+}
+.asking { padding-block: 2.8rem 1rem; display: grid; gap: 2rem; align-items: center; }
+.asking > div:first-child { display: grid; gap: 1rem; justify-items: start; }
+.asking .request { font-size: 1.3rem; font-weight: 600; line-height: 1.45; }
+.asking .answers { display: flex; flex-wrap: wrap; gap: .6rem; }
+.mini { background: var(--paper); border: 3px solid var(--ink); border-radius: var(--r-l); box-shadow: var(--lift); padding: 1.6rem; display: grid; justify-items: center; align-content: center; gap: 1rem; text-align: center; min-height: 23rem; }
+.mini .picture { width: 5rem; }
+.after { padding-top: 2.4rem; }
+@media (min-width: 75rem) { .hero, .asking { grid-template-columns: 1.1fr .9fr; gap: 3rem; } }
+@media (max-width: 62rem) { .top nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } .top nav a { font-size: .8rem; } }
+@media (forced-colors: active) { .house { forced-color-adjust: none; } }

@@ -114,7 +114,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Ne değişiyor", stays: "Ne aynı kalıyor", ends: "Ne zaman bitiyor", choice: "Sen seçersin" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Ne yapmalıyım?"], ["/check", "Bir sözü kontrol et"], ["/change", "Bir değişikliği anlat"], ["/medicine", "İlaç saatleri"], ["/cards", MINE], ["/guide", "Kılavuz"]], tested: "Neyi denedik, neyi gözden kaçırdık",
+  name: "As Promised", nav: [["/moment", "Ne yapmalıyım?"], ["/check", "Bir sözü kontrol et"], ["/change", "Bir değişikliği anlat"], ["/medicine", "İlaç saatleri"], ["/cards", MINE], ["/guide", "Kılavuz"]], tested: "Neyi denedik, neyi gözden kaçırdık",
   language: "Dil", skip: "İçeriğe geç", menu: "Sayfalar",
   foot: "Bu cümleler taslaktır. Henüz hiçbir otizm uzmanı bunları incelemedi ve ana dili Türkçe olan kimse bu çeviriyi okumadı. Lütfen bir çocukla kullanmayın. Buradaki bütün isimler ve hikâyeler uydurmadır.",
 };
@@ -177,7 +177,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "Her sayfa ne işe yarar ve nasıl kullanılır.", account: "Hesap gerekir",
   pages: {
-    "/": { when: "Evde ya da dışarıda, zor bir anda.", how: ["Nerede olduğunuzu ve çocuğunuzun ne yaptığını yazın.", "Yapay zekâ size birkaç kısa adım yazar.", "İlkinden başlayın, uymayanı atlayın."] },
+    "/moment": { when: "Evde ya da dışarıda, zor bir anda.", how: ["Nerede olduğunuzu ve çocuğunuzun ne yaptığını yazın.", "Yapay zekâ size birkaç kısa adım yazar.", "İlkinden başlayın, uymayanı atlayın."] },
     "/check": { when: "Çocuğunuza bir söz vermeden önce.", how: ["Sözü, söyleyeceğiniz gibi yazın.", "Bu sözü kimin tutabileceğine bakın ve bu sefer neyin doğru olduğunu söyleyin.", "Karta, tutabileceğiniz bir cümle koyun."] },
     "/change": { when: "Bir şey değişeceğinde, örneğin bir gezi iptal olduğunda ya da diş hekimine gidileceğinde.", how: ["Değişikliği kendi sözlerinizle anlatın.", "Bu sefer neyin doğru olduğunu söyleyin.", "Önce her kartı okuyun, uymayanı çıkarın."] },
     "/medicine": { when: "İlacı birden fazla kişi verdiğinde. Bu yalnızca bir kayıt, size hatırlatma yapmaz.", how: ["Önce bugünün listesine bakın.", "Dozu yazın, sonra verin.", "Emin değilseniz orada olan kişiye sorun."] },

@@ -14,6 +14,7 @@ import { useLang, useSettings, useTexts } from "../../lang";
 import { useOverlay } from "../../overlay";
 import { Questions } from "../../questions";
 import { AddLine } from "../check/add-line";
+import { usePageName } from "../shell";
 import { ChildCards, HEADS, Picture, Sentences } from "../check/child-cards";
 import { Asks } from "./asks";
 import { SignIn } from "./sign-in";
@@ -63,7 +64,7 @@ const Lines = ({ lines }: { lines: CardLines }) => {
 
 export function Cards() {
   const { lang } = useSettings();
-  const t = useTexts(T);
+  const t = useTexts(T), change = usePageName("/change");
   const [api, setApi] = useState<Backend | null>(null);
   const [state, setState] = useState<"wait" | "out" | "loading" | "in" | "down">("wait");
   const [cards, setCards] = useState<SavedCard[]>([]);
@@ -153,6 +154,7 @@ export function Cards() {
         {draft && <section className="slip waiting"><h2 className="small">{t.unsaved}</h2><Lines lines={draft.lines} />
           <div className="other"><button type="button" className="main" onClick={async () => { await keep(api); try { setCards(await loadCards(api)); } catch { setProblem("other"); } top(); }}>{t.saveThese}</button><button type="button" className="quiet" onClick={drop}>{t.dontSave}</button></div></section>}
         {!cards.length && <><p>{t.empty}</p><p><Link className="main" href="/check">{t.check}</Link></p></>}
+        <p><Link href="/change">{change}</Link></p>
         <ul className="saved">
           {cards.map((c) => (
             <Saved key={`${c.id}/${c.card.version}`} saved={c} t={t} answers={answers[c.id] ?? {}} setAnswers={(a) => setAnswers({ ...answers, [c.id]: a })}

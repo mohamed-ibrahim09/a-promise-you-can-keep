@@ -113,7 +113,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Was sich ändert", stays: "Was gleich bleibt", ends: "Wann es zu Ende ist", choice: "Du entscheidest" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Was mache ich jetzt?"], ["/check", "Versprechen prüfen"], ["/change", "Änderung erklären"], ["/medicine", "Medikamente"], ["/cards", MINE], ["/guide", "Anleitung"]], tested: "Was wir getestet haben und was uns entgangen ist",
+  name: "As Promised", nav: [["/moment", "Was mache ich jetzt?"], ["/check", "Versprechen prüfen"], ["/change", "Änderung erklären"], ["/medicine", "Medikamente"], ["/cards", MINE], ["/guide", "Anleitung"]], tested: "Was wir getestet haben und was uns entgangen ist",
   language: "Sprache", skip: "Zum Inhalt", menu: "Seiten",
   foot: "Diese Sätze sind ein Entwurf. Noch hat sie niemand mit Fachwissen über Autismus geprüft, und noch hat niemand mit Deutsch als Muttersprache diese Übersetzung gelesen. Bitte benutzen Sie sie nicht mit einem Kind. Alle Namen und Geschichten sind erfunden.",
 };
@@ -176,7 +176,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "Wofür jede Seite da ist und wie Sie sie benutzen.", account: "Dafür brauchen Sie ein Konto",
   pages: {
-    "/": { when: "In einem schwierigen Moment, zu Hause oder unterwegs.", how: ["Schreiben Sie, wo Sie sind und was Ihr Kind macht.", "Eine KI schreibt Ihnen ein paar kurze Schritte.", "Beginnen Sie mit dem ersten, und lassen Sie weg, was nicht passt."] },
+    "/moment": { when: "In einem schwierigen Moment, zu Hause oder unterwegs.", how: ["Schreiben Sie, wo Sie sind und was Ihr Kind macht.", "Eine KI schreibt Ihnen ein paar kurze Schritte.", "Beginnen Sie mit dem ersten, und lassen Sie weg, was nicht passt."] },
     "/check": { when: "Bevor Sie Ihrem Kind etwas versprechen.", how: ["Schreiben Sie das Versprechen so, wie Sie es sagen würden.", "Sehen Sie nach, wer es halten kann, und sagen Sie, was dieses Mal stimmt.", "Setzen Sie einen Satz auf die Karte, den Sie halten können."] },
     "/change": { when: "Wenn etwas anders wird, zum Beispiel ein abgesagter Ausflug oder ein Zahnarzttermin.", how: ["Beschreiben Sie die Änderung mit eigenen Worten.", "Sagen Sie, was dieses Mal stimmt.", "Lesen Sie zuerst jede Karte, und nehmen Sie heraus, was nicht passt."] },
     "/medicine": { when: "Wenn mehr als eine Person das Medikament gibt. Es ist nur eine Liste, und sie erinnert Sie nicht.", how: ["Sehen Sie zuerst auf die Liste von heute.", "Tragen Sie die Gabe ein, und geben Sie das Medikament dann.", "Wenn Sie nicht sicher sind, fragen Sie die Person, die da war."] },

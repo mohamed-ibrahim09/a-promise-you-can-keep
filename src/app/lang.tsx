@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { inForms } from "@/core/forms";
-import { dirOf, GENDERED, isLang } from "@/core/langs";
+import { dirOf, GENDERED, isShown } from "@/core/langs";
 import type { Lang, People } from "@/core/types";
 import { people as others } from "@/texts";
 import type { Same } from "@/texts/shape";
@@ -29,14 +29,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [people, setPeopleState] = useState<People>({ parent: "f", child: "m" });
   useEarlyEffect(() => {
     const chosen = store.get("lang");
-    if (isLang(chosen)) setLangState(chosen);
+    if (isShown(chosen)) setLangState(chosen);
     const [parent, child] = (store.get("people") ?? "").split(",");
     if ((parent === "m" || parent === "f") && (child === "m" || child === "f")) setPeopleState({ parent, child });
   }, []);
   useEarlyEffect(() => {
     const d = document.documentElement;
     const chosen = store.get("lang");
-    if (d.classList.contains("wait") && lang === "en" && isLang(chosen) && chosen !== "en") return; // the saved choice is about to apply
+    if (d.classList.contains("wait") && lang === "en" && isShown(chosen) && chosen !== "en") return; // the saved choice is about to apply
     d.lang = lang;
     d.dir = dirOf(lang);
     d.classList.remove("wait");

@@ -112,7 +112,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Ce qui change", stays: "Ce qui reste pareil", ends: "Quand ça finit", choice: "À toi de choisir" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Que faire\u00a0?"], ["/check", "Vérifier une promesse"], ["/change", "Un changement"], ["/medicine", "Médicaments"], ["/cards", MINE], ["/guide", "Guide"]], tested: "Ce que nous avons testé, et ce qui nous a échappé",
+  name: "As Promised", nav: [["/moment", "Que faire\u00a0?"], ["/check", "Vérifier une promesse"], ["/change", "Un changement"], ["/medicine", "Médicaments"], ["/cards", MINE], ["/guide", "Guide"]], tested: "Ce que nous avons testé, et ce qui nous a échappé",
   language: "Langue", skip: "Aller au contenu", menu: "Pages",
   foot: "Ces phrases sont des brouillons. Aucun spécialiste de l'autisme ne les a encore relues, et personne de langue française n'a relu cette traduction. Merci de ne pas les utiliser avec un enfant. Tous les noms et toutes les histoires sont inventés.",
 };
@@ -175,7 +175,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "À quoi sert chaque page, et comment l'utiliser.", account: "Il faut un compte",
   pages: {
-    "/": { when: "Dans un moment difficile, à la maison ou dehors.", how: ["Écrivez où vous êtes et ce que fait votre enfant.", "Une IA vous écrit quelques étapes courtes.", "Commencez par la première, et laissez ce qui ne convient pas."] },
+    "/moment": { when: "Dans un moment difficile, à la maison ou dehors.", how: ["Écrivez où vous êtes et ce que fait votre enfant.", "Une IA vous écrit quelques étapes courtes.", "Commencez par la première, et laissez ce qui ne convient pas."] },
     "/check": { when: "Avant de promettre quelque chose à votre enfant.", how: ["Écrivez la promesse comme vous la diriez.", "Voyez qui peut la tenir, et dites ce qui est vrai cette fois.", "Mettez sur la carte une phrase que vous pouvez tenir."] },
     "/change": { when: "Quand quelque chose va changer, comme une sortie annulée ou une visite chez le dentiste.", how: ["Décrivez le changement avec vos mots.", "Dites ce qui est vrai cette fois.", "Lisez d'abord chaque carte, et retirez ce qui ne convient pas."] },
     "/medicine": { when: "Quand plusieurs personnes donnent le médicament. C'est seulement un carnet, il ne vous rappelle rien.", how: ["Regardez d'abord la liste du jour.", "Notez la prise, puis donnez-la.", "En cas de doute, demandez à la personne qui était là."] },

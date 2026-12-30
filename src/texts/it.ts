@@ -114,7 +114,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "Che cosa cambia", stays: "Che cosa resta uguale", ends: "Quando finisce", choice: "Scegli tu" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "Che cosa faccio?"], ["/check", "Controlla una promessa"], ["/change", "Spiega un cambiamento"], ["/medicine", "Medicine"], ["/cards", MINE], ["/guide", "Guida"]], tested: "Che cosa abbiamo provato e che cosa ci è sfuggito",
+  name: "As Promised", nav: [["/moment", "Che cosa faccio?"], ["/check", "Controlla una promessa"], ["/change", "Spiega un cambiamento"], ["/medicine", "Medicine"], ["/cards", MINE], ["/guide", "Guida"]], tested: "Che cosa abbiamo provato e che cosa ci è sfuggito",
   language: "Lingua", skip: "Vai al contenuto", menu: "Pagine",
   foot: "Queste frasi sono una bozza. Nessuno specialista di autismo le ha ancora riviste, e nessuna persona di madrelingua italiana ha riletto questa traduzione. Per favore, non usarle con un bambino o una bambina. Tutti i nomi e le storie sono inventati.",
 };
@@ -177,7 +177,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "A che cosa serve ogni pagina e come si usa.", account: "Serve un account",
   pages: {
-    "/": { when: "In un momento difficile, a casa o fuori.", how: ["Scrivi dove sei e che cosa fa tuo figlio o tua figlia.", "Un'IA ti scrive pochi passi brevi.", "Comincia dal primo e salta quello che non va bene."] },
+    "/moment": { when: "In un momento difficile, a casa o fuori.", how: ["Scrivi dove sei e che cosa fa tuo figlio o tua figlia.", "Un'IA ti scrive pochi passi brevi.", "Comincia dal primo e salta quello che non va bene."] },
     "/check": { when: "Prima di promettere qualcosa a tuo figlio o a tua figlia.", how: ["Scrivi la promessa come la diresti.", "Guarda chi può mantenerla e di' che cosa è vero questa volta.", "Metti sulla carta una frase che puoi mantenere."] },
     "/change": { when: "Quando qualcosa sarà diverso, come una gita annullata o una visita dal dentista.", how: ["Descrivi il cambiamento con parole tue.", "Di' che cosa è vero questa volta.", "Leggi prima ogni carta e togli quello che non va bene."] },
     "/medicine": { when: "Quando più persone danno la medicina. È solo un registro e non ti avvisa.", how: ["Guarda prima la lista di oggi.", "Annota la dose, poi dalla.", "In caso di dubbio, chiedi a chi c'era."] },

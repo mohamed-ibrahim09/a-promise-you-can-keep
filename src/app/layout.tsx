@@ -9,7 +9,7 @@ import "./globals.css";
 const readex = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-readex", display: "swap" });
 const display = Baloo_Bhaijaan_2({ subsets: ["arabic", "latin"], variable: "--font-display", display: "swap" });
 
-export const metadata: Metadata = { description: "For parents of autistic children: short steps for a hard moment, and a check on a promise before your child hears it." };
+export const metadata: Metadata = { description: "Before your autistic child hears a promise, check who can really keep it." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf1dc" };
 
 /** The guest page sits outside (site), so nothing about the app or a child reaches a guest. */

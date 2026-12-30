@@ -1,5 +1,8 @@
 /** Every language the site speaks. Arabic and English came first and have rules of their own. Each of the others is one file in src/texts. */
 export const LANGS = ["ar", "en", "de", "es", "fr", "hi", "it", "pt", "ru", "tr", "zh"] as const;
+/** The ones a visitor can choose. The other nine are first drafts that no speaker has read, so they wait here. */
+export const SHOWN = ["ar", "en"] as const satisfies readonly (typeof LANGS)[number][];
+export const isShown = (v: unknown): v is Lang => (SHOWN as readonly unknown[]).includes(v);
 export type Lang = (typeof LANGS)[number];
 export type Added = Exclude<Lang, "ar" | "en">;
 export const isLang = (v: unknown): v is Lang => (LANGS as readonly unknown[]).includes(v);

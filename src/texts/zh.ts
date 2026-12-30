@@ -111,7 +111,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "什么会变", stays: "什么不变", ends: "什么时候结束", choice: "你来选" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "怎么办？"], ["/check", "检查一个承诺"], ["/change", "解释一个变化"], ["/medicine", "吃药时间"], ["/cards", MINE], ["/guide", "使用指南"]], tested: "我们测试了什么，漏掉了什么",
+  name: "As Promised", nav: [["/moment", "怎么办？"], ["/check", "检查一个承诺"], ["/change", "解释一个变化"], ["/medicine", "吃药时间"], ["/cards", MINE], ["/guide", "使用指南"]], tested: "我们测试了什么，漏掉了什么",
   language: "语言", skip: "跳到正文", menu: "页面",
   foot: "这些句子还是草稿。还没有自闭症专业人士审阅过，也还没有以中文为母语的人看过这份翻译，所以请不要对孩子使用。这里所有的名字和故事都是虚构的。",
 };
@@ -174,7 +174,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "每个页面有什么用，怎么用。", account: "需要账号",
   pages: {
-    "/": { when: "遇到难处的时候，在家或在外面都可以用。", how: ["写下你们在哪里，孩子在做什么。", "AI 会给你写几个简短的步骤。", "从第一步开始，不合适的就跳过。"] },
+    "/moment": { when: "遇到难处的时候，在家或在外面都可以用。", how: ["写下你们在哪里，孩子在做什么。", "AI 会给你写几个简短的步骤。", "从第一步开始，不合适的就跳过。"] },
     "/check": { when: "在你向孩子承诺一件事之前。", how: ["你会怎么说，就怎么写。", "看看谁能做到，再回答这次什么是真的。", "把你能做到的一句话放到卡片上。"] },
     "/change": { when: "有事情要变的时候，比如出游取消了，或者要去看牙医。", how: ["用你自己的话说说这个变化。", "回答这次什么是真的。", "先读每一张卡片，拿掉不合适的。"] },
     "/medicine": { when: "给药的人不止一个的时候。这只是一份记录，不会提醒你。", how: ["先看今天的列表。", "先记录，再给药。", "如果不确定，请问问当时在场的人。"] },

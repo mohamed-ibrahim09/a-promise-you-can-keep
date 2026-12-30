@@ -114,7 +114,7 @@ export const changeExamples: Texts["changeExamples"] = [
 
 export const heads: Texts["heads"] = { changes: "O que muda", stays: "O que continua igual", ends: "Quando acaba", choice: "Você escolhe" };
 export const shell: Texts["shell"] = {
-  name: "As Promised", nav: [["/", "O que eu faço?"], ["/check", "Verificar promessa"], ["/change", "Explicar mudança"], ["/medicine", "Remédios"], ["/cards", MINE], ["/guide", "Guia"]], tested: "O que testamos e o que deixamos passar",
+  name: "As Promised", nav: [["/moment", "O que eu faço?"], ["/check", "Verificar promessa"], ["/change", "Explicar mudança"], ["/medicine", "Remédios"], ["/cards", MINE], ["/guide", "Guia"]], tested: "O que testamos e o que deixamos passar",
   language: "Idioma", skip: "Ir para o conteúdo", menu: "Páginas",
   foot: "Estas frases são um rascunho. Nenhum especialista em autismo revisou as frases ainda, e nenhuma pessoa que cresceu falando português revisou esta tradução. Por favor, não use com uma criança. Todos os nomes e histórias são inventados.",
 };
@@ -177,7 +177,7 @@ export const guidance: Texts["guidance"] = {
 export const guide: Texts["guide"] = {
   lede: "Para que serve cada página e como usar.", account: "Precisa de uma conta",
   pages: {
-    "/": { when: "Em um momento difícil, em casa ou fora.", how: ["Escreva onde você está e o que a criança está fazendo.", "Uma IA escreve alguns passos curtos para você.", "Comece pelo primeiro e pule o que não servir."] },
+    "/moment": { when: "Em um momento difícil, em casa ou fora.", how: ["Escreva onde você está e o que a criança está fazendo.", "Uma IA escreve alguns passos curtos para você.", "Comece pelo primeiro e pule o que não servir."] },
     "/check": { when: "Antes de prometer algo à criança.", how: ["Escreva a promessa do jeito que você falaria.", "Veja quem pode cumprir e diga o que é verdade desta vez.", "Coloque no cartão uma frase que você pode cumprir."] },
     "/change": { when: "Quando algo vai ser diferente, como um passeio cancelado ou uma ida ao dentista.", how: ["Conte a mudança com suas palavras.", "Diga o que é verdade desta vez.", "Leia todos os cartões antes e tire o que não servir."] },
     "/medicine": { when: "Quando mais de uma pessoa dá o remédio. É só um registro e não avisa a hora.", how: ["Olhe primeiro a lista de hoje.", "Anote a dose e depois dê o remédio.", "Na dúvida, pergunte a quem estava lá."] },

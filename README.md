@@ -2,13 +2,13 @@
 
 **زي ما اتفقنا**
 
-Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep. It opens on [What do I do?](#what-do-i-do), for the moments that cannot wait.
+Before an autistic child hears a promise, this app checks who can really keep it, and offers one the parent can keep. It opens on one evening with guests, played twice.
 
 **Try it: [preview-gxhr--promise-you-can-keep.amplify.app](https://preview-gxhr--promise-you-can-keep.amplify.app)**
 
 The web address, this repository and the AWS stack keep the project's first name, *A Promise You Can Keep*.
 
-Works in Egyptian Arabic (right to left) and English, with first drafts in [nine more languages](#languages). The last page in the app, **Guide**, says how to use each of the others. An entry for AWS **Amplify Your Ideas**, Social Good.
+Works in Egyptian Arabic (right to left) and English. First drafts in [nine more languages](#languages) are in the code but not offered, because no speaker has read them. The last page in the app, **Guide**, says how to use the others. An entry for AWS **Amplify Your Ideas**, Social Good.
 
 > **Please do not use this with a child yet.** The wording is a draft and no autism specialist has reviewed it. No child or family has used the app. Every name and story here is made up.
 
@@ -35,17 +35,17 @@ At 9:20 the guests are still there. The first promise is broken, and Yousef is s
 | The parent | The sentence stays |
 | Someone else, or nobody | An honest line, plus something the parent has confirmed is true this time |
 | Nothing confirmed | The app asks the parent and offers no line |
-| Unclear, or an invalid AI answer | "Not checked", and the app asks who decides it |
+| Unclear, or an invalid AI answer | "Not checked". Two taps, who decides it and what it is about, lead to the same lines written in advance |
 
 A wrong label alone cannot get a promise kept as typed: the words themselves must also show the parent speaking for themselves, or a comfort we know, whatever the AI says.
 
-The AI is not available on the live site yet. So today every typed check uses simple keyword rules, and What do I do? says that it cannot answer.
+The AI is not available on the live site yet. So today every typed check uses simple keyword rules. Where they cannot tell, the parent's two taps do the AI's job: **the app works with no AI, and the AI only saves taps.** The lines in [`src/core/wording.ts`](src/core/wording.ts) are drafts either way.
 
 If the AI is down or over its daily limit, simple keyword rules take over and the page says "basic check only". They also run in the browser, so a check works with no connection to the server. Checking a promise needs neither the AI nor the database. Only [What do I do?](#what-do-i-do) cannot answer without the AI.
 
 ## What do I do?
 
-A child is on the floor of a shop, and people are staring. The app opens here, so that nobody has to look for it: a parent says what is happening, and an AI writes a few short steps.
+**Not in the menu while the AI is unavailable.** The page is at `/moment`. A child is on the floor of a shop, and people are staring: a parent says what is happening, and an AI writes a few short steps.
 
 - **The steps are for the parent.** They never go on a card or on the child's screen. For anything to tell the child, the page leads to the check.
 - **Every answer comes from the AI.** No ready-made answer stands in for it, so while the AI is not available the page says that it cannot answer.
@@ -58,7 +58,7 @@ A child is on the floor of a shop, and people are staring. The app opens here, s
 
 ## Explaining a change
 
-On **Explain a change**, a parent describes what will be different: *"We are not going to school tomorrow. We are going to Grandma's."* The app puts together cards for it.
+On **Explain a change**, which opens from My cards, a parent describes what will be different: *"We are not going to school tomorrow. We are going to Grandma's."* The app puts together cards for it.
 
 - **The AI only picks.** It chooses up to three kinds of change from a fixed list of eight. Any other answer is thrown away. The parent can correct the choice.
 - **The sentences are in [`src/core/changes.ts`](src/core/changes.ts) and [`src/texts`](src/texts).** The one exception is a card that quotes the parent's own words as the plan, marked as not checked. It is left out when a simple keyword check finds something no plan can decide, such as pain or when guests leave.
@@ -69,7 +69,7 @@ How often the AI picks the right kind has not been measured yet. Until it is ava
 
 ## Medicine times
 
-Two people look after the same child, and neither knows whether the other already gave the evening dose. On **Medicine times**, each dose is recorded before it is given, so whoever comes next can look first.
+Two people look after the same child, and neither knows whether the other already gave the evening dose. On **Medicine times** (at `/medicine`, not in the menu), each dose is recorded before it is given, so whoever comes next can look first.
 
 - **It is only a record.** It never says how much to give or whether to give it, and it reminds nobody. No doctor or pharmacist has reviewed it.
 - **One dose, one record.** If two phones record the same dose, the database keeps the first and the second is told to stop.
