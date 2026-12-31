@@ -204,6 +204,11 @@ A comparison with a plain AI prompt.
 
 [Overreach](https://github.com/ashtonfang1/overreach) checks whether student writing claims more than its source. RoutinePals and VizyPlan make routines and social stories.
 
+## Who built it
+
+- [Mohamed Elhadad](https://github.com/mohamed-ibrahim09): the promise checker, sign-in and saved cards, the AWS stack, CI/CD and the site design.
+- [taspiihalazap](https://github.com/taspiihalazap): "What do I do?", the change and medicine pages, the nine added languages and the navigation.
+
 ## Licence
 
 [MIT](LICENSE)
