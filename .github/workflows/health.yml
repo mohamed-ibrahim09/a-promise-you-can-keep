@@ -19,7 +19,7 @@ jobs:
       - name: Pages and backend answer
         run: |
           get() { curl -fsS --retry 4 --retry-all-errors --retry-delay 10 --max-time 40 "$1"; }
-          get "$SITE/" | grep -q "The guests arrive at seven"
+          get "$SITE/" | grep -q "What do I do?"
           for page in check cards evidence guest; do get "$SITE/$page" > /dev/null; done
           backend=$(get "$SITE/api/backend")
           url=$(jq -er .url <<<"$backend"); key=$(jq -er .key <<<"$backend")

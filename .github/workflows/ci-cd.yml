@@ -121,4 +121,4 @@ jobs:
         run: |
           url=$(aws amplifygen3 env get --env production --output json | jq -er .Url)
           case "$url" in https://*) ;; *) url="https://$url" ;; esac
-          curl -fsS --retry 5 --retry-all-errors --max-time 20 "$url" | grep -q "The guests arrive at seven"
+          curl -fsS --retry 5 --retry-all-errors --max-time 20 "$url" | grep -q "What do I do?"
